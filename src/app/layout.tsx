@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
+import { DesktopNavbar, MobileNavbar } from "./Navbar";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -19,8 +20,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${poppins.className} antialiased min-h-screen`}>
-        {children}
+      <body
+        className={`${poppins.className} antialiased min-h-screen relative`}
+      >
+        <div className="max-sm:hidden fixed top-0 w-full z-50">
+          <DesktopNavbar />
+        </div>
+        <div className="sm:hidden fixed bottom-0 w-full z-50">
+          <MobileNavbar />
+        </div>
+        <div className="h-full w-full sm:pt-16 max-sm:pb-16">{children}</div>
       </body>
     </html>
   );
