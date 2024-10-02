@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Plan } from "@/types/plan";
 
 export default function page() {
   const router = useRouter();
@@ -37,10 +38,46 @@ export default function page() {
 
   const [currentTheme, setCurrentTheme] = useState(themes[0]);
 
+  const plans: Plan[] = [
+    {
+      name: "Free",
+      monthlyPrice: 0,
+      type: "monthly",
+      benefits: [
+        "Automatic task scheduling",
+        "Maximum of 3 tasks",
+        "Access to core features",
+        "Basic support",
+      ],
+    },
+    {
+      name: "Monthly",
+      monthlyPrice: 79000,
+      type: "monthly",
+      benefits: [
+        "The same benefits as the Free plan",
+        "Unlimited tasks",
+        "Advanced analytics",
+        "Priority support",
+      ],
+    },
+    {
+      name: "Yearly",
+      monthlyPrice: 70000,
+      type: "yearly",
+      benefits: [
+        "The same benefits as the Monthly plan",
+        "11% discount",
+        "24/7 dedicated support",
+        "Custom theme",
+      ],
+    },
+  ];
+
   return (
     <div className="p-8 flex flex-col gap-12">
       <h1 className="text-4xl font-semibold">Settings</h1>
-      {/* Current Plan Card */}
+      <CurrentPlanCard plan={plans[0]} />
       <Section title="Account" titleIcon={<UserIcon size={28} />}>
         <CustomButton
           className="group hover:text-foreground"
@@ -63,15 +100,6 @@ export default function page() {
           }}
         >
           Change Password
-          <ChevronRight
-            size={24}
-            absoluteStrokeWidth
-            strokeWidth={3}
-            className="opacity-75 group-hover:opacity-100"
-          />
-        </CustomButton>
-        <CustomButton className="pointer-events-none">
-          Integrations (Coming Soon)
           <ChevronRight
             size={24}
             absoluteStrokeWidth
@@ -147,6 +175,53 @@ export default function page() {
   );
 }
 
+function CurrentPlanCard({ plan }: { plan: Plan }) {
+  const router = useRouter();
+
+  return (
+    <div className="border-2 rounded-lg p-6 max-w-lg flex gap-8 w-full xs:w-fit">
+      <div className="flex flex-col gap-4 justify-between w-full xs:w-fit">
+        <h2 className="text-xl font-medium">
+          You are currently on the
+          <br />
+          <span className="font-semibold text-4xl">
+            {plan.name.toUpperCase()}
+          </span>{" "}
+          plan
+        </h2>
+        <hr />
+        <div className="flex flex-col gap-1 xs:hidden">
+          <h3 className="text-xl font-medium"> Benefits </h3>
+          <ul className="list-disc list-inside space-y-1">
+            {plan.benefits.map((benefit) => (
+              <li key={benefit} className="text-muted">
+                {benefit}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Button
+          onClick={() => {
+            router.push("/subscriptions");
+          }}
+        >
+          Explore Package
+        </Button>
+      </div>
+      <div className="flex flex-col gap-1 max-xs:hidden">
+        <h3 className="text-xl font-medium"> Benefits </h3>
+        <ul className="list-disc list-inside space-y-1">
+          {plan.benefits.map((benefit) => (
+            <li key={benefit} className="text-muted">
+              {benefit}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function Section({
   title,
   titleIcon,
@@ -179,7 +254,7 @@ function CustomButton({
   className?: string;
   onClick?: () => void;
   noAction?: boolean;
-  props?: ButtonProps & React.RefAttributes<HTMLButtonElement>;
+  props?: ButtonProps & HTMLButtonElement;
 }) {
   if (noAction) {
     return (

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Arial Helvetica sans-serif;
 }
 
 @layer utilities {
@@ -15,24 +15,24 @@ body {
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 219, 56%, 17%;
+    --foreground: 219 56% 17%;
     --card: 0 0% 100%;
-    --card-foreground: 219, 56%, 17%;
+    --card-foreground: 219 56% 17%;
     --popover: 0 0% 100%;
-    --popover-foreground: 219, 56%, 17%;
-    --primary: 219, 56%, 17%;
+    --popover-foreground: 219 56% 17%;
+    --primary: 219 56% 17%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 212, 74%, 65%;
-    --secondary-foreground: 219, 56%, 17%;
-    --muted: 217, 17%, 57%;
-    --muted-foreground: 217, 20%, 82%;
-    --accent: 167, 55%, 53%;
-    --accent-foreground: 219, 56%, 17%;
-    --destructive: 0, 50%, 50%;
+    --secondary: 212 74% 65%;
+    --secondary-foreground: 219 56% 17%;
+    --muted: 217 17% 57%;
+    --muted-foreground: 217 20% 82%;
+    --accent: 167 55% 53%;
+    --accent-foreground: 219 56% 17%;
+    --destructive: 0 50% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 217, 20%, 82%;
-    --input: 217, 20%, 82%;
-    --ring: 212, 74%, 65%;
+    --border: 217 20% 82%;
+    --input: 217 20% 82%;
+    --ring: 212 74% 65%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -41,14 +41,14 @@ body {
     --radius: 0.5rem;
   }
   .dark {
-    --background: 219, 56%, 17%;
+    --background: 219 56% 17%;
     --foreground: 0 0% 100%;
-    --card: 219, 56%, 17%;
+    --card: 219 56% 17%;
     --card-foreground: 0 0% 100%;
-    --popover: 219, 56%, 17%;
+    --popover: 219 56% 17%;
     --popover-foreground: 0 0% 100%;
     --primary: 0 0% 100%;
-    --primary-foreground: 220, 46%, 28%;
+    --primary-foreground: 220 46% 28%;
     --secondary: 0 0% 14.9%;
     --secondary-foreground: 0 0% 100%;
     --muted: 0 0% 14.9%;
