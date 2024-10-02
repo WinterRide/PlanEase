@@ -44,9 +44,7 @@ export default function page() {
   // ! firebase update disini
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const avatar = values.avatar?.item(0);
-    const name = values.name;
-    const email = values.email;
-    const phone = values.phone;
+    const { name, email, phone } = values;
 
     console.log({
       avatar,

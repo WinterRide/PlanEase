@@ -56,7 +56,12 @@ export default function page() {
             className="opacity-75 group-hover:opacity-100"
           />
         </CustomButton>
-        <CustomButton className="group hover:text-foreground">
+        <CustomButton
+          className="group hover:text-foreground"
+          onClick={() => {
+            router.push("/settings/password");
+          }}
+        >
           Change Password
           <ChevronRight
             size={24}
@@ -65,8 +70,8 @@ export default function page() {
             className="opacity-75 group-hover:opacity-100"
           />
         </CustomButton>
-        <CustomButton className="group hover:text-foreground">
-          Integrations
+        <CustomButton className="pointer-events-none">
+          Integrations (Coming Soon)
           <ChevronRight
             size={24}
             absoluteStrokeWidth
@@ -76,15 +81,15 @@ export default function page() {
         </CustomButton>
       </Section>
       <Section title="Notifications" titleIcon={<Bell size={28} />}>
-        <CustomButton>
+        <CustomButton noAction>
           Daily Notifications
           <Switch />
         </CustomButton>
-        <CustomButton>
+        <CustomButton noAction>
           Deadline Notifications
           <Switch />
         </CustomButton>
-        <CustomButton>
+        <CustomButton noAction>
           Other Notifications
           <Switch />
         </CustomButton>
@@ -167,13 +172,29 @@ function CustomButton({
   children,
   className,
   onClick,
+  noAction,
   ...props
 }: {
   children: React.ReactNode;
   className?: string;
   onClick?: () => void;
+  noAction?: boolean;
   props?: ButtonProps & React.RefAttributes<HTMLButtonElement>;
 }) {
+  if (noAction) {
+    return (
+      <div
+        {...props}
+        className={cn(
+          "!no-underline text-lg text-muted font-medium flex items-center justify-between px-1 py-2",
+          className
+        )}
+      >
+        {children}
+      </div>
+    );
+  }
+
   return (
     <Button
       {...props}
