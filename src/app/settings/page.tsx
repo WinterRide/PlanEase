@@ -17,8 +17,11 @@ import {
   UserIcon,
 } from "lucide-react";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function page() {
+  const router = useRouter();
+
   const languages = [
     { name: "English", code: "en" },
     { name: "Bahasa Indonesia", code: "id" },
@@ -39,7 +42,12 @@ export default function page() {
       <h1 className="text-4xl font-semibold">Settings</h1>
       {/* Current Plan Card */}
       <Section title="Account" titleIcon={<UserIcon size={28} />}>
-        <CustomButton className="group hover:text-foreground">
+        <CustomButton
+          className="group hover:text-foreground"
+          onClick={() => {
+            router.push("/settings/profile");
+          }}
+        >
           Edit Profile
           <ChevronRight
             size={24}
