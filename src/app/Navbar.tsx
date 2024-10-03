@@ -119,12 +119,12 @@ export function MobileNavbar() {
   const pathname = usePathname();
 
   const buttonClassName =
-    "flex flex-col justify-center items-center h-14 2xs:h-20 gap-1";
+    "flex flex-col justify-center items-center h-12 2xs:h-16 gap-1";
 
   return (
     <div
       className={cn(
-        "border-t-2 bg-background 2xs:px-4 px-2",
+        "border-t-2 bg-background px-2",
         (pathname.startsWith("/settings/") || pathname.startsWith("/auth")) &&
           "hidden"
       )}
