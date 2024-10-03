@@ -60,8 +60,8 @@ export function DesktopNavbar() {
         </nav>
       </div>
       <div className="flex items-center justify-end gap-6">
-        <Link href="/task">
-          <Button className="flex items-center gap-2" variant="outline">
+        <Link href="/task/new">
+          <Button className="flex items-center gap-2">
             <Plus size={20} />
             New Task
           </Button>
@@ -136,7 +136,7 @@ export function MobileNavbar() {
             <span className="max-2xs:hidden text-muted">Home</span>
           </Button>
         </Link>
-        <Link href="/task">
+        <Link href="/task/new">
           <Button className={buttonClassName} variant="link">
             <Plus size={24} absoluteStrokeWidth />
             <span className="max-2xs:hidden text-muted">New Task</span>

@@ -1,0 +1,137 @@
+import { cn } from "@/lib/utils";
+import { Task } from "@/types/task";
+import { TaskGroup } from "@/types/task-group";
+import Link from "next/link";
+import React, { useMemo } from "react";
+import { Button } from "./ui/button";
+import { ChevronsRight, Plus } from "lucide-react";
+
+export function TaskCard({
+  tasks,
+  taskGroup,
+}: {
+  tasks: Task[];
+  taskGroup?: TaskGroup;
+}) {
+  const containerClass =
+    "flex flex-col gap-6 p-6 rounded-2xl border border-2 max-w-screen-md w-full";
+
+  function formatDate(date: Date) {
+    return date.toLocaleDateString("en-ID", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  const taskDays = useMemo(() => {
+    const days = tasks.map((task) => formatDate(task.deadline));
+    return Array.from(new Set(days)).sort();
+  }, [tasks]);
+
+  if (taskGroup) {
+    return (
+      <div className={cn(containerClass)}>
+        <div className="flex items-center justify-between">
+          <h2 className="line-clamp-2 text-4xl font-semibold">
+            {taskGroup.name}
+          </h2>
+          <p className="text-right font-medium">
+            Deadline:
+            <br />
+            {taskGroup.deadline.toLocaleDateString("en-US", {
+              month: "numeric",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </p>
+        </div>
+        <div className="flex flex-col gap-4">
+          {taskDays.map((day) => (
+            <div key={day} className="flex flex-col gap-4">
+              <h3 className="font-medium">{day}</h3>
+              {tasks
+                .filter((task) => formatDate(task.deadline) === day)
+                .map((task) => (
+                  <TaskItem key={task.id} task={task} />
+                ))}
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center justify-between">
+          <Link href={`/task/new?group=${taskGroup.id}`}>
+            <Button variant="link" className="gap-1 text-base">
+              <Plus size={24} />
+              Add New Task
+            </Button>
+          </Link>
+          <Link href={`/task/group/${taskGroup.id}`}>
+            <Button variant="link" className="gap-1 text-base">
+              View Details
+              <ChevronsRight size={20} />
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {taskDays.map((day) => (
+        <div className={cn(containerClass)}>
+          <div key={day} className="flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-medium">{day}</h2>
+              <p className="text-right font-medium">
+                Deadline:
+                <br />
+                {tasks
+                  .filter((task) => formatDate(task.deadline) === day)[0]
+                  .deadline.toLocaleDateString("en-US", {
+                    month: "numeric",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+              </p>
+            </div>
+            {tasks
+              .filter((task) => formatDate(task.deadline) === day)
+              .map((task) => (
+                <TaskItem key={task.id} task={task} />
+              ))}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function TaskItem({ task }: { task: Task }) {
+  const endTime = new Date(task.deadline);
+  const startTime = new Date(
+    endTime.valueOf() - task.expectedTime * 60 * 60 * 1000
+  );
+
+  return (
+    <Link href={`/task/${task.id}`}>
+      <div className="flex items-center justify-between border border-muted rounded-lg p-4 hover:bg-foreground/10">
+        <p className="text-lg font-medium">{task.name}</p>
+        <p className="text-right font-medium">
+          {startTime.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "numeric",
+            hour12: false,
+          })}{" "}
+          -{" "}
+          {endTime.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "numeric",
+            hour12: false,
+          })}
+        </p>
+      </div>
+    </Link>
+  );
+}
