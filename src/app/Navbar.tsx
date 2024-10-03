@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 
 export function DesktopNavbar() {
   const router = useRouter();
+  const pathname = usePathname();
 
   const [avatar, setAvatar] = useState<string>("");
 
@@ -37,7 +38,12 @@ export function DesktopNavbar() {
   }, []);
 
   return (
-    <div className="p-6 bg-background/25 backdrop-blur flex items-center justify-between">
+    <div
+      className={cn(
+        "p-6 bg-background/25 backdrop-blur flex items-center justify-between",
+        pathname.startsWith("/auth") && "hidden"
+      )}
+    >
       <div className="flex items-center gap-8">
         <Image src="/logo.png" width={48} height={48} alt="logo" />
         <nav className="flex items-center gap-4">
@@ -129,7 +135,7 @@ export function DesktopNavbar() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              className="flex items-center gap-2 font-medium"
+              className="flex items-center gap-2 font-medium text-destructive"
               onClick={() => {
                 // ! Sign out logic
               }}
@@ -155,7 +161,8 @@ export function MobileNavbar() {
     <div
       className={cn(
         "border-t-2 bg-background 2xs:px-4 px-2",
-        pathname.startsWith("/settings/") && "hidden"
+        pathname.startsWith("/settings/") ||
+          (pathname.startsWith("/auth") && "hidden")
       )}
     >
       <nav className="flex items-center justify-between">

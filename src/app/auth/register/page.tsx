@@ -1,0 +1,144 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+const formSchema = z
+  .object({
+    name: z.string().min(3).max(255),
+    email: z.string().email(),
+    password: z.string().min(8).max(255),
+    confirmPassword: z.string().min(8).max(255),
+  })
+  .strict();
+
+export default function page() {
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  // ! login disini
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    const { name, email, password, confirmPassword } = values;
+
+    console.log({
+      name,
+      email,
+      password,
+      confirmPassword,
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-16 justify-center items-center m-auto min-h-svh w-full sm:-mt-20 max-sm:-mb-20">
+      <Image src="/logo.png" width={150} height={150} alt="logo" />
+      <Card className="w-full max-w-sm">
+        <CardContent className="grid gap-4 pt-6">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-lg">Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        className="text-base"
+                        placeholder="Input your name"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-lg">Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        className="text-base"
+                        placeholder="Input your email"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-lg">Password</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        className="text-base"
+                        placeholder="Input your password"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-lg">Confirm Password</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="password"
+                        className="text-base"
+                        placeholder="Confirm your password"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex flex-col items-center justify-center">
+                <Button type="submit" className="w-full">
+                  Register
+                </Button>
+                <Link href="/auth/login">
+                  <Button variant="link">Already have an account?</Button>
+                </Link>
+              </div>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
