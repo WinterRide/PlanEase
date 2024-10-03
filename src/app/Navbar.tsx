@@ -78,7 +78,7 @@ export function DesktopNavbar() {
           <DropdownMenuContent
             align="end"
             side="bottom"
-            className="flex flex-col gap-2 p-2"
+            className="flex flex-col gap-2 p-2 rounded-lg"
           >
             <Link href="/settings/profile">
               <DropdownMenuItem className="flex items-center gap-2 font-medium">

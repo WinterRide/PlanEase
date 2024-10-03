@@ -19,6 +19,8 @@ import {
 import React, { useState } from "react";
 import { Plan } from "@/types/plan";
 import Link from "next/link";
+import { useTheme } from "next-themes";
+import { plans } from "@/lib/plans";
 
 export default function page() {
   const languages = [
@@ -28,49 +30,9 @@ export default function page() {
 
   const [currentLanguage, setCurrentLanguage] = useState(languages[0]);
 
-  const themes = [
-    { name: "Light", code: "light" },
-    { name: "Dark", code: "dark" },
-    { name: "System", code: "system" },
-  ];
+  const themes = ["light", "dark", "system"];
 
-  const [currentTheme, setCurrentTheme] = useState(themes[0]);
-
-  const plans: Plan[] = [
-    {
-      name: "Free",
-      monthlyPrice: 0,
-      type: "monthly",
-      benefits: [
-        "Automatic task scheduling",
-        "Maximum of 3 tasks",
-        "Access to core features",
-        "Basic support",
-      ],
-    },
-    {
-      name: "Monthly",
-      monthlyPrice: 79000,
-      type: "monthly",
-      benefits: [
-        "The same benefits as the Free plan",
-        "Unlimited tasks",
-        "Advanced analytics",
-        "Priority support",
-      ],
-    },
-    {
-      name: "Yearly",
-      monthlyPrice: 70000,
-      type: "yearly",
-      benefits: [
-        "The same benefits as the Monthly plan",
-        "11% discount",
-        "24/7 dedicated support",
-        "Custom theme",
-      ],
-    },
-  ];
+  const { setTheme, theme: currentTheme } = useTheme();
 
   return (
     <div className="p-8 flex flex-col gap-12">
@@ -142,14 +104,14 @@ export default function page() {
             <AccordionContent className="pl-4 w-full border-b">
               {themes.map((theme) => (
                 <CustomButton
-                  key={theme.code}
-                  onClick={() => setCurrentTheme(theme)}
+                  key={theme}
+                  onClick={() => setTheme(theme)}
                   className={cn(
                     "w-full hover:text-foreground",
-                    currentTheme.code === theme.code && "text-foreground"
+                    currentTheme === theme && "text-foreground"
                   )}
                 >
-                  {theme.name}
+                  {theme.charAt(0).toUpperCase() + theme.slice(1)}
                 </CustomButton>
               ))}
             </AccordionContent>

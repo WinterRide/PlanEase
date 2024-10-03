@@ -13,9 +13,6 @@ export function TaskCard({
   tasks: Task[];
   taskGroup?: TaskGroup;
 }) {
-  const containerClass =
-    "flex flex-col gap-6 p-6 rounded-2xl border border-2 max-w-screen-md w-full";
-
   function formatDate(date: Date) {
     return date.toLocaleDateString("en-ID", {
       weekday: "long",
@@ -29,6 +26,9 @@ export function TaskCard({
     const days = tasks.map((task) => formatDate(task.deadline));
     return Array.from(new Set(days)).sort();
   }, [tasks]);
+
+  const containerClass =
+    "flex flex-col gap-6 p-6 rounded-2xl border border-2 w-full";
 
   if (taskGroup) {
     return (
@@ -61,13 +61,13 @@ export function TaskCard({
         </div>
         <div className="flex items-center justify-between">
           <Link href={`/task/new?group=${taskGroup.id}`}>
-            <Button variant="link" className="gap-1 text-base">
+            <Button variant="link" className={cn("gap-1 text-base")}>
               <Plus size={24} />
               Add New Task
             </Button>
           </Link>
           <Link href={`/task/group/${taskGroup.id}`}>
-            <Button variant="link" className="gap-1 text-base">
+            <Button variant="link" className={cn("gap-1 text-base")}>
               View Details
               <ChevronsRight size={20} />
             </Button>
@@ -114,9 +114,20 @@ function TaskItem({ task }: { task: Task }) {
     endTime.valueOf() - task.expectedTime * 60 * 60 * 1000
   );
 
+  const urgentTolerance = 1000 * 60 * 60 * 24; // 24 hours
+  const isUrgent = useMemo(() => {
+    return task.deadline.valueOf() - Date.now().valueOf() < urgentTolerance;
+  }, [task]);
+
   return (
     <Link href={`/task/${task.id}`}>
-      <div className="flex items-center justify-between border border-muted rounded-lg p-4 hover:bg-foreground/10">
+      <div
+        className={cn(
+          "flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4 hover:bg-secondary/25 transition-colors",
+          isUrgent &&
+            "bg-destructive/25 border-destructive hover:bg-destructive/50"
+        )}
+      >
         <p className="text-lg font-medium">{task.name}</p>
         <p className="text-right font-medium">
           {startTime.toLocaleTimeString("en-US", {

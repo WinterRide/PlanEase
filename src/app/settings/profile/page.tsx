@@ -93,7 +93,7 @@ export default function page() {
               <FormItem>
                 <FormLabel className="text-lg">Profile Picture</FormLabel>
                 <FormControl className="relative">
-                  <div className="w-fit group rounded-full group-hover:filter group-hover:brightness-50">
+                  <div className="w-fit group rounded-full overflow-clip group-hover:filter group-hover:brightness-50">
                     <Avatar className="w-48 h-48 border-2">
                       <AvatarImage
                         src={

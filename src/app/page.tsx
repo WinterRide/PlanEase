@@ -36,7 +36,7 @@ export default function Home() {
         name: "Task 1",
         description: "Description 1",
         expectedTime: 1,
-        deadline: new Date("2022-12-31 14:59:59"),
+        deadline: new Date("2024-10-05 14:59:59"),
         isCompleted: false,
         groupId: "1",
       },
@@ -45,7 +45,7 @@ export default function Home() {
         name: "Task 2",
         description: "Description 2",
         expectedTime: 2,
-        deadline: new Date("2022-12-31 23:59:59"),
+        deadline: new Date("2024-10-04 23:59:59"),
         isCompleted: false,
       },
       {
@@ -53,7 +53,7 @@ export default function Home() {
         name: "Task 3",
         description: "Description 3",
         expectedTime: 3,
-        deadline: new Date("2022-12-30 23:59:59"),
+        deadline: new Date("2024-10-04 23:59:59"),
         isCompleted: false,
         groupId: "1",
       },
@@ -127,7 +127,7 @@ export default function Home() {
         </div>
         <div className="flex flex-col gap-4">
           <h2 className="text-2xl font-semibold">Upcoming Tasks</h2>
-          <>
+          <div className="flex flex-col gap-6">
             {taskGroups
               .filter((taskGroup) =>
                 taskGroup.tasks.filter((task) => !task.isCompleted)
@@ -144,7 +144,7 @@ export default function Home() {
               .map((task) => (
                 <TaskCard key={task.id} tasks={[task]} />
               ))}
-          </>
+          </div>
         </div>
       </div>
     </div>
@@ -186,7 +186,7 @@ function CompletionChart({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center gap-6 py-6 px-2 rounded-2xl border-2 max-w-screen-md w-full">
+    <div className="flex flex-col items-center justify-center gap-6 py-6 px-2 rounded-2xl border-2 w-full">
       <div>
         <h2 className="text-2xl font-semibold text-center">You Completed</h2>
         <ChartContainer
