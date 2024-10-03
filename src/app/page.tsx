@@ -158,8 +158,6 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { collection, Firestore, getDocs } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 
 function CompletionChart({
   tasks,
