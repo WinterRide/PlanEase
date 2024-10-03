@@ -134,6 +134,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { collection, Firestore, getDocs } from "firebase/firestore";
+import { db } from "../../firebase";
 
 function CompletionChart({ tasks }: { tasks: Task[] }) {
   const complete = useMemo(
