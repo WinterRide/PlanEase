@@ -11,24 +11,36 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { signUp } from "@/lib/firebase";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useState } from "react";
 
 const formSchema = z
   .object({
-    name: z.string().min(3).max(255),
+    name: z
+      .string()
+      .min(3)
+      .max(255, "Name must be between 3 and 255 characters"),
     email: z.string().email(),
-    password: z.string().min(8).max(255),
-    confirmPassword: z.string().min(8).max(255),
+    password: z
+      .string()
+      .min(8)
+      .max(64, "Password must be between 8 and 64 characters"),
+    confirmPassword: z
+      .string()
+      .min(8)
+      .max(64, "Password must be between 8 and 64 characters"),
   })
   .strict();
 
 export default function page() {
   const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -40,18 +52,21 @@ export default function page() {
     },
   });
 
-  // ! login disini
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { name, email, password, confirmPassword } = values;
 
-    console.log({
-      name,
-      email,
-      password,
-      confirmPassword,
-    });
+    if (password !== confirmPassword) {
+      form.setError("confirmPassword", { message: "Passwords do not match" });
+      return;
+    }
 
-    router.push("/auth/register/preference");
+    const { res, err } = await signUp(email, password, name);
+    if (err || !res) {
+      setError(err.message);
+      return;
+    }
+
+    router.replace("/auth/register/preference");
   }
 
   return (
@@ -132,6 +147,11 @@ export default function page() {
                   </FormItem>
                 )}
               />
+              {error ? (
+                <div className="text-destructive text-sm font-medium">
+                  {error}
+                </div>
+              ) : null}
               <div className="flex flex-col items-center justify-center">
                 <Button type="submit" className="w-full">
                   Register

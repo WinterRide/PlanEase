@@ -11,20 +11,26 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { signIn } from "@/lib/firebase";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const formSchema = z
   .object({
     email: z.string().email(),
-    password: z.string().min(8).max(255),
+    password: z.string().min(8).max(64, "Invalid password"),
   })
   .strict();
 
 export default function page() {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -33,14 +39,14 @@ export default function page() {
     },
   });
 
-  // ! login disini
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { email, password } = values;
-
-    console.log({
-      email,
-      password,
-    });
+    const { res, err } = await signIn(email, password);
+    if (err || !res) {
+      setError(err.message);
+      return;
+    }
+    router.replace("/");
   }
 
   return (
@@ -87,14 +93,17 @@ export default function page() {
                   </FormItem>
                 )}
               />
+              {error ? (
+                <div className="text-destructive text-sm font-medium">
+                  {error}
+                </div>
+              ) : null}
               <div className="flex flex-col items-center justify-center">
                 <Button type="submit" className="w-full">
                   Log in
                 </Button>
                 <Link href="/auth/register">
-                  <Button variant="link">
-                    Don't have an account?
-                  </Button>
+                  <Button variant="link">Don't have an account?</Button>
                 </Link>
               </div>
             </form>
