@@ -1,4 +1,6 @@
-import { Check } from "lucide-react";
+"use client";
+
+import { ArrowLeft, Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useRouter } from "next/navigation";
 
 type Plan = {
   name: string;
@@ -64,11 +67,23 @@ export default function PricingPage() {
     return `${formattedPrice}${type === "yearly" ? "/month" : ""}`;
   };
 
+  const router = useRouter();
+
   return (
-    <div className="m-auto relative p-8">
-      <h2 className="text-4xl font-semibold text-center mb-12 text-secondary-foreground relative z-10">
+    <div className="m-auto relative p-8 gap-12 flex flex-col">
+      <Button
+        variant="ghost"
+        onClick={() => {
+          if (window.history.length > 1) router.back();
+          router.push("/settings");
+        }}
+        className="w-fit aspect-square p-0 sm:hidden"
+      >
+        <ArrowLeft size={24} absoluteStrokeWidth />
+      </Button>
+      <h1 className="text-4xl font-semibold sm:text-center text-secondary-foreground relative z-10">
         Upgrade your plan
-      </h2>
+      </h1>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
         {plans.map((plan, index) => (
           <Card

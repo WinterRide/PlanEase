@@ -12,6 +12,7 @@ const config: Config = {
     extend: {
       screens: {
         xs: "480px",
+        "2xs": "360px",
       },
       colors: {
         background: "hsl(var(--background))",

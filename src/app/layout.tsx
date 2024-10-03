@@ -29,7 +29,7 @@ export default function RootLayout({
         <div className="sm:hidden fixed bottom-0 w-full z-50">
           <MobileNavbar />
         </div>
-        <div className="h-full w-full sm:pt-16 max-sm:pb-16">{children}</div>
+        <div className="h-full w-full sm:pt-20 max-sm:pb-16">{children}</div>
       </body>
     </html>
   );

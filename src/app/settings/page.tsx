@@ -202,9 +202,11 @@ function CurrentPlanCard({ plan }: { plan: Plan }) {
         </div>
         <Button
           onClick={() => {
-            router.push("/subscriptions");
+            router.push("/settings/subscriptions");
           }}
-        >Explore Package</Button>
+        >
+          Explore Package
+        </Button>
       </div>
       <div className="flex flex-col gap-1 max-xs:hidden">
         <h3 className="text-xl font-medium"> Benefits </h3>

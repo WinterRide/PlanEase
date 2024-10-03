@@ -48,9 +48,10 @@ export default function page() {
       <Button
         variant="ghost"
         onClick={() => {
+          if (window.history.length > 1) router.back();
           router.push("/settings");
         }}
-        className="w-fit aspect-square p-0"
+        className="w-fit aspect-square p-0 sm:hidden"
       >
         <ArrowLeft size={24} absoluteStrokeWidth />
       </Button>
