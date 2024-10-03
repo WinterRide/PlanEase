@@ -17,7 +17,6 @@ import {
   UserIcon,
 } from "lucide-react";
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plan } from "@/types/plan";
 import Link from "next/link";
 
@@ -169,8 +168,6 @@ export default function page() {
 }
 
 function CurrentPlanCard({ plan }: { plan: Plan }) {
-  const router = useRouter();
-
   return (
     <div className="border-2 rounded-lg p-6 max-w-lg flex gap-8 w-full xs:w-fit">
       <div className="flex flex-col gap-4 justify-between w-full xs:w-fit">
