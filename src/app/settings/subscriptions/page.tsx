@@ -12,51 +12,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
-
-type Plan = {
-  name: string;
-  monthlyPrice: number;
-  type: "monthly" | "yearly";
-  benefits: string[];
-};
+import Link from "next/link";
+import { plans } from "@/lib/plans";
+import { useEffect, useState } from "react";
+import { Plan } from "@/types/plan";
 
 export default function PricingPage() {
-  const plans: Plan[] = [
-    {
-      name: "Free",
-      monthlyPrice: 0,
-      type: "monthly",
-      benefits: [
-        "Automatic task scheduling",
-        "Maximum of 3 tasks",
-        "Access to core features",
-        "Basic support",
-      ],
-    },
-    {
-      name: "Monthly",
-      monthlyPrice: 79000,
-      type: "monthly",
-      benefits: [
-        "The same benefits as the Free plan",
-        "Unlimited tasks",
-        "Advanced analytics",
-        "Priority support",
-      ],
-    },
-    {
-      name: "Yearly",
-      monthlyPrice: 70000,
-      type: "yearly",
-      benefits: [
-        "The same benefits as the Monthly plan",
-        "11% discount",
-        "24/7 dedicated support",
-        "Custom theme",
-      ],
-    },
-  ];
-
   const formatPrice = (price: number, type: "monthly" | "yearly") => {
     if (price === 0) return "Free";
     const formattedPrice = new Intl.NumberFormat("id-ID", {
@@ -68,6 +29,17 @@ export default function PricingPage() {
   };
 
   const router = useRouter();
+
+  const [userPlan, setUserPlan] = useState<Plan>();
+
+  async function getUserPlan() {
+    // ! Get user plan logic
+    setUserPlan(plans[0]);
+  }
+
+  useEffect(() => {
+    getUserPlan();
+  }, []);
 
   return (
     <div className="m-auto relative p-8 gap-12 flex flex-col">
@@ -156,14 +128,34 @@ export default function PricingPage() {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button
-                className={`w-full font-semibold text-background ${
-                  plan.type === "monthly" &&
-                  "bg-secondary hover:bg-secondary/90"
-                }`}
-              >
-                Choose {plan.name}
-              </Button>
+              {userPlan?.name === plan.name ? (
+                <Button
+                  variant="outline"
+                  className="w-full font-semibold bg-background text-foreground pointer-events-none"
+                >
+                  Your current plan
+                </Button>
+              ) : userPlan && plans.indexOf(userPlan) < plans.indexOf(plan) ? (
+                <Link
+                  href={`/settings/subscriptions/payment?plan=${plan.name}`}
+                >
+                  <Button
+                    className={`w-full font-semibold text-background ${
+                      plan.type === "monthly" &&
+                      "bg-secondary hover:bg-secondary/90"
+                    }`}
+                  >
+                    Upgrade to {plan.name}
+                  </Button>
+                </Link>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="w-full font-semibold bg-background text-foreground pointer-events-none"
+                >
+                  Your are on a higher plan
+                </Button>
+              )}
             </CardFooter>
           </Card>
         ))}

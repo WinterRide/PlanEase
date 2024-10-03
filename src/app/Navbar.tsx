@@ -22,9 +22,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 export function DesktopNavbar() {
-  const router = useRouter();
   const pathname = usePathname();
 
   const [avatar, setAvatar] = useState<string>("");
@@ -47,46 +47,25 @@ export function DesktopNavbar() {
       <div className="flex items-center gap-8">
         <Image src="/logo.png" width={48} height={48} alt="logo" />
         <nav className="flex items-center gap-4">
-          <Button
-            className="text-base"
-            variant="link"
-            onClick={() => {
-              router.push("/");
-            }}
-            onMouseEnter={() => {
-              router.prefetch("/");
-            }}
-          >
-            Home
-          </Button>
-          <Button
-            className="text-base"
-            variant="link"
-            onClick={() => {
-              router.push("/schedule");
-            }}
-            onMouseEnter={() => {
-              router.prefetch("/schedule");
-            }}
-          >
-            Schedule
-          </Button>
+          <Link href="/">
+            <Button className="text-base" variant="link">
+              Home
+            </Button>
+          </Link>
+          <Link href="/schedule">
+            <Button className="text-base" variant="link">
+              Schedule
+            </Button>
+          </Link>
         </nav>
       </div>
       <div className="flex items-center justify-end gap-6">
-        <Button
-          variant="outline"
-          className="flex items-center gap-2"
-          onClick={() => {
-            router.push("/task");
-          }}
-          onMouseEnter={() => {
-            router.prefetch("/task");
-          }}
-        >
-          <Plus size={20} />
-          New Task
-        </Button>
+        <Link href="/task">
+          <Button className="flex items-center gap-2" variant="outline">
+            <Plus size={20} />
+            New Task
+          </Button>
+        </Link>
         <DropdownMenu>
           <DropdownMenuTrigger className="rounded-full">
             <Avatar className="w-12 h-12 border">
@@ -96,44 +75,30 @@ export function DesktopNavbar() {
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" side="bottom">
-            <DropdownMenuItem
-              className="flex items-center gap-2 font-medium"
-              onClick={() => {
-                router.push("/settings/profile");
-              }}
-              onMouseEnter={() => {
-                router.prefetch("/settings/profile");
-              }}
-            >
-              <UserIcon size={20} absoluteStrokeWidth strokeWidth={1.5} />
-              Edit Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="flex items-center gap-2 font-medium"
-              onClick={() => {
-                router.push("/settings");
-              }}
-              onMouseEnter={() => {
-                router.prefetch("/settings");
-              }}
-            >
-              <Settings size={20} absoluteStrokeWidth strokeWidth={1.5} />
-              Settings
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="flex items-center gap-2 font-medium"
-              onClick={() => {
-                router.push("/settings/subscriptions");
-              }}
-              onMouseEnter={() => {
-                router.prefetch("/settings/subscriptions");
-              }}
-            >
-              <Gem size={20} absoluteStrokeWidth strokeWidth={1.5} />
-              Subscription
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
+          <DropdownMenuContent
+            align="end"
+            side="bottom"
+            className="flex flex-col gap-2"
+          >
+            <Link href="/settings/profile">
+              <DropdownMenuItem className="flex items-center gap-2 font-medium">
+                <UserIcon size={20} absoluteStrokeWidth strokeWidth={1.5} />
+                Edit Profile
+              </DropdownMenuItem>
+            </Link>
+            <Link href="/settings">
+              <DropdownMenuItem className="flex items-center gap-2 font-medium">
+                <Settings size={20} absoluteStrokeWidth strokeWidth={1.5} />
+                Settings
+              </DropdownMenuItem>
+            </Link>
+            <Link href="/settings/subscriptions">
+              <DropdownMenuItem className="flex items-center gap-2 font-medium">
+                <Gem size={20} absoluteStrokeWidth strokeWidth={1.5} />
+                Subscription
+              </DropdownMenuItem>
+            </Link>
+            <DropdownMenuSeparator className="m-0" />
             <DropdownMenuItem
               className="flex items-center gap-2 font-medium text-destructive"
               onClick={() => {
@@ -151,7 +116,6 @@ export function DesktopNavbar() {
 }
 
 export function MobileNavbar() {
-  const router = useRouter();
   const pathname = usePathname();
 
   const buttonClassName =
@@ -161,72 +125,35 @@ export function MobileNavbar() {
     <div
       className={cn(
         "border-t-2 bg-background 2xs:px-4 px-2",
-        pathname.startsWith("/settings/") ||
-          (pathname.startsWith("/auth") && "hidden")
+        (pathname.startsWith("/settings/") || pathname.startsWith("/auth")) &&
+          "hidden"
       )}
     >
       <nav className="flex items-center justify-between">
-        <Button
-          variant="link"
-          className={cn(buttonClassName, pathname === "/" && "text-secondary")}
-          onClick={() => {
-            router.push("/");
-          }}
-          onMouseEnter={() => {
-            router.prefetch("/");
-          }}
-        >
-          <Home size={24} absoluteStrokeWidth />
-          <span className="max-2xs:hidden text-muted">Home</span>
-        </Button>
-        <Button
-          variant="link"
-          className={cn(
-            buttonClassName,
-            pathname.startsWith("/task") && "text-secondary"
-          )}
-          onClick={() => {
-            router.push("/task");
-          }}
-          onMouseEnter={() => {
-            router.prefetch("/task");
-          }}
-        >
-          <Plus size={24} absoluteStrokeWidth />
-          <span className="max-2xs:hidden text-muted">New Task</span>
-        </Button>
-        <Button
-          variant="link"
-          className={cn(
-            buttonClassName,
-            pathname.startsWith("/schedule") && "text-secondary"
-          )}
-          onClick={() => {
-            router.push("/schedule");
-          }}
-          onMouseEnter={() => {
-            router.prefetch("/schedule");
-          }}
-        >
-          <CalendarDays size={24} absoluteStrokeWidth />
-          <span className="max-2xs:hidden text-muted">Schedule</span>
-        </Button>
-        <Button
-          variant="link"
-          className={cn(
-            buttonClassName,
-            pathname.startsWith("/settings") && "text-secondary"
-          )}
-          onClick={() => {
-            router.push("/settings");
-          }}
-          onMouseEnter={() => {
-            router.prefetch("/settings");
-          }}
-        >
-          <Settings size={24} absoluteStrokeWidth />
-          <span className="max-2xs:hidden text-muted">Settings</span>
-        </Button>
+        <Link href="/">
+          <Button className={buttonClassName} variant="link">
+            <Home size={24} absoluteStrokeWidth />
+            <span className="max-2xs:hidden text-muted">Home</span>
+          </Button>
+        </Link>
+        <Link href="/task">
+          <Button className={buttonClassName} variant="link">
+            <Plus size={24} absoluteStrokeWidth />
+            <span className="max-2xs:hidden text-muted">New Task</span>
+          </Button>
+        </Link>
+        <Link href="/schedule">
+          <Button className={buttonClassName} variant="link">
+            <CalendarDays size={24} absoluteStrokeWidth />
+            <span className="max-2xs:hidden text-muted">Schedule</span>
+          </Button>
+        </Link>
+        <Link href="/settings">
+          <Button className={buttonClassName} variant="link">
+            <Settings size={24} absoluteStrokeWidth />
+            <span className="max-2xs:hidden text-muted">Settings</span>
+          </Button>
+        </Link>
       </nav>
     </div>
   );

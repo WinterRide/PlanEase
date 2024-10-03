@@ -19,10 +19,9 @@ import {
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plan } from "@/types/plan";
+import Link from "next/link";
 
 export default function page() {
-  const router = useRouter();
-
   const languages = [
     { name: "English", code: "en" },
     { name: "Bahasa Indonesia", code: "id" },
@@ -79,34 +78,28 @@ export default function page() {
       <h1 className="text-4xl font-semibold">Settings</h1>
       <CurrentPlanCard plan={plans[0]} />
       <Section title="Account" titleIcon={<UserIcon size={28} />}>
-        <CustomButton
-          className="group hover:text-foreground"
-          onClick={() => {
-            router.push("/settings/profile");
-          }}
-        >
-          Edit Profile
-          <ChevronRight
-            size={24}
-            absoluteStrokeWidth
-            strokeWidth={3}
-            className="opacity-75 group-hover:opacity-100"
-          />
-        </CustomButton>
-        <CustomButton
-          className="group hover:text-foreground"
-          onClick={() => {
-            router.push("/settings/password");
-          }}
-        >
-          Change Password
-          <ChevronRight
-            size={24}
-            absoluteStrokeWidth
-            strokeWidth={3}
-            className="opacity-75 group-hover:opacity-100"
-          />
-        </CustomButton>
+        <Link href="/settings/profile">
+          <CustomButton className="group hover:text-foreground">
+            Edit Profile
+            <ChevronRight
+              size={24}
+              absoluteStrokeWidth
+              strokeWidth={3}
+              className="opacity-75 group-hover:opacity-100"
+            />
+          </CustomButton>
+        </Link>
+        <Link href="/settings/password">
+          <CustomButton className="group hover:text-foreground">
+            Change Password
+            <ChevronRight
+              size={24}
+              absoluteStrokeWidth
+              strokeWidth={3}
+              className="opacity-75 group-hover:opacity-100"
+            />
+          </CustomButton>
+        </Link>
       </Section>
       <Section title="Notifications" titleIcon={<Bell size={28} />}>
         <CustomButton noAction>
@@ -200,13 +193,9 @@ function CurrentPlanCard({ plan }: { plan: Plan }) {
             ))}
           </ul>
         </div>
-        <Button
-          onClick={() => {
-            router.push("/settings/subscriptions");
-          }}
-        >
-          Explore Package
-        </Button>
+        <Link href="/settings/subscriptions">
+          <Button className="w-full">Explore Package</Button>
+        </Link>
       </div>
       <div className="flex flex-col gap-1 max-xs:hidden">
         <h3 className="text-xl font-medium"> Benefits </h3>

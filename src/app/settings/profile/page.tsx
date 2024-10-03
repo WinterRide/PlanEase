@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useEffect } from "react";
+import { User } from "@/types/user";
 
 const formSchema = z
   .object({
@@ -56,8 +57,14 @@ export default function page() {
 
   // ! firebase get disini
   async function getData() {
-    form.setValue("name", "John Doe");
-    form.setValue("email", "email@example.com");
+    const user: User = {
+      id: "1",
+      name: "John Doe",
+      email: "mail@example.com",
+    };
+
+    form.setValue("name", user.name);
+    form.setValue("email", user.email);
   }
 
   useEffect(() => {
