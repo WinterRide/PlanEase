@@ -10,6 +10,15 @@ export default function Home() {
   const [user, setUser] = useState<User>();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
+  const [stats, setStats] = useState<
+    Record<
+      string,
+      {
+        value: number;
+        grade: "perfect" | "good" | "needs improvement";
+      }
+    >
+  >();
 
   // * setiap task tau bagian dari group ato bukan pake group id, kl ad group id berarti dia bagian dari group
   // * taskgroup harus punya list task yg ada di dalamnya
@@ -75,6 +84,21 @@ export default function Home() {
         tasks: tasks.filter((task) => task.groupId === "1"),
       },
     ]);
+
+    setStats({
+      deviation: {
+        value: 100,
+        grade: "perfect",
+      },
+      efficiency: {
+        value: 25,
+        grade: "needs improvement",
+      },
+      productivity: {
+        value: 50,
+        grade: "good",
+      },
+    });
   }
 
   useEffect(() => {
@@ -87,7 +111,7 @@ export default function Home() {
         <span className="text-2xl">
           Hi, <span className="font-semibold">{user?.name}</span>
         </span>
-        <h1 className="text-4xl font-semibold">
+        <h1 className="text-4xl font-semibold" suppressHydrationWarning>
           {new Date().toLocaleDateString("en-ID", {
             weekday: "long",
             month: "long",
@@ -99,7 +123,7 @@ export default function Home() {
       <div className="grid md:grid-cols-2 gap-8">
         <div className="flex flex-col gap-4">
           <h2 className="text-2xl font-semibold">Task Completion</h2>
-          <CompletionChart tasks={tasks} />
+          {stats ? <CompletionChart stats={stats} tasks={tasks} /> : null}
         </div>
         <div className="flex flex-col gap-4">
           <h2 className="text-2xl font-semibold">Upcoming Tasks</h2>
@@ -118,7 +142,7 @@ export default function Home() {
             {tasks
               .filter((task) => !task.groupId && !task.isCompleted)
               .map((task) => (
-                <TaskCard tasks={[task]} />
+                <TaskCard key={task.id} tasks={[task]} />
               ))}
           </>
         </div>
@@ -135,37 +159,38 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { collection, Firestore, getDocs } from "firebase/firestore";
-import { db } from "../../firebase";
+import { db } from "@/lib/firebase";
 
-function CompletionChart({ tasks }: { tasks: Task[] }) {
+function CompletionChart({
+  tasks,
+  stats,
+}: {
+  tasks: Task[];
+  stats: Record<
+    string,
+    {
+      value: number;
+      grade: "perfect" | "good" | "needs improvement";
+    }
+  >;
+}) {
   const complete = useMemo(
     () => tasks.filter((task) => task.isCompleted).length,
     [tasks]
   );
 
-  const [stats, setStats] = useState<{
-    deviation: number;
-    efficiency: number;
-    productivity: number;
-  }>();
-
-  // ! Calculate / Get stats logic
-  async function getStats() {
-    setStats({
-      deviation: 100,
-      efficiency: 25,
-      productivity: 50,
-    });
+  function getColor(value: number) {
+    return value === 100
+      ? "hsl(var(--chart-1))"
+      : value >= 50
+      ? "hsl(var(--chart-2))"
+      : "hsl(var(--chart-3))";
   }
 
-  useEffect(() => {
-    getStats();
-  }, []);
-
   return (
-    <div className="flex flex-col items-center justify-center gap-6 p-6 rounded-2xl border-2 max-w-screen-md w-full">
+    <div className="flex flex-col items-center justify-center gap-6 py-6 px-2 rounded-2xl border-2 max-w-screen-md w-full">
       <div>
-        <h2 className="text-2xl font-medium">You Completed</h2>
+        <h2 className="text-2xl font-semibold text-center">You Completed</h2>
         <ChartContainer
           config={{
             complete: {
@@ -174,10 +199,10 @@ function CompletionChart({ tasks }: { tasks: Task[] }) {
             },
             incomplete: {
               label: "Incomplete",
-              color: "hsl(var(--chart-5))",
+              color: "hsl(var(--chart-4))",
             },
           }}
-          className="mx-auto aspect-square max-h-[250px]"
+          className="mx-auto aspect-square max-h-[250px] h-full"
         >
           <PieChart>
             <ChartTooltip
@@ -199,7 +224,9 @@ function CompletionChart({ tasks }: { tasks: Task[] }) {
               ]}
               dataKey="value"
               nameKey="stat"
-              innerRadius={60}
+              innerRadius="60%"
+              startAngle={180}
+              endAngle={-180}
             >
               <Label
                 content={({ viewBox }) => {
@@ -213,15 +240,15 @@ function CompletionChart({ tasks }: { tasks: Task[] }) {
                       >
                         <tspan
                           x={viewBox.cx}
-                          y={viewBox.cy}
+                          y={(viewBox.cy || 0) - 6}
                           className="fill-foreground text-2xl font-semibold"
                         >
                           {complete} / {tasks.length}
                         </tspan>
                         <tspan
                           x={viewBox.cx}
-                          y={(viewBox.cy || 0) + 24}
-                          className="fill-foreground text-xl"
+                          y={(viewBox.cy || 0) + 18}
+                          className="fill-foreground font-semibold text-lg"
                         >
                           Tasks
                         </tspan>
@@ -234,6 +261,144 @@ function CompletionChart({ tasks }: { tasks: Task[] }) {
           </PieChart>
         </ChartContainer>
       </div>
+      <div className="grid grid-cols-3 place-items-center w-full gap-2">
+        <StatChart
+          config={{
+            timely: {
+              label: "Timely",
+              color: getColor(stats.deviation.value),
+            },
+            late: {
+              label: "Late",
+              color: "hsl(var(--chart-4))",
+            },
+          }}
+          data={[
+            {
+              name: "Timely",
+              value: stats.deviation.value,
+              fill: "var(--color-timely)",
+            },
+            {
+              name: "Late",
+              value: 100 - stats.deviation.value,
+              fill: "var(--color-late)",
+            },
+          ]}
+          label="Start Deviation"
+        />
+        <StatChart
+          config={{
+            efficient: {
+              label: "Efficient",
+              color: getColor(stats.efficiency.value),
+            },
+            inefficient: {
+              label: "Inefficient",
+              color: "hsl(var(--chart-4))",
+            },
+          }}
+          data={[
+            {
+              name: "Efficient",
+              value: stats.efficiency.value,
+              fill: "var(--color-efficient)",
+            },
+            {
+              name: "Inefficient",
+              value: 100 - stats.efficiency.value,
+              fill: "var(--color-inefficient)",
+            },
+          ]}
+          label="Time Efficiency"
+        />
+        <StatChart
+          config={{
+            productive: {
+              label: "Productive",
+              color: getColor(stats.productivity.value),
+            },
+            unproductive: {
+              label: "Unproductive",
+              color: "hsl(var(--chart-4))",
+            },
+          }}
+          data={[
+            {
+              name: "Productive",
+              value: stats.productivity.value,
+              fill: "var(--color-productive)",
+            },
+            {
+              name: "Unproductive",
+              value: 100 - stats.productivity.value,
+              fill: "var(--color-unproductive)",
+            },
+          ]}
+          label="Daily Productivity"
+        />
+      </div>
+    </div>
+  );
+}
+
+function StatChart({
+  config,
+  data,
+  label,
+}: {
+  config: ChartConfig;
+  data: { name: string; value: number; fill: string }[];
+  label: string;
+}) {
+  return (
+    <div className="w-full h-full flex flex-col md:justify-end items-center">
+      <h2 className="text-lg text-center font-medium">{label}</h2>
+      <ChartContainer
+        config={config}
+        className="mx-auto aspect-square w-full max-h-[200px]"
+      >
+        <PieChart>
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="name"
+            innerRadius="60%"
+            startAngle={180}
+            endAngle={-180}
+          >
+            <Label
+              content={({ viewBox }) => {
+                if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                  return (
+                    <text
+                      x={viewBox.cx}
+                      y={viewBox.cy}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                    >
+                      <tspan
+                        x={viewBox.cx}
+                        y={viewBox.cy}
+                        className="fill-foreground text-xl font-semibold"
+                      >
+                        {data[0].value}%
+                      </tspan>
+                    </text>
+                  );
+                }
+              }}
+            />
+          </Pie>
+        </PieChart>
+      </ChartContainer>
+      <span className="text-center text-sm md:text-lg font-medium">
+        {data[0].value === 100
+          ? "Perfect"
+          : data[0].value >= 50
+          ? "Good"
+          : "Needs Improvement"}
+      </span>
     </div>
   );
 }

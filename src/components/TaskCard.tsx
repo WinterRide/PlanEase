@@ -80,7 +80,7 @@ export function TaskCard({
   return (
     <>
       {taskDays.map((day) => (
-        <div className={cn(containerClass)}>
+        <div key={day} className={cn(containerClass)}>
           <div key={day} className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h2 className="font-medium">{day}</h2>

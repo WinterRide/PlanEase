@@ -71,7 +71,7 @@ export function DesktopNavbar() {
             <Avatar className="w-12 h-12 border">
               <AvatarImage src={avatar} />
               <AvatarFallback className="bg-transparent">
-                <UserIcon size="60%" absoluteStrokeWidth />
+                <UserIcon size="60%" />
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
@@ -82,19 +82,19 @@ export function DesktopNavbar() {
           >
             <Link href="/settings/profile">
               <DropdownMenuItem className="flex items-center gap-2 font-medium">
-                <UserIcon size={20} absoluteStrokeWidth strokeWidth={1.5} />
+                <UserIcon size={20} strokeWidth={1.5} />
                 Edit Profile
               </DropdownMenuItem>
             </Link>
             <Link href="/settings">
               <DropdownMenuItem className="flex items-center gap-2 font-medium">
-                <Settings size={20} absoluteStrokeWidth strokeWidth={1.5} />
+                <Settings size={20} strokeWidth={1.5} />
                 Settings
               </DropdownMenuItem>
             </Link>
             <Link href="/settings/subscriptions">
               <DropdownMenuItem className="flex items-center gap-2 font-medium">
-                <Gem size={20} absoluteStrokeWidth strokeWidth={1.5} />
+                <Gem size={20} strokeWidth={1.5} />
                 Subscription
               </DropdownMenuItem>
             </Link>
@@ -105,7 +105,7 @@ export function DesktopNavbar() {
                 // ! Sign out logic
               }}
             >
-              <LogOut size={20} absoluteStrokeWidth strokeWidth={1.5} />
+              <LogOut size={20} strokeWidth={1.5} />
               Sign Out
             </DropdownMenuItem>
           </DropdownMenuContent>
