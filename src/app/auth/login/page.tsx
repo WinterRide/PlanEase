@@ -11,8 +11,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { signIn } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -41,12 +42,23 @@ export default function page() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { email, password } = values;
-    const { res, err } = await signIn(email, password);
-    if (err || !res) {
-      setError(err.message);
-      return;
-    }
-    router.replace("/");
+    // const { res, err } = await signIn(email, password);
+    // if (err || !res) {
+    //   setError(err.message);
+    //   return;
+    // }
+    
+      const response = await signInWithEmailAndPassword(auth, email, password).then((d) => {
+        console.log(d);
+        return d;
+      }).catch((e) => {
+        setError(e.message);
+      })
+
+      if (!response) {
+        router.replace("/");
+      }
+
   }
 
   return (

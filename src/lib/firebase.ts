@@ -28,52 +28,52 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 export { app, auth, db };
 
-export async function signUp(email: string, password: string, name: string) {
-  let err = false;
-  const res = await createUserWithEmailAndPassword(auth, email, password)
-    .then((d) => {
-      return d;
-    })
-    .catch((error) => {
-      err = true;
-      return error;
-    });
+// export async function signUp(email: string, password: string, name: string) {
+//   let err = false;
+//   const res = await createUserWithEmailAndPassword(auth, email, password)
+//     .then((d) => {
+//       return d;
+//     })
+//     .catch((error) => {
+//       err = true;
+//       return error;
+//     });
 
-  if (err) {
-    return {
-      res: null,
-      err: res,
-    };
-  }
+//   if (err) {
+//     return {
+//       res: null,
+//       err: res,
+//     };
+//   }
 
-  await auth.updateCurrentUser({
-    ...res.user,
-    displayName: name,
-  });
+//   await auth.updateCurrentUser({
+//     ...res.user,
+//     displayName: name,
+//   });
 
-  return {
-    res,
-    err: null,
-  };
-}
+//   return {
+//     res,
+//     err: null,
+//   };
+// }
 
-export async function signIn(email: string, password: string) {
-  let err = false;
-  const res = await signInWithEmailAndPassword(auth, email, password).catch(
-    (error) => {
-      err = true;
-      return error;
-    }
-  );
+// export async function signIn(email: string, password: string) {
+//   let err = false;
+//   const res = await signInWithEmailAndPassword(auth, email, password).catch(
+//     (error) => {
+//       err = true;
+//       return error;
+//     }
+//   );
 
-  if (err) {
-    return {
-      res: null,
-      err: res,
-    };
-  }
-  return {
-    res,
-    err: null,
-  };
-}
+//   if (err) {
+//     return {
+//       res: null,
+//       err: res,
+//     };
+//   }
+//   return {
+//     res,
+//     err: null,
+//   };
+// }
