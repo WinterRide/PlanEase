@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { auth } from "@/lib/firebase";
 
 export function DesktopNavbar() {
   const pathname = usePathname();
@@ -60,12 +61,12 @@ export function DesktopNavbar() {
         </nav>
       </div>
       <div className="flex items-center justify-end gap-6">
-        <Link href="/task/new">
+        {/* <Link href="/task/new">
           <Button className="flex items-center gap-2">
             <Plus size={20} />
             New Task
           </Button>
-        </Link>
+        </Link> */}
         <DropdownMenu>
           <DropdownMenuTrigger className="rounded-full">
             <Avatar className="w-12 h-12 border">
@@ -102,7 +103,7 @@ export function DesktopNavbar() {
             <DropdownMenuItem
               className="flex items-center gap-2 p-3 font-medium text-destructive"
               onClick={() => {
-                // ! Sign out logic
+                auth.signOut();
               }}
             >
               <LogOut size={20} strokeWidth={1.5} />

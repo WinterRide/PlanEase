@@ -66,7 +66,7 @@ export function TaskCard({
               <span className="max-sm:hidden">Add New Task</span>
             </Button>
           </Link>
-          <Link href={`/task/group/${taskGroup.id}`}>
+          <Link href={`/group/${taskGroup.id}`}>
             <Button variant="link" className={cn("gap-1 text-base pr-0")}>
               View Details
               <ChevronsRight size={20} />
@@ -109,11 +109,6 @@ export function TaskCard({
 }
 
 function TaskItem({ task }: { task: Task }) {
-  const endTime = new Date(task.deadline);
-  const startTime = new Date(
-    endTime.valueOf() - task.expectedTime * 60 * 60 * 1000
-  );
-
   const urgentTolerance = 1000 * 60 * 60 * 24; // 24 hours
   const isUrgent = useMemo(() => {
     return task.deadline.valueOf() - Date.now().valueOf() < urgentTolerance;
@@ -130,13 +125,13 @@ function TaskItem({ task }: { task: Task }) {
       >
         <p className="text-lg font-medium">{task.name}</p>
         <p className="text-right font-medium">
-          {startTime.toLocaleTimeString("en-US", {
+          {task.startTime.toLocaleTimeString("en-US", {
             hour: "numeric",
             minute: "numeric",
             hour12: false,
           })}{" "}
           -{" "}
-          {endTime.toLocaleTimeString("en-US", {
+          {task.endTime.toLocaleTimeString("en-US", {
             hour: "numeric",
             minute: "numeric",
             hour12: false,

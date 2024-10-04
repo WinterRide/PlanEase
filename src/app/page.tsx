@@ -10,18 +10,7 @@ export default function Home() {
   const [user, setUser] = useState<User>();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
-  const [stats, setStats] = useState<
-    Record<
-      string,
-      {
-        value: number;
-        grade: "perfect" | "good" | "needs improvement";
-      }
-    >
-  >();
-
-  // * setiap task tau bagian dari group ato bukan pake group id, kl ad group id berarti dia bagian dari group
-  // * taskgroup harus punya list task yg ada di dalamnya
+  const [stats, setStats] = useState<Record<string, number>>();
 
   // ! Get data logic
   async function getData() {
@@ -30,74 +19,13 @@ export default function Home() {
       name: "John Doe",
       email: "mail@example.com",
     });
-    const tasks = [
-      {
-        id: "1",
-        name: "Task 1",
-        description: "Description 1",
-        expectedTime: 1,
-        deadline: new Date("2024-10-05 14:59:59"),
-        isCompleted: false,
-        groupId: "1",
-      },
-      {
-        id: "2",
-        name: "Task 2",
-        description: "Description 2",
-        expectedTime: 2,
-        deadline: new Date("2024-10-04 23:59:59"),
-        isCompleted: false,
-      },
-      {
-        id: "3",
-        name: "Task 3",
-        description: "Description 3",
-        expectedTime: 3,
-        deadline: new Date("2024-10-04 23:59:59"),
-        isCompleted: false,
-        groupId: "1",
-      },
-      {
-        id: "4",
-        name: "Task 4",
-        description: "Description 4",
-        expectedTime: 4,
-        deadline: new Date("2022-12-29 23:59:59"),
-        isCompleted: true,
-      },
-      {
-        id: "5",
-        name: "Task 5",
-        description: "Description 5",
-        expectedTime: 5,
-        deadline: new Date("2022-12-28 23:59:59"),
-        isCompleted: true,
-      },
-    ];
-    setTasks(tasks);
-    setTaskGroups([
-      {
-        id: "1",
-        name: "Task Group 1",
-        description: "Description 1",
-        deadline: new Date(),
-        tasks: tasks.filter((task) => task.groupId === "1"),
-      },
-    ]);
+    setTasks(fakeTasks);
+    setTaskGroups(fakeGroups);
 
     setStats({
-      deviation: {
-        value: 100,
-        grade: "perfect",
-      },
-      efficiency: {
-        value: 25,
-        grade: "needs improvement",
-      },
-      productivity: {
-        value: 50,
-        grade: "good",
-      },
+      deviation: 100,
+      efficiency: 25,
+      productivity: 50,
     });
   }
 
@@ -128,22 +56,13 @@ export default function Home() {
         <div className="flex flex-col gap-4">
           <h2 className="text-2xl font-semibold">Upcoming Tasks</h2>
           <div className="flex flex-col gap-6">
-            {taskGroups
-              .filter((taskGroup) =>
-                taskGroup.tasks.filter((task) => !task.isCompleted)
-              )
-              .map((taskGroup) => (
-                <TaskCard
-                  key={taskGroup.id}
-                  tasks={taskGroup.tasks}
-                  taskGroup={taskGroup}
-                />
-              ))}
-            {tasks
-              .filter((task) => !task.groupId && !task.isCompleted)
-              .map((task) => (
-                <TaskCard key={task.id} tasks={[task]} />
-              ))}
+            {groupAndSortTasks(tasks).map((task, i) => (
+              <TaskCard
+                key={i}
+                tasks={task}
+                taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -158,19 +77,15 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { fakeGroups, fakeTasks } from "@/lib/tasks";
+import { groupAndSortTasks } from "@/lib/utils";
 
 function CompletionChart({
   tasks,
   stats,
 }: {
   tasks: Task[];
-  stats: Record<
-    string,
-    {
-      value: number;
-      grade: "perfect" | "good" | "needs improvement";
-    }
-  >;
+  stats: Record<string, number>;
 }) {
   const complete = useMemo(
     () => tasks.filter((task) => task.isCompleted).length,
@@ -264,7 +179,7 @@ function CompletionChart({
           config={{
             timely: {
               label: "Timely",
-              color: getColor(stats.deviation.value),
+              color: getColor(stats.deviation),
             },
             late: {
               label: "Late",
@@ -274,12 +189,12 @@ function CompletionChart({
           data={[
             {
               name: "Timely",
-              value: stats.deviation.value,
+              value: stats.deviation,
               fill: "var(--color-timely)",
             },
             {
               name: "Late",
-              value: 100 - stats.deviation.value,
+              value: 100 - stats.deviation,
               fill: "var(--color-late)",
             },
           ]}
@@ -289,7 +204,7 @@ function CompletionChart({
           config={{
             efficient: {
               label: "Efficient",
-              color: getColor(stats.efficiency.value),
+              color: getColor(stats.efficiency),
             },
             inefficient: {
               label: "Inefficient",
@@ -299,12 +214,12 @@ function CompletionChart({
           data={[
             {
               name: "Efficient",
-              value: stats.efficiency.value,
+              value: stats.efficiency,
               fill: "var(--color-efficient)",
             },
             {
               name: "Inefficient",
-              value: 100 - stats.efficiency.value,
+              value: 100 - stats.efficiency,
               fill: "var(--color-inefficient)",
             },
           ]}
@@ -314,7 +229,7 @@ function CompletionChart({
           config={{
             productive: {
               label: "Productive",
-              color: getColor(stats.productivity.value),
+              color: getColor(stats.productivity),
             },
             unproductive: {
               label: "Unproductive",
@@ -324,12 +239,12 @@ function CompletionChart({
           data={[
             {
               name: "Productive",
-              value: stats.productivity.value,
+              value: stats.productivity,
               fill: "var(--color-productive)",
             },
             {
               name: "Unproductive",
-              value: 100 - stats.productivity.value,
+              value: 100 - stats.productivity,
               fill: "var(--color-unproductive)",
             },
           ]}

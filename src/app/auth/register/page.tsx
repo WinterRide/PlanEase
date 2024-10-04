@@ -11,7 +11,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { signUp } from "@/lib/firebase";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import Link from "next/link";
@@ -24,17 +23,17 @@ const formSchema = z
   .object({
     name: z
       .string()
-      .min(3)
-      .max(255, "Name must be between 3 and 255 characters"),
+      .min(3, "Name must be at least 3 characters")
+      .max(255, "Name must be at most 255 characters"),
     email: z.string().email(),
     password: z
       .string()
-      .min(8)
-      .max(64, "Password must be between 8 and 64 characters"),
+      .min(8, "Password must be at least 8 characters")
+      .max(64, "Password must be at most 64 characters"),
     confirmPassword: z
       .string()
-      .min(8)
-      .max(64, "Password must be between 8 and 64 characters"),
+      .min(8, "Password must be at least 8 characters")
+      .max(64, "Password must be at most 64 characters"),
   })
   .strict();
 
@@ -60,11 +59,11 @@ export default function page() {
       return;
     }
 
-    const { res, err } = await signUp(email, password, name);
-    if (err || !res) {
-      setError(err.message);
-      return;
-    }
+    // const { res, err } = await signUp(email, password, name);
+    // if (err || !res) {
+    //   setError(err.message);
+    //   return;
+    // }
 
     router.replace("/auth/register/preference");
   }

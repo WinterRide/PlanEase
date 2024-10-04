@@ -24,7 +24,7 @@ import { z } from "zod";
 const formSchema = z
   .object({
     email: z.string().email(),
-    password: z.string().min(8).max(64, "Invalid password"),
+    password: z.string().min(8, "Invalid password").max(64, "Invalid password"),
   })
   .strict();
 
@@ -47,18 +47,19 @@ export default function page() {
     //   setError(err.message);
     //   return;
     // }
-    
-      const response = await signInWithEmailAndPassword(auth, email, password).then((d) => {
+
+    const response = await signInWithEmailAndPassword(auth, email, password)
+      .then((d) => {
         console.log(d);
         return d;
-      }).catch((e) => {
-        setError(e.message);
       })
+      .catch((e) => {
+        setError(e.message);
+      });
 
-      if (!response) {
-        router.replace("/");
-      }
-
+    if (!response) {
+      router.replace("/");
+    }
   }
 
   return (
