@@ -18,6 +18,9 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState } from "react";
+import { auth, db } from "@/lib/firebase";
+import { doc, setDoc } from "firebase/firestore";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 
 const formSchema = z
   .object({
@@ -53,19 +56,25 @@ export default function page() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { name, email, password, confirmPassword } = values;
-
+  
     if (password !== confirmPassword) {
       form.setError("confirmPassword", { message: "Passwords do not match" });
       return;
     }
-
-    // const { res, err } = await signUp(email, password, name);
-    // if (err || !res) {
-    //   setError(err.message);
-    //   return;
-    // }
-
-    router.replace("/auth/register/preference");
+  
+    try {
+      const userCredentials = await createUserWithEmailAndPassword(auth, email, password);
+      
+      const uid = userCredentials.user.uid;
+      const userData = { email: userCredentials.user.email, name };
+  
+      await setDoc(doc(db, "users", uid), userData);
+  
+      router.replace("/auth/register/preference");
+    } catch (error) {
+      // console.error("Error creating user:", error);
+      // form.setError("firebase", { message: error.message }); // Set Firebase error
+    }
   }
 
   return (

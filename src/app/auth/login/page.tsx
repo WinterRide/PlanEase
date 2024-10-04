@@ -42,23 +42,15 @@ export default function page() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { email, password } = values;
-    // const { res, err } = await signIn(email, password);
-    // if (err || !res) {
-    //   setError(err.message);
-    //   return;
-    // }
-
-    const response = await signInWithEmailAndPassword(auth, email, password)
-      .then((d) => {
-        console.log(d);
-        return d;
-      })
-      .catch((e) => {
-        setError(e.message);
-      });
-
-    if (!response) {
-      router.replace("/");
+  
+    try {
+      const response = await signInWithEmailAndPassword(auth, email, password);
+      if (response) {
+        console.log("Login successful!", response);
+        router.replace("/");
+      }
+    } catch (error) {
+      // setError(error);
     }
   }
 
