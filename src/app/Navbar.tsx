@@ -78,29 +78,29 @@ export function DesktopNavbar() {
           <DropdownMenuContent
             align="end"
             side="bottom"
-            className="flex flex-col gap-2 p-2 rounded-lg"
+            className="flex flex-col gap-2 rounded-lg"
           >
             <Link href="/settings/profile">
-              <DropdownMenuItem className="flex items-center gap-2 font-medium">
+              <DropdownMenuItem className="flex items-center gap-2 p-3 font-medium">
                 <UserIcon size={20} strokeWidth={1.5} />
                 Edit Profile
               </DropdownMenuItem>
             </Link>
             <Link href="/settings">
-              <DropdownMenuItem className="flex items-center gap-2 font-medium">
+              <DropdownMenuItem className="flex items-center gap-2 p-3 font-medium">
                 <Settings size={20} strokeWidth={1.5} />
                 Settings
               </DropdownMenuItem>
             </Link>
             <Link href="/settings/subscriptions">
-              <DropdownMenuItem className="flex items-center gap-2 font-medium">
+              <DropdownMenuItem className="flex items-center gap-2 p-3 font-medium">
                 <Gem size={20} strokeWidth={1.5} />
                 Subscription
               </DropdownMenuItem>
             </Link>
-            <DropdownMenuSeparator className="m-0" />
+            <DropdownMenuSeparator className="m-0 -my-1" />
             <DropdownMenuItem
-              className="flex items-center gap-2 font-medium text-destructive"
+              className="flex items-center gap-2 p-3 font-medium text-destructive"
               onClick={() => {
                 // ! Sign out logic
               }}

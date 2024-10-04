@@ -33,11 +33,11 @@ export function TaskCard({
   if (taskGroup) {
     return (
       <div className={cn(containerClass)}>
-        <div className="flex items-center justify-between">
-          <h2 className="line-clamp-2 text-4xl font-semibold">
+        <div className="flex max-sm:flex-col sm:items-center sm:justify-between">
+          <h2 className="line-clamp-2 text-3xl font-semibold">
             {taskGroup.name}
           </h2>
-          <p className="text-right font-medium">
+          <p className="sm:text-right font-medium">
             Deadline:
             <br />
             {taskGroup.deadline.toLocaleDateString("en-US", {
@@ -61,13 +61,13 @@ export function TaskCard({
         </div>
         <div className="flex items-center justify-between">
           <Link href={`/task/new?group=${taskGroup.id}`}>
-            <Button variant="link" className={cn("gap-1 text-base")}>
+            <Button variant="link" className={cn("gap-1 text-base pl-0")}>
               <Plus size={24} />
-              Add New Task
+              <span className="max-sm:hidden">Add New Task</span>
             </Button>
           </Link>
           <Link href={`/task/group/${taskGroup.id}`}>
-            <Button variant="link" className={cn("gap-1 text-base")}>
+            <Button variant="link" className={cn("gap-1 text-base pr-0")}>
               View Details
               <ChevronsRight size={20} />
             </Button>
@@ -82,9 +82,9 @@ export function TaskCard({
       {taskDays.map((day) => (
         <div key={day} className={cn(containerClass)}>
           <div key={day} className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
+            <div className="flex max-sm:flex-col sm:items-center sm:justify-between">
               <h2 className="font-medium">{day}</h2>
-              <p className="text-right font-medium">
+              <p className="sm:text-right font-medium">
                 Deadline:
                 <br />
                 {tasks
