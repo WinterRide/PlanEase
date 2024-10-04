@@ -186,7 +186,7 @@ function CompletionChart({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center gap-6 py-6 px-2 rounded-2xl border-2 w-full">
+    <div className=" @container flex flex-col items-center justify-center gap-6 py-6 px-2 rounded-2xl border-2 w-full">
       <div>
         <h2 className="text-2xl font-semibold text-center">You Completed</h2>
         <ChartContainer
@@ -200,7 +200,7 @@ function CompletionChart({
               color: "hsl(var(--chart-4))",
             },
           }}
-          className="mx-auto aspect-square max-h-[250px] h-full"
+          className="mx-auto aspect-square max-h-[200px] @sm:max-h-[250px] h-full"
         >
           <PieChart>
             <ChartTooltip
@@ -259,7 +259,7 @@ function CompletionChart({
           </PieChart>
         </ChartContainer>
       </div>
-      <div className="grid grid-cols-3 place-items-center w-full gap-2">
+      <div className="grid grid-cols-2 @md:grid-cols-3 place-items-center w-full gap-2">
         <StatChart
           config={{
             timely: {
@@ -351,7 +351,7 @@ function StatChart({
 }) {
   return (
     <div className="w-full h-full flex flex-col md:justify-end items-center">
-      <h2 className="text-lg text-center font-medium">{label}</h2>
+      <h2 className="@sm:text-lg text-center font-medium">{label}</h2>
       <ChartContainer
         config={config}
         className="mx-auto aspect-square w-full max-h-[200px]"
@@ -390,13 +390,13 @@ function StatChart({
           </Pie>
         </PieChart>
       </ChartContainer>
-      <span className="text-center text-sm md:text-lg font-medium">
+      {/* <span className="text-center text-sm @sm:text-lg font-medium">
         {data[0].value === 100
           ? "Perfect"
           : data[0].value >= 50
           ? "Good"
           : "Needs Improvement"}
-      </span>
+      </span> */}
     </div>
   );
 }

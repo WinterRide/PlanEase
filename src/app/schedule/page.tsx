@@ -86,7 +86,7 @@ export default function Home() {
 
   return (
     <div className="p-8 flex flex-col justify-center gap-12 m-auto h-full">
-      <h1 className="text-4xl font-semibold">Shchedule</h1>
+      <h1 className="text-4xl font-semibold">Schedule</h1>
       <Link href="/group/new" className="fixed right-4 bottom-20 sm:bottom-4">
         <Button className="flex items-center gap-2">
           <Plus size={20} />

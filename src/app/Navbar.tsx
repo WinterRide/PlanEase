@@ -119,7 +119,9 @@ export function MobileNavbar() {
   const pathname = usePathname();
 
   const buttonClassName =
-    "flex flex-col justify-center items-center h-12 2xs:h-16 gap-1";
+    "flex flex-col justify-center items-center h-12 2xs:h-16 gap-1 2xs:pb-0 !no-underline";
+
+  const buttonActiveClassName = "text-secondary";
 
   return (
     <div
@@ -129,29 +131,53 @@ export function MobileNavbar() {
           "hidden"
       )}
     >
-      <nav className="flex items-center justify-between">
+      <nav className="flex items-center justify-around">
         <Link href="/">
-          <Button className={buttonClassName} variant="link">
+          <Button
+            className={cn(
+              buttonClassName,
+              pathname === "/" && buttonActiveClassName
+            )}
+            variant="link"
+          >
             <Home size={24} absoluteStrokeWidth />
-            <span className="max-2xs:hidden text-muted">Home</span>
+            <span className="max-2xs:hidden">Home</span>
           </Button>
         </Link>
         <Link href="/task/new">
-          <Button className={buttonClassName} variant="link">
+          <Button
+            className={cn(
+              buttonClassName,
+              pathname === "/task/new" && buttonActiveClassName
+            )}
+            variant="link"
+          >
             <Plus size={24} absoluteStrokeWidth />
-            <span className="max-2xs:hidden text-muted">New Task</span>
+            <span className="max-2xs:hidden">New Task</span>
           </Button>
         </Link>
         <Link href="/schedule">
-          <Button className={buttonClassName} variant="link">
+          <Button
+            className={cn(
+              buttonClassName,
+              pathname.startsWith("/schedule") && buttonActiveClassName
+            )}
+            variant="link"
+          >
             <CalendarDays size={24} absoluteStrokeWidth />
-            <span className="max-2xs:hidden text-muted">Schedule</span>
+            <span className="max-2xs:hidden">Schedule</span>
           </Button>
         </Link>
         <Link href="/settings">
-          <Button className={buttonClassName} variant="link">
+          <Button
+            className={cn(
+              buttonClassName,
+              pathname.startsWith("/settings") && buttonActiveClassName
+            )}
+            variant="link"
+          >
             <Settings size={24} absoluteStrokeWidth />
-            <span className="max-2xs:hidden text-muted">Settings</span>
+            <span className="max-2xs:hidden">Settings</span>
           </Button>
         </Link>
       </nav>
