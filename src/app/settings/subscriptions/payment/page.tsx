@@ -1,5 +1,6 @@
 "use client";
 
+import BackArrow from "@/components/BackArrow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -89,16 +90,7 @@ export default function page() {
 
   return (
     <div className="p-8 flex flex-col gap-12">
-      <Button
-        variant="ghost"
-        onClick={() => {
-          if (window.history.length > 1) router.back();
-          router.push("/settings");
-        }}
-        className="w-fit aspect-square p-0 sm:hidden"
-      >
-        <ArrowLeft size={24} absoluteStrokeWidth />
-      </Button>
+      <BackArrow fallback="/settings" />
       <div className="grid md:grid-cols-2 gap-8">
         <div className="flex flex-col gap-4 w-full">
           <h2 className="text-xl font-semibold">Payment Summary</h2>

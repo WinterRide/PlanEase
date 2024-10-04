@@ -16,6 +16,7 @@ import Link from "next/link";
 import { plans } from "@/lib/plans";
 import { useEffect, useState } from "react";
 import { Plan } from "@/types/plan";
+import BackArrow from "@/components/BackArrow";
 
 export default function PricingPage() {
   const formatPrice = (price: number, type: "monthly" | "yearly") => {
@@ -43,16 +44,7 @@ export default function PricingPage() {
 
   return (
     <div className="m-auto relative p-8 gap-12 flex flex-col">
-      <Button
-        variant="ghost"
-        onClick={() => {
-          if (window.history.length > 1) router.back();
-          router.push("/settings");
-        }}
-        className="w-fit aspect-square p-0 sm:hidden"
-      >
-        <ArrowLeft size={24} absoluteStrokeWidth />
-      </Button>
+      <BackArrow fallback="/settings" />
       <h1 className="text-4xl font-semibold sm:text-center text-secondary-foreground relative z-10">
         Upgrade your plan
       </h1>

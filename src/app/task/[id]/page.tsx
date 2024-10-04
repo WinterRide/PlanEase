@@ -28,6 +28,7 @@ import { Task } from "@/types/task";
 import { Label } from "@/components/ui/label";
 import { fakeTasks } from "@/lib/tasks";
 import { Textarea } from "@/components/ui/textarea";
+import BackArrow from "@/components/BackArrow";
 
 const formSchema = z
   .object({
@@ -99,16 +100,7 @@ export default function page() {
 
   return (
     <div className="p-8 flex flex-col gap-12 max-w-screen-md m-auto">
-      <Button
-        variant="ghost"
-        onClick={() => {
-          if (window.history.length > 1) router.back();
-          router.push("/schedule");
-        }}
-        className="w-fit aspect-square p-0 sm:hidden"
-      >
-        <ArrowLeft size={24} absoluteStrokeWidth />
-      </Button>
+      <BackArrow fallback="/schedule" />
       <h1 className="text-4xl font-semibold">{task.name}</h1>
       {task?.isCompleted && (
         <p className="font-semibold text-lg">

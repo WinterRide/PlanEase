@@ -1,5 +1,6 @@
 "use client";
 
+import BackArrow from "@/components/BackArrow";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -43,16 +44,7 @@ export default function page() {
 
   return (
     <div className="p-8 flex flex-col gap-12">
-      <Button
-        variant="ghost"
-        onClick={() => {
-          if (window.history.length > 1) router.back();
-          router.push("/settings");
-        }}
-        className="w-fit aspect-square p-0 sm:hidden"
-      >
-        <ArrowLeft size={24} absoluteStrokeWidth />
-      </Button>
+      <BackArrow fallback="/settings" />
       <h1 className="text-4xl font-semibold">Edit Profile</h1>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
