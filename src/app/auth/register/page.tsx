@@ -56,30 +56,43 @@ export default function page() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { name, email, password, confirmPassword } = values;
-  
+
     if (password !== confirmPassword) {
       form.setError("confirmPassword", { message: "Passwords do not match" });
       return;
     }
-  
-    try {
-      const userCredentials = await createUserWithEmailAndPassword(auth, email, password);
-      const uid = userCredentials.user.uid;
-      const userData = { email: userCredentials.user.email, name, phone : "", plan : "free", avatar : "" };
-      await setDoc(doc(db, "users", uid), userData);
-      router.replace("/auth/register/preference");
-    } catch (error) {
-      if (error instanceof Error){
-        console.log(error.message);
-        setError(error.message);
-      }
-    }
+
+    // try {
+    //   const userCredentials = await createUserWithEmailAndPassword(
+    //     auth,
+    //     email,
+    //     password
+    //   );
+    //   const uid = userCredentials.user.uid;
+    //   const userData = {
+    //     email: userCredentials.user.email,
+    //     name,
+    //     phone: "",
+    //     plan: "free",
+    //     avatar: "",
+    //   };
+    //   await setDoc(doc(db, "users", uid), userData);
+    //   router.replace("/auth/register/preference");
+    // } catch (error) {
+    //   if (error instanceof Error) {
+    //     console.log(error.message);
+    //     setError(error.message);
+    //   }
+    // }
   }
 
   return (
     <div className="flex flex-col gap-16 justify-center items-center m-auto min-h-svh w-full sm:-mt-20 max-sm:-mb-20">
       <Image src="/logo.png" width={150} height={150} alt="logo" />
-      <Card className="w-full max-w-sm">
+      <h1 className="text-2xl font-semibold text-center">
+        Currently Unavailable
+      </h1>
+      <Card className="w-full max-w-sm pointer-events-none opacity-50">
         <CardContent className="grid gap-4 pt-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
