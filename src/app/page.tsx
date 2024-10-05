@@ -31,7 +31,7 @@ export default function Home() {
 
   useLayoutEffect(() => {
     if (user === null && isLoaded) {
-      redirect("/auth/login");
+      redirect("/home");
     }
   }, [user]);
 
