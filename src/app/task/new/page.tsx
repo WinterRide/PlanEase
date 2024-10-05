@@ -47,7 +47,11 @@ const formSchema = z
   })
   .strict();
 
-export default function page() {
+export default function page({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | undefined };
+}) {
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -57,7 +61,7 @@ export default function page() {
       deadline: new Date(),
       time: 1,
       details: "",
-      taskGroup: "",
+      taskGroup: searchParams.groupId,
     },
   });
 
