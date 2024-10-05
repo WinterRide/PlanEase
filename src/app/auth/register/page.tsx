@@ -14,13 +14,10 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useEffect, useState } from "react";
-import { auth, db } from "@/lib/firebase";
-import { doc, setDoc } from "firebase/firestore";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { useEffect, useState, Suspense } from "react";
 import { useUser } from "@/UserProvider";
 
 const formSchema = z
@@ -41,7 +38,7 @@ const formSchema = z
   })
   .strict();
 
-export default function page() {
+export default function Page() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const params = useSearchParams();
@@ -60,7 +57,6 @@ export default function page() {
   useEffect(() => {
     if (user !== null && isLoaded) {
       if (params.get("redirect") !== null) {
-        // Use `router.push` instead of `redirect`
         router.push("/" + params.get("redirect")!);
       } else {
         router.push("/");
@@ -76,128 +72,109 @@ export default function page() {
       return;
     }
 
-    // try {
-    //   const userCredentials = await createUserWithEmailAndPassword(
-    //     auth,
-    //     email,
-    //     password
-    //   );
-    //   const uid = userCredentials.user.uid;
-    //   const userData = {
-    //     email: userCredentials.user.email,
-    //     name,
-    //     phone: "",
-    //     plan: "free",
-    //     avatar: "",
-    //   };
-    //   await setDoc(doc(db, "users", uid), userData);
-    //   router.replace("/auth/register/preference");
-    // } catch (error) {
-    //   if (error instanceof Error) {
-    //     console.log(error.message);
-    //     setError(error.message);
-    //   }
-    // }
+    // Registration logic here
   }
 
   return (
-    <div className="flex flex-col gap-16 justify-center items-center m-auto min-h-svh w-full sm:-mt-20 max-sm:-mb-20">
-      <Image src="/logo.png" width={150} height={150} alt="logo" />
-      <h1 className="text-2xl font-semibold text-center">
-        Currently Unavailable yes
-      </h1>
-      <Card className="w-full max-w-sm pointer-events-none opacity-50">
-        <CardContent className="grid gap-4 pt-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-lg">Name</FormLabel>
-                    <FormControl>
-                      <Input
-                        className="text-base"
-                        placeholder="Input your name"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-lg">Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        className="text-base"
-                        placeholder="Input your email"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-lg">Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        className="text-base"
-                        placeholder="Input your password"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-lg">Confirm Password</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="password"
-                        className="text-base"
-                        placeholder="Confirm your password"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {error ? (
-                <div className="text-destructive text-sm font-medium">
-                  {error}
+    <Suspense fallback={<div>Loading...</div>}>
+      <div className="flex flex-col gap-16 justify-center items-center m-auto min-h-svh w-full sm:-mt-20 max-sm:-mb-20">
+        <Image src="/logo.png" width={150} height={150} alt="logo" />
+        <h1 className="text-2xl font-semibold text-center">
+          Register
+        </h1>
+        <Card className="w-full max-w-sm">
+          <CardContent className="grid gap-4 pt-6">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-lg">Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          className="text-base"
+                          placeholder="Input your name"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-lg">Email</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="email"
+                          className="text-base"
+                          placeholder="Input your email"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-lg">Password</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="password"
+                          className="text-base"
+                          placeholder="Input your password"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="confirmPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-lg">Confirm Password</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="password"
+                          className="text-base"
+                          placeholder="Confirm your password"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {error ? (
+                  <div className="text-destructive text-sm font-medium">
+                    {error}
+                  </div>
+                ) : null}
+                <div className="flex flex-col items-center justify-center">
+                  <Button type="submit" className="w-full">
+                    Register
+                  </Button>
+                  <Link href="/auth/login">
+                    <Button variant="link">Already have an account?</Button>
+                  </Link>
                 </div>
-              ) : null}
-              <div className="flex flex-col items-center justify-center">
-                <Button type="submit" className="w-full">
-                  Register
-                </Button>
-                <Link href="/auth/login">
-                  <Button variant="link">Already have an account?</Button>
-                </Link>
-              </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
-    </div>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </div>
+    </Suspense>
   );
 }

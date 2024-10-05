@@ -29,10 +29,10 @@ const formSchema = z
   })
   .strict();
 
-export default function page() {
+export default function LoginPage() { // <-- Changed the component name
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const {user, isLoaded} = useUser();
+  const { user, isLoaded } = useUser();
   const params = useSearchParams();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -45,12 +45,8 @@ export default function page() {
 
   useEffect(() => {
     if (user !== null && isLoaded) {
-      if (params.get("redirect") !== null) {
-        // Use `router.push` instead of `redirect`
-        router.push("/" + params.get("redirect")!);
-      } else {
-        router.push("/");
-      }
+      const redirectPath = params.get("redirect") || "/";
+      router.push(redirectPath);
     }
   }, [user, isLoaded]);
 
