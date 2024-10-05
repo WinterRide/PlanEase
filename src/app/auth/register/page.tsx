@@ -14,12 +14,13 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation"; // Use the new hook
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useEffect, useState, Suspense } from "react";
 import { useUser } from "@/UserProvider";
 
+// Define the schema for the registration form
 const formSchema = z
   .object({
     name: z
@@ -41,9 +42,10 @@ const formSchema = z
 export default function Page() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const params = useSearchParams();
+  const params = useSearchParams(); // `params` will give you access to URL query params
   const { user, isLoaded } = useUser();
 
+  // Create the form instance using react-hook-form with zod validation
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -54,38 +56,47 @@ export default function Page() {
     },
   });
 
+  // Effect to redirect if user is already logged in
   useEffect(() => {
     if (user !== null && isLoaded) {
-      if (params.get("redirect") !== null) {
-        router.push("/" + params.get("redirect")!);
-      } else {
-        router.push("/");
-      }
+      // Access redirect parameter directly from `params`
+      const redirectPath = params.get("redirect") || "/";
+      router.push(redirectPath);
     }
   }, [user, isLoaded]);
 
+  // Handle form submission and client-side validation
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { name, email, password, confirmPassword } = values;
 
+    // Ensure password and confirm password match
     if (password !== confirmPassword) {
       form.setError("confirmPassword", { message: "Passwords do not match" });
       return;
     }
 
-    // Registration logic here
+    try {
+      // Your registration logic here (e.g., create user with Firebase)
+      // On successful registration, redirect or update state
+      console.log("User registered successfully!");
+      router.replace("/");
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message); // Display any registration error messages
+      }
+    }
   }
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <div className="flex flex-col gap-16 justify-center items-center m-auto min-h-svh w-full sm:-mt-20 max-sm:-mb-20">
         <Image src="/logo.png" width={150} height={150} alt="logo" />
-        <h1 className="text-2xl font-semibold text-center">
-          Register
-        </h1>
+        <h1 className="text-2xl font-semibold text-center">Register</h1>
         <Card className="w-full max-w-sm">
           <CardContent className="grid gap-4 pt-6">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                {/* Name Field */}
                 <FormField
                   control={form.control}
                   name="name"
@@ -103,6 +114,7 @@ export default function Page() {
                     </FormItem>
                   )}
                 />
+                {/* Email Field */}
                 <FormField
                   control={form.control}
                   name="email"
@@ -121,6 +133,7 @@ export default function Page() {
                     </FormItem>
                   )}
                 />
+                {/* Password Field */}
                 <FormField
                   control={form.control}
                   name="password"
@@ -139,6 +152,7 @@ export default function Page() {
                     </FormItem>
                   )}
                 />
+                {/* Confirm Password Field */}
                 <FormField
                   control={form.control}
                   name="confirmPassword"
@@ -157,11 +171,13 @@ export default function Page() {
                     </FormItem>
                   )}
                 />
+                {/* Error Message Display */}
                 {error ? (
                   <div className="text-destructive text-sm font-medium">
                     {error}
                   </div>
                 ) : null}
+                {/* Submit Button */}
                 <div className="flex flex-col items-center justify-center">
                   <Button type="submit" className="w-full">
                     Register
