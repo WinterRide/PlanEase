@@ -2,7 +2,7 @@
 
 import { useUser } from "@/UserProvider";
 import { redirect, usePathname, useSearchParams } from "next/navigation";
-import { useLayoutEffect } from "react";
+import { Suspense, useLayoutEffect } from "react";
 
 export default function layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -22,5 +22,9 @@ export default function layout({ children }: { children: React.ReactNode }) {
     return null;
   }
 
-  return <>{children}</>;
+  return <>
+  <Suspense>
+    {children}
+  </Suspense>
+  </>;
 }
