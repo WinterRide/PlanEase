@@ -30,8 +30,6 @@ const formSchema = z
   .strict();
 
 export default function page() {
-  const router = useRouter();
-
   // ! Ganti default value sama yg dr firebase
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -87,13 +85,13 @@ export default function page() {
                 <FormControl className="relative">
                   <div className="w-fit group rounded-full overflow-clip group-hover:filter group-hover:brightness-50">
                     <Avatar className="w-48 h-48 border-2">
-                      <AvatarImage
+                      {/* <AvatarImage
                         src={
                           field.value instanceof FileList
                             ? field.value.item(0)?.webkitRelativePath
                             : (field.value as string)
                         }
-                      />
+                      /> */}
                       <AvatarFallback className="bg-transparent">
                         <UserIcon size="60%" absoluteStrokeWidth />
                       </AvatarFallback>

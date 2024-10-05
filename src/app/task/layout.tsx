@@ -9,12 +9,12 @@ export default function layout({ children }: { children: React.ReactNode }) {
   const user = useUser();
 
   useLayoutEffect(() => {
-    if (user === null) {
+    if (!user || user.user === null) {
       redirect("/auth/login");
     }
   }, [pathname, user]);
 
-  if (!user) {
+  if (!user || user.user === null) {
     return null;
   }
 

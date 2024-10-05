@@ -3,22 +3,16 @@
 import { TaskCard } from "@/components/TaskCard";
 import { Task } from "@/types/task";
 import { TaskGroup } from "@/types/task-group";
-import { User } from "@/types/user";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 
 export default function Home() {
-  const [user, setUser] = useState<User>();
+  const user = useUser();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
   const [stats, setStats] = useState<Record<string, number>>();
 
   // ! Get data logic
   async function getData() {
-    setUser({
-      id: "1",
-      name: "John Doe",
-      email: "mail@example.com",
-    });
     setTasks(fakeTasks);
     setTaskGroups(fakeGroups);
 
@@ -29,15 +23,28 @@ export default function Home() {
     });
   }
 
+  useLayoutEffect(() => {
+    if (!user || user.user === null) {
+      redirect("/auth/login");
+    }
+  }, [user]);
+
   useEffect(() => {
     getData();
   }, []);
+
+  if (!user || user.user === null) {
+    return null;
+  }
 
   return (
     <div className="p-8 flex flex-col justify-center gap-12 m-auto h-full">
       <div className="flex flex-col gap-4">
         <span className="text-2xl">
-          Hi, <span className="font-semibold">{user?.name}</span>
+          Hi,{" "}
+          <span className="font-semibold">
+            {user?.user?.displayName ?? "User"}
+          </span>
         </span>
         <h1 className="text-4xl font-semibold" suppressHydrationWarning>
           {new Date().toLocaleDateString("en-ID", {
@@ -79,6 +86,8 @@ import {
 } from "@/components/ui/chart";
 import { fakeGroups, fakeTasks } from "@/lib/tasks";
 import { groupAndSortTasks } from "@/lib/utils";
+import { useUser } from "@/UserProvider";
+import { redirect } from "next/navigation";
 
 function CompletionChart({
   tasks,

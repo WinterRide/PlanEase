@@ -13,7 +13,7 @@ import {
   UserIcon,
 } from "lucide-react";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { redirect, usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import {
   DropdownMenu,
@@ -29,8 +29,6 @@ import { useUser } from "@/UserProvider";
 
 export function DesktopNavbar() {
   const pathname = usePathname();
-
-  const [avatar, setAvatar] = useState<string>("");
 
   const user = useUser();
 
@@ -94,7 +92,7 @@ export function DesktopNavbar() {
         <DropdownMenu>
           <DropdownMenuTrigger className="rounded-full">
             <Avatar className="w-12 h-12 border">
-              <AvatarImage src={avatar} />
+              <AvatarImage src={user.userInfo?.photoURL ?? ""} />
               <AvatarFallback className="bg-transparent">
                 <UserIcon size="60%" />
               </AvatarFallback>
@@ -128,6 +126,7 @@ export function DesktopNavbar() {
               className="flex items-center gap-2 p-3 font-medium text-destructive"
               onClick={() => {
                 auth.signOut();
+                redirect("/home");
               }}
             >
               <LogOut size={20} strokeWidth={1.5} />
