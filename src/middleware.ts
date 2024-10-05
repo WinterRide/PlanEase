@@ -6,6 +6,10 @@ export default function middleware(req: NextRequest) {
   //   return NextResponse.next();
   // }
 
+  // if (req.nextUrl.pathname.startsWith("/home")) {
+  //   return NextResponse.next();
+  // }
+
   // if (req.nextUrl.pathname.startsWith("/auth") && auth.currentUser !== null) {
   //   return NextResponse.redirect(new URL("/", req.url));
   // }

@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Gem,
   Home,
+  LogIn,
   LogOut,
   Plus,
   Settings,
@@ -24,19 +25,42 @@ import {
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { auth } from "@/lib/firebase";
+import { useUser } from "@/UserProvider";
 
 export function DesktopNavbar() {
   const pathname = usePathname();
 
   const [avatar, setAvatar] = useState<string>("");
 
-  async function getUserData() {
-    // ! Get user data logic
-  }
+  const user = useUser();
 
-  useEffect(() => {
-    getUserData();
-  }, []);
+  if (!user?.user) {
+    return (
+      <div
+        className={cn(
+          "p-6 bg-background/25 backdrop-blur flex items-center justify-between",
+          pathname.startsWith("/auth") && "hidden"
+        )}
+      >
+        <div className="flex items-center gap-8">
+          <Image src="/logo.png" width={48} height={48} alt="logo" />
+          <nav className="flex items-center gap-4">
+            <Link href="/home">
+              <Button className="text-base" variant="link">
+                Home
+              </Button>
+            </Link>
+          </nav>
+        </div>
+        <Link href="/auth/login">
+          <Button className="flex items-center gap-2">
+            <LogIn size={20} />
+            Login
+          </Button>
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div
