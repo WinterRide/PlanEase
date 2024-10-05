@@ -1,20 +1,24 @@
 "use client";
 
 import { useUser } from "@/UserProvider";
-import { redirect, usePathname } from "next/navigation";
+import { redirect, usePathname, useSearchParams } from "next/navigation";
 import { useLayoutEffect } from "react";
 
 export default function layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const user = useUser();
+  const params = useSearchParams();
+  const { user, isLoaded } = useUser();
 
   useLayoutEffect(() => {
-    if (user && user.user) {
+    if (user !== null && isLoaded) {
+      if (params.get("redirect") !== null) {
+        redirect("/" + params.get("redirect")!);
+      }
       redirect("/");
     }
   }, [pathname, user]);
 
-  if (user && user.user) {
+  if (user !== null) {
     return null;
   }
 

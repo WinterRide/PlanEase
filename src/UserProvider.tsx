@@ -4,21 +4,25 @@ import { onAuthStateChanged, User, UserInfo } from "firebase/auth";
 import { createContext, useContext, useEffect, useState } from "react";
 import { auth, db } from "./lib/firebase"; // Ensure auth is imported correctly
 import { doc, getDoc } from "firebase/firestore";
-import { redirect } from "next/navigation";
 
 // Define UserContext and its types
 const UserContext = createContext<{
+  isLoaded: boolean;
   user: User | null;
   userInfo: UserInfo | null;
-} | null>(null);
+}>({
+  isLoaded: false,
+  user: null,
+  userInfo: null,
+});
 
 export const UserProvider = ({ children }: { children: React.ReactNode }) => {
+  const [isLoaded, setLoaded] = useState(false);
   const [user, setUser] = useState<null | User>(null); // User type or null
   const [userInfo, setUserInfo] = useState<null | UserInfo>(null); // UserInfo type or null
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (authUser) => {
-      // Use `auth` instead of `db`
       if (authUser) {
         setUser(authUser);
         const userDocRef = doc(db, "users", authUser.uid);
@@ -32,12 +36,13 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(null);
         setUserInfo(null);
       }
+      setLoaded(true);
     });
     return () => unsubscribe(); // Cleanup subscription
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, userInfo }}>
+    <UserContext.Provider value={{ user, userInfo, isLoaded }}>
       {children} {/* Wrap children with UserContext.Provider */}
     </UserContext.Provider>
   );

@@ -13,7 +13,12 @@ import {
   UserIcon,
 } from "lucide-react";
 import Image from "next/image";
-import { redirect, usePathname, useRouter } from "next/navigation";
+import {
+  redirect,
+  RedirectType,
+  usePathname,
+  useRouter,
+} from "next/navigation";
 import React, { useEffect, useState } from "react";
 import {
   DropdownMenu,
@@ -126,7 +131,7 @@ export function DesktopNavbar() {
               className="flex items-center gap-2 p-3 font-medium text-destructive"
               onClick={() => {
                 auth.signOut();
-                redirect("/home");
+                redirect("/home", RedirectType.replace);
               }}
             >
               <LogOut size={20} strokeWidth={1.5} />

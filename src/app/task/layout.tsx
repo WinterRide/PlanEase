@@ -6,15 +6,15 @@ import { useLayoutEffect } from "react";
 
 export default function layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const user = useUser();
+  const { user, isLoaded } = useUser();
 
   useLayoutEffect(() => {
-    if (!user || user.user === null) {
-      redirect("/auth/login");
+    if (user === null && isLoaded) {
+      redirect(`/auth/login?redirect=${pathname}`);
     }
   }, [pathname, user]);
 
-  if (!user || user.user === null) {
+  if (user === null) {
     return null;
   }
 

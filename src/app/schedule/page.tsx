@@ -21,7 +21,7 @@ import { useEffect, useState } from "react";
 export default function Home() {
   const [tasksToday, setTasksToday] = useState<Task[]>([]);
   const [tasksUpcoming, setTasksUpcoming] = useState<Task[]>([]);
-  const [taskPrevios, setTaskPrevios] = useState<Task[]>([]);
+  const [taskPrevious, setTaskPrevious] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
 
   // * setiap task tau bagian dari group ato bukan pake group id, kl ad group id berarti dia bagian dari group
@@ -36,7 +36,7 @@ export default function Home() {
     setTasksUpcoming(
       tasks.filter((task) => task.deadline.getDate() > new Date().getDate())
     );
-    setTaskPrevios(
+    setTaskPrevious(
       tasks.filter((task) => task.deadline.getDate() < new Date().getDate())
     );
     setTaskGroups(fakeGroups);

@@ -6,14 +6,20 @@ import { TaskGroup } from "@/types/task-group";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 
 export default function Home() {
-  const user = useUser();
+  const { user, isLoaded } = useUser();
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [tasksUpcoming, setTasksUpcoming] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
   const [stats, setStats] = useState<Record<string, number>>();
 
   // ! Get data logic
   async function getData() {
     setTasks(fakeTasks);
+    setTasksUpcoming(
+      fakeTasks.filter(
+        (task) => task.deadline.getDate() >= new Date().getDate()
+      )
+    );
     setTaskGroups(fakeGroups);
 
     setStats({
@@ -24,7 +30,7 @@ export default function Home() {
   }
 
   useLayoutEffect(() => {
-    if (!user || user.user === null) {
+    if (user === null && isLoaded) {
       redirect("/auth/login");
     }
   }, [user]);
@@ -33,7 +39,7 @@ export default function Home() {
     getData();
   }, []);
 
-  if (!user || user.user === null) {
+  if (user === null) {
     return null;
   }
 
@@ -42,9 +48,7 @@ export default function Home() {
       <div className="flex flex-col gap-4">
         <span className="text-2xl">
           Hi,{" "}
-          <span className="font-semibold">
-            {user?.user?.displayName ?? "User"}
-          </span>
+          <span className="font-semibold">{user?.displayName ?? "User"}</span>
         </span>
         <h1 className="text-4xl font-semibold" suppressHydrationWarning>
           {new Date().toLocaleDateString("en-ID", {
@@ -63,7 +67,7 @@ export default function Home() {
         <div className="flex flex-col gap-4">
           <h2 className="text-2xl font-semibold">Upcoming Tasks</h2>
           <div className="flex flex-col gap-6">
-            {groupAndSortTasks(tasks).map((task, i) => (
+            {groupAndSortTasks(tasksUpcoming).map((task, i) => (
               <TaskCard
                 key={i}
                 tasks={task}

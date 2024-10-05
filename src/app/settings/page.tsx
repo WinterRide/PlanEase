@@ -16,13 +16,11 @@ import {
   MinusSquare,
   UserIcon,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Plan } from "@/types/plan";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { plans } from "@/lib/plans";
-import { useUser } from "@/UserProvider";
-import { redirect } from "next/navigation";
 
 export default function page() {
   const languages = [
@@ -35,17 +33,6 @@ export default function page() {
   const themes = ["light", "dark", "system"];
 
   const { setTheme, theme: currentTheme } = useTheme();
-
-  const user = useUser();
-  useEffect(() => {
-    if (user === null) {
-      redirect("/auth/login");
-    }
-  }, [user]);
-
-  if (!user) {
-    return null;
-  }
 
   return (
     <div className="p-8 flex flex-col gap-12">
