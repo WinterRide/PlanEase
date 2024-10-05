@@ -12,12 +12,13 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { auth } from "@/lib/firebase";
+import { useUser } from "@/UserProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -31,6 +32,8 @@ const formSchema = z
 export default function page() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const {user, isLoaded} = useUser();
+  const params = useSearchParams();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -39,6 +42,17 @@ export default function page() {
       password: "",
     },
   });
+
+  useEffect(() => {
+    if (user !== null && isLoaded) {
+      if (params.get("redirect") !== null) {
+        // Use `router.push` instead of `redirect`
+        router.push("/" + params.get("redirect")!);
+      } else {
+        router.push("/");
+      }
+    }
+  }, [user, isLoaded]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { email, password } = values;

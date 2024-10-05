@@ -14,13 +14,14 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { auth, db } from "@/lib/firebase";
 import { doc, setDoc } from "firebase/firestore";
 import { createUserWithEmailAndPassword } from "firebase/auth";
+import { useUser } from "@/UserProvider";
 
 const formSchema = z
   .object({
@@ -43,6 +44,8 @@ const formSchema = z
 export default function page() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const params = useSearchParams();
+  const { user, isLoaded } = useUser();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -53,6 +56,17 @@ export default function page() {
       confirmPassword: "",
     },
   });
+
+  useEffect(() => {
+    if (user !== null && isLoaded) {
+      if (params.get("redirect") !== null) {
+        // Use `router.push` instead of `redirect`
+        router.push("/" + params.get("redirect")!);
+      } else {
+        router.push("/");
+      }
+    }
+  }, [user, isLoaded]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { name, email, password, confirmPassword } = values;
