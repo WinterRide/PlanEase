@@ -3,7 +3,7 @@
 import { TaskCard } from "@/components/TaskCard";
 import { Task } from "@/types/task";
 import { TaskGroup } from "@/types/task-group";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function Home() {
   const { user, isLoaded } = useUser();
@@ -29,7 +29,7 @@ export default function Home() {
     });
   }
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (user === null && isLoaded) {
       redirect("/home");
     }

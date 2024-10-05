@@ -75,8 +75,10 @@ export default function page() {
               </p>
             </div>
             <div className="flex-1 max-w-xs flex flex-col gap-6">
-              <div className="bg-purple-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto">
-                <span className="text-3xl font-bold text-purple-500">3</span>
+              <div className="bg-purple-500/20 rounded-full w-24 h-24 flex items-center justify-center mx-auto">
+                <span className="text-3xl font-bold text-purple-500 dark:text-purple-400">
+                  3
+                </span>
               </div>
               <h3 className="text-2xl font-semibold">Track & Improve</h3>
               <p className="text-muted text-lg">
