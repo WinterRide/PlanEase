@@ -14,13 +14,12 @@ import { Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation"; // Use the new hook
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useEffect, useState, Suspense } from "react";
 import { useUser } from "@/UserProvider";
 
-// Define the schema for the registration form
 const formSchema = z
   .object({
     name: z
@@ -39,13 +38,18 @@ const formSchema = z
   })
   .strict();
 
-export default function Page() {
+export default function Page({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | undefined };
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const params = useSearchParams(); // `params` will give you access to URL query params
   const { user, isLoaded } = useUser();
 
-  // Create the form instance using react-hook-form with zod validation
+  // Use searchParams to get the redirect path
+  const redirectPath = searchParams.redirect || "/";
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -56,33 +60,27 @@ export default function Page() {
     },
   });
 
-  // Effect to redirect if user is already logged in
   useEffect(() => {
     if (user !== null && isLoaded) {
-      // Access redirect parameter directly from `params`
-      const redirectPath = params.get("redirect") || "/";
       router.push(redirectPath);
     }
-  }, [user, isLoaded]);
+  }, [user, isLoaded, router, redirectPath]);
 
-  // Handle form submission and client-side validation
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { name, email, password, confirmPassword } = values;
 
-    // Ensure password and confirm password match
     if (password !== confirmPassword) {
       form.setError("confirmPassword", { message: "Passwords do not match" });
       return;
     }
 
     try {
-      // Your registration logic here (e.g., create user with Firebase)
-      // On successful registration, redirect or update state
+      // Registration logic goes here (e.g., call your registration API)
       console.log("User registered successfully!");
       router.replace("/");
     } catch (err) {
       if (err instanceof Error) {
-        setError(err.message); // Display any registration error messages
+        setError(err.message);
       }
     }
   }
@@ -171,13 +169,11 @@ export default function Page() {
                     </FormItem>
                   )}
                 />
-                {/* Error Message Display */}
                 {error ? (
                   <div className="text-destructive text-sm font-medium">
                     {error}
                   </div>
                 ) : null}
-                {/* Submit Button */}
                 <div className="flex flex-col items-center justify-center">
                   <Button type="submit" className="w-full">
                     Register
