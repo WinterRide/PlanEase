@@ -42,7 +42,6 @@ export default function page() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { email, password } = values;
-  
     try {
       const response = await signInWithEmailAndPassword(auth, email, password);
       if (response) {
@@ -50,7 +49,10 @@ export default function page() {
         router.replace("/");
       }
     } catch (error) {
-      // setError(error);
+      if (error instanceof Error) {
+        console.log(error.message);
+        setError(error.message)
+      }
     }
   }
 

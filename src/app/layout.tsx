@@ -24,6 +24,7 @@ export default function RootLayout({
       <body
         className={`${poppins.className} antialiased min-h-screen relative`}
       >
+       
         <ThemeProvider attribute="class" defaultTheme="light">
           <div className="max-sm:hidden fixed top-0 w-full z-50">
             <DesktopNavbar />
@@ -33,6 +34,7 @@ export default function RootLayout({
           </div>
           <div className="h-full w-full sm:pt-20 max-sm:pb-16">{children}</div>
         </ThemeProvider>
+        
       </body>
     </html>
   );

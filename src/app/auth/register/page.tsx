@@ -64,16 +64,15 @@ export default function page() {
   
     try {
       const userCredentials = await createUserWithEmailAndPassword(auth, email, password);
-      
       const uid = userCredentials.user.uid;
-      const userData = { email: userCredentials.user.email, name };
-  
+      const userData = { email: userCredentials.user.email, name, phone : "", plan : "free", avatar : "" };
       await setDoc(doc(db, "users", uid), userData);
-  
       router.replace("/auth/register/preference");
     } catch (error) {
-      // console.error("Error creating user:", error);
-      // form.setError("firebase", { message: error.message }); // Set Firebase error
+      if (error instanceof Error){
+        console.log(error.message);
+        setError(error.message);
+      }
     }
   }
 
