@@ -90,7 +90,7 @@ export default function page() {
     <div className="flex flex-col gap-16 justify-center items-center m-auto min-h-svh w-full sm:-mt-20 max-sm:-mb-20">
       <Image src="/logo.png" width={150} height={150} alt="logo" />
       <h1 className="text-2xl font-semibold text-center">
-        Currently Unavailable
+        Currently Unavailable yes
       </h1>
       <Card className="w-full max-w-sm pointer-events-none opacity-50">
         <CardContent className="grid gap-4 pt-6">

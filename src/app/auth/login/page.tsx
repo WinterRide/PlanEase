@@ -51,7 +51,7 @@ export default function page() {
     } catch (error) {
       if (error instanceof Error) {
         console.log(error.message);
-        setError(error.message)
+        setError(error.message);
       }
     }
   }
