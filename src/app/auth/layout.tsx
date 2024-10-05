@@ -1,30 +1,33 @@
 "use client";
 
 import { useUser } from "@/UserProvider";
-import { redirect, usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useLayoutEffect } from "react";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import { useEffect, Suspense } from "react";
 
-export default function layout({ children }: { children: React.ReactNode }) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const params = useSearchParams();
+  const router = useRouter(); // Use `useRouter` for client-side navigation
   const { user, isLoaded } = useUser();
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (user !== null && isLoaded) {
       if (params.get("redirect") !== null) {
-        redirect("/" + params.get("redirect")!);
+        // Use `router.push` instead of `redirect`
+        router.push("/" + params.get("redirect")!);
+      } else {
+        router.push("/");
       }
-      redirect("/");
     }
-  }, [pathname, user]);
+  }, [pathname, user, isLoaded, params, router]);
 
   if (user !== null) {
     return null;
   }
 
-  return <>
-  <Suspense>
-    {children}
-  </Suspense>
-  </>;
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      {children}
+    </Suspense>
+  );
 }
