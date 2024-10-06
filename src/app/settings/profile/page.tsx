@@ -11,13 +11,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Edit2, UserIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Edit2, UserIcon } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useEffect } from "react";
-import { User } from "@/types/user";
 import BackArrow from "@/components/BackArrow";
 import { useUser } from "@/UserProvider";
 import { doc } from "firebase/firestore";
