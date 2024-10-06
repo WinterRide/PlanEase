@@ -13,7 +13,6 @@ import { fakeGroups, fakeTasks } from "@/lib/tasks";
 import { groupAndSortTasks } from "@/lib/utils";
 import { Task } from "@/types/task";
 import { TaskGroup } from "@/types/task-group";
-import { User } from "@/types/user";
 import { Group, ListTodo, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";

@@ -33,7 +33,7 @@ export default function Home() {
     if (user === null && isLoaded) {
       redirect("/home");
     }
-  }, [user]);
+  }, [user, isLoaded]);
 
   useEffect(() => {
     getData();
