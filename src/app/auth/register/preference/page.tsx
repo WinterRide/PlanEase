@@ -9,7 +9,7 @@ import { useUser } from "@/UserProvider";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-export default function page() {
+export default function Page() {
   const router = useRouter();
 
   const questions = [
@@ -20,15 +20,19 @@ export default function page() {
     "I like to have regular breaks scheduled during my work hours.",
   ];
 
-  const [answers, setAnswers] = useState<Record<string, string>>();
+  // Initialize the state as an empty object
+  const [answers, setAnswers] = useState<Record<string, string>>({});
 
   const { user, userInfo } = useUser();
 
   async function onSubmit() {
-    // ! Submit answers logic
-
+    // Log the answers for debugging purposes
     console.log(answers);
 
+    // Example: Submit the answers to an API or handle accordingly
+    // await submitAnswersToApi(answers);
+
+    // Redirect user to another page after submission
     router.push("/");
   }
 
@@ -39,7 +43,7 @@ export default function page() {
           Hi, <span className="font-semibold">{userInfo?.name}</span>
         </span>
         <h1 className="text-2xl font-semibold">
-          We would to ask a few questions regarding your preferences.
+          We would like to ask a few questions regarding your preferences.
         </h1>
       </div>
       {questions.map((question, i) => (
@@ -48,7 +52,7 @@ export default function page() {
             {i + 1}. {question}
           </p>
           <RadioGroup
-            value={answers?.[question]}
+            value={answers[question] ?? ""}
             className="flex items-center justify-between w-full"
             onValueChange={(value) => {
               setAnswers((prev) => ({
