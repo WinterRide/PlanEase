@@ -16,11 +16,11 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { User } from "@/types/user";
 import BackArrow from "@/components/BackArrow";
 import { useUser } from "@/UserProvider";
-import { doc } from "firebase/firestore";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 
 const formSchema = z
@@ -43,20 +43,38 @@ export default function page() {
   });
 
   const avatarRef = form.register("avatar");
-  const {userInfo} = useUser();
+  const {user, userInfo} = useUser();
+  const [errorMsg, setErrorMsg]= useState("");
+  const [updateLoading, setUpdateLoading] = useState(false);
 
   // ! firebase update disini
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    const avatar = values.avatar?.item(0);
-    const { name, email, phone } = values;
-    
+    // const avatar = values.avatar?.item(0);
+    const { name, phone } = values;
+    setUpdateLoading(true);
+    try {
+      const id = user?.uid;
+      if (id) {
+        const dbRef = doc(db, "users", id);
+        await updateDoc(dbRef, {
+          name : name,
+          phoneNumber : phone
+        })
+        setErrorMsg("Profile updated successfully")
+      } else {
+        setErrorMsg("Try again later")
+      }
+    } catch (error) {
+      setErrorMsg("Error updating profile" + error);
+    }
+    setUpdateLoading(false);
   }
 
-  // ! firebase get disini
   async function getData() {
     if (userInfo != null){
-      form.setValue("name", userInfo.displayName!);
+      form.setValue("name", userInfo.name!);
       form.setValue("email", userInfo.email!);
+      form.setValue("phone", userInfo.phoneNumber!);
     }
   }
 
@@ -126,9 +144,10 @@ export default function page() {
                 <FormLabel className="text-lg">Email</FormLabel>
                 <FormControl>
                   <Input
-                    className="text-base"
+                    className="text-gray-500"
                     placeholder="mail@example.com"
                     {...field}
+                    readOnly
                   />
                 </FormControl>
                 <FormMessage />
@@ -152,8 +171,13 @@ export default function page() {
               </FormItem>
             )}
           />
-
-          <Button type="submit">Save Changes</Button>
+          { updateLoading ? (
+            <Button className="bg-gray-500">Loading</Button>
+          ) : (
+            <Button type="submit">Save Changes</Button>
+          )}
+          <br />
+          <span className={errorMsg === "Profile updated successfully" ? "text-green-600" : "text-red-600"}>{errorMsg}</span>
         </form>
       </Form>
     </div>

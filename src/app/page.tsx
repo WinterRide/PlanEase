@@ -6,7 +6,7 @@ import { TaskGroup } from "@/types/task-group";
 import { useEffect, useMemo, useState } from "react";
 
 export default function Home() {
-  const { user, isLoaded } = useUser();
+  const { user, userInfo, isLoaded } = useUser();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [tasksUpcoming, setTasksUpcoming] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
@@ -43,12 +43,14 @@ export default function Home() {
     return null;
   }
 
+  console.log(user);
+
   return (
     <div className="p-8 flex flex-col justify-center gap-12 m-auto h-full">
       <div className="flex flex-col gap-4">
         <span className="text-2xl">
           Hi,{" "}
-          <span className="font-semibold">{user?.displayName ?? "User"}</span>
+          <span className="font-semibold">{user?.name ?? "User"}</span>
         </span>
         <h1 className="text-4xl font-semibold" suppressHydrationWarning>
           {new Date().toLocaleDateString("en-ID", {
