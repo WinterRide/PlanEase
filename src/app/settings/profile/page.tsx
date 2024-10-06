@@ -42,8 +42,8 @@ export default function page() {
   });
 
   const avatarRef = form.register("avatar");
-  const {user, userInfo} = useUser();
-  const [errorMsg, setErrorMsg]= useState("");
+  const { user, userInfo } = useUser();
+  const [errorMsg, setErrorMsg] = useState("");
   const [updateLoading, setUpdateLoading] = useState(false);
 
   // ! firebase update disini
@@ -56,12 +56,12 @@ export default function page() {
       if (id) {
         const dbRef = doc(db, "users", id);
         await updateDoc(dbRef, {
-          name : name,
-          phoneNumber : phone
-        })
-        setErrorMsg("Profile updated successfully")
+          name: name,
+          phoneNumber: phone,
+        });
+        setErrorMsg("Profile updated successfully");
       } else {
-        setErrorMsg("Try again later")
+        setErrorMsg("Try again later");
       }
     } catch (error) {
       setErrorMsg("Error updating profile" + error);
@@ -70,7 +70,9 @@ export default function page() {
   }
 
   async function getData() {
-    if (userInfo != null){
+    if (userInfo != null) {
+      console.log(userInfo);
+
       form.setValue("name", userInfo.name!);
       form.setValue("email", userInfo.email!);
       form.setValue("phone", userInfo.phoneNumber!);
@@ -79,7 +81,7 @@ export default function page() {
 
   useEffect(() => {
     getData();
-  }, []);
+  }, [userInfo]);
 
   return (
     <div className="p-8 flex flex-col gap-12">
@@ -170,13 +172,21 @@ export default function page() {
               </FormItem>
             )}
           />
-          { updateLoading ? (
+          {updateLoading ? (
             <Button className="bg-gray-500">Loading</Button>
           ) : (
             <Button type="submit">Save Changes</Button>
           )}
           <br />
-          <span className={errorMsg === "Profile updated successfully" ? "text-green-600" : "text-red-600"}>{errorMsg}</span>
+          <span
+            className={
+              errorMsg === "Profile updated successfully"
+                ? "text-green-600"
+                : "text-red-600"
+            }
+          >
+            {errorMsg}
+          </span>
         </form>
       </Form>
     </div>

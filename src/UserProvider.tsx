@@ -1,9 +1,10 @@
 "use client";
 
-import { onAuthStateChanged, User, UserInfo } from "firebase/auth";
+import { onAuthStateChanged, User } from "firebase/auth";
 import { createContext, useContext, useEffect, useState } from "react";
 import { auth, db } from "./lib/firebase"; // Ensure auth is imported correctly
 import { doc, getDoc } from "firebase/firestore";
+import { UserInfo } from "./types/user-info";
 
 // Define UserContext and its types
 const UserContext = createContext<{

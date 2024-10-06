@@ -49,8 +49,7 @@ export default function Home() {
     <div className="p-8 flex flex-col justify-center gap-12 m-auto h-full">
       <div className="flex flex-col gap-4">
         <span className="text-2xl">
-          Hi,{" "}
-          <span className="font-semibold">{user?.name ?? "User"}</span>
+          Hi, <span className="font-semibold">{userInfo?.name ?? "User"}</span>
         </span>
         <h1 className="text-4xl font-semibold" suppressHydrationWarning>
           {new Date().toLocaleDateString("en-ID", {

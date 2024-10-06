@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { User } from "@/types/user";
+import { useUser } from "@/UserProvider";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -21,20 +22,7 @@ export default function page() {
 
   const [answers, setAnswers] = useState<Record<string, string>>();
 
-  const [user, setUser] = useState<User>();
-
-  async function getUserData() {
-    // ! Get user data logic
-    setUser({
-      id: "1",
-      name: "John Doe",
-      email: "email@example.com",
-    });
-  }
-
-  useEffect(() => {
-    getUserData();
-  }, []);
+  const { user, userInfo } = useUser();
 
   async function onSubmit() {
     // ! Submit answers logic
@@ -48,7 +36,7 @@ export default function page() {
     <div className="p-8 flex flex-col justify-center gap-12 m-auto h-full min-h-svh max-w-screen-md sm:-mt-20 max-sm:-mb-20">
       <div className="flex flex-col gap-4">
         <span className="text-xl">
-          Hi, <span className="font-semibold">{user?.name}</span>
+          Hi, <span className="font-semibold">{userInfo?.name}</span>
         </span>
         <h1 className="text-2xl font-semibold">
           We would to ask a few questions regarding your preferences.
