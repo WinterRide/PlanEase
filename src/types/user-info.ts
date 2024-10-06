@@ -1,5 +1,5 @@
 export type UserInfo = {
-  avatar: string | null;
+  photoUrl: string | null;
   email: string;
   name: string;
   phoneNumber: string | null;
