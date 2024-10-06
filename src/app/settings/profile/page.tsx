@@ -71,11 +71,9 @@ export default function page() {
 
   async function getData() {
     if (userInfo != null) {
-      console.log(userInfo);
-
-      form.setValue("name", userInfo.name!);
-      form.setValue("email", userInfo.email!);
-      form.setValue("phone", userInfo.phoneNumber!);
+      form.setValue("name", userInfo.name);
+      form.setValue("email", userInfo.email);
+      form.setValue("phone", userInfo.phoneNumber ?? "");
     }
   }
 

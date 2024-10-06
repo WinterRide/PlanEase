@@ -137,7 +137,7 @@ export default function page() {
             name="deadline"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Deadline</FormLabel>
+                <FormLabel className="text-lg">Deadline</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>

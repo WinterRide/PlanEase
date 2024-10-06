@@ -9,9 +9,11 @@ import { ChevronsRight, Plus } from "lucide-react";
 export function TaskCard({
   tasks,
   taskGroup,
+  minimal = false,
 }: {
   tasks: Task[];
   taskGroup?: TaskGroup;
+  minimal?: boolean;
 }) {
   function formatDate(date: Date) {
     return date.toLocaleDateString("en-ID", {
@@ -33,20 +35,22 @@ export function TaskCard({
   if (taskGroup) {
     return (
       <div className={cn(containerClass)}>
-        <div className="flex max-sm:flex-col sm:items-center sm:justify-between">
-          <h2 className="line-clamp-2 text-3xl font-semibold">
-            {taskGroup.name}
-          </h2>
-          <p className="sm:text-right font-medium">
-            Deadline:
-            <br />
-            {taskGroup.deadline.toLocaleDateString("en-US", {
-              month: "numeric",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </p>
-        </div>
+        {minimal ? null : (
+          <div className="flex max-sm:flex-col sm:items-center sm:justify-between">
+            <h2 className="line-clamp-2 text-3xl font-semibold">
+              {taskGroup.name}
+            </h2>
+            <p className="sm:text-right font-medium">
+              Deadline:
+              <br />
+              {taskGroup.deadline.toLocaleDateString("en-US", {
+                month: "numeric",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </p>
+          </div>
+        )}
         <div className="flex flex-col gap-4">
           {taskDays.map((day) => (
             <div key={day} className="flex flex-col gap-4">
@@ -59,20 +63,22 @@ export function TaskCard({
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between">
-          <Link href={`/task/new?group=${taskGroup.id}`}>
-            <Button variant="link" className={cn("gap-1 text-base pl-0")}>
-              <Plus size={24} />
-              <span className="max-sm:hidden">Add New Task</span>
-            </Button>
-          </Link>
-          <Link href={`/group/${taskGroup.id}`}>
-            <Button variant="link" className={cn("gap-1 text-base pr-0")}>
-              View Details
-              <ChevronsRight size={20} />
-            </Button>
-          </Link>
-        </div>
+        {minimal ? null : (
+          <div className="flex items-center justify-between">
+            <Link href={`/task/new?group=${taskGroup.id}`}>
+              <Button variant="link" className={cn("gap-1 text-base pl-0")}>
+                <Plus size={24} />
+                <span className="max-sm:hidden">Add New Task</span>
+              </Button>
+            </Link>
+            <Link href={`/group/${taskGroup.id}`}>
+              <Button variant="link" className={cn("gap-1 text-base pr-0")}>
+                View Details
+                <ChevronsRight size={20} />
+              </Button>
+            </Link>
+          </div>
+        )}
       </div>
     );
   }
@@ -111,7 +117,10 @@ export function TaskCard({
 function TaskItem({ task }: { task: Task }) {
   const urgentTolerance = 1000 * 60 * 60 * 24; // 24 hours
   const isUrgent = useMemo(() => {
-    return task.deadline.valueOf() - Date.now().valueOf() < urgentTolerance;
+    return (
+      task.deadline.valueOf() - Date.now().valueOf() < urgentTolerance &&
+      !task.isCompleted
+    );
   }, [task]);
 
   return (
@@ -119,8 +128,10 @@ function TaskItem({ task }: { task: Task }) {
       <div
         className={cn(
           "flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4 hover:bg-secondary/25 transition-colors",
-          isUrgent &&
-            "bg-destructive/25 border-destructive hover:bg-destructive/50"
+          task.isCompleted
+            ? "opacity-50 pointer-events-none bg-muted/25"
+            : isUrgent &&
+                "bg-destructive/25 border-destructive hover:bg-destructive/50"
         )}
       >
         <p className="text-lg font-medium">{task.name}</p>

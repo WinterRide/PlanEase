@@ -5,4 +5,5 @@ export type TaskGroup = {
   name: string;
   description: string;
   deadline: Date;
+  tasks?: Task[];
 };

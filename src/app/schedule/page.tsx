@@ -21,6 +21,7 @@ export default function Home() {
   const [tasksToday, setTasksToday] = useState<Task[]>([]);
   const [tasksUpcoming, setTasksUpcoming] = useState<Task[]>([]);
   const [taskPrevious, setTaskPrevious] = useState<Task[]>([]);
+  const [tasksUnfinished, setTasksDue] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
 
   // * setiap task tau bagian dari group ato bukan pake group id, kl ad group id berarti dia bagian dari group
@@ -36,7 +37,16 @@ export default function Home() {
       tasks.filter((task) => task.deadline.getDate() > new Date().getDate())
     );
     setTaskPrevious(
-      tasks.filter((task) => task.deadline.getDate() < new Date().getDate())
+      tasks.filter(
+        (task) =>
+          task.deadline.getDate() < new Date().getDate() && task.isCompleted
+      )
+    );
+    setTasksDue(
+      tasks.filter(
+        (task) =>
+          task.deadline.getDate() < new Date().getDate() && !task.isCompleted
+      )
     );
     setTaskGroups(fakeGroups);
   }
@@ -76,10 +86,38 @@ export default function Home() {
         </DropdownMenu>
       </div>
       <div className="grid md:grid-cols-2 gap-8">
-        <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Today's Tasks</h2>
+        {tasksToday.length > 0 && (
+          <div className="flex flex-col gap-4">
+            <h2 className="text-2xl font-semibold">Today's Tasks</h2>
+            <div className="flex flex-col gap-6">
+              {groupAndSortTasks(tasksToday).map((task, i) => (
+                <TaskCard
+                  key={i}
+                  tasks={task}
+                  taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        {tasksUpcoming.length > 0 && (
+          <div className="flex flex-col gap-4">
+            <h2 className="text-2xl font-semibold">Upcoming Tasks</h2>
+            <div className="flex flex-col gap-6">
+              {groupAndSortTasks(tasksUpcoming).map((task, i) => (
+                <TaskCard
+                  key={i}
+                  tasks={task}
+                  taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        {/* <div className="flex flex-col gap-4">
+          <h2 className="text-2xl font-semibold">Unfinished Tasks</h2>
           <div className="flex flex-col gap-6">
-            {groupAndSortTasks(tasksToday).map((task, i) => (
+            {groupAndSortTasks(tasksUnfinished).map((task, i) => (
               <TaskCard
                 key={i}
                 tasks={task}
@@ -89,9 +127,9 @@ export default function Home() {
           </div>
         </div>
         <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Upcoming Task</h2>
+          <h2 className="text-2xl font-semibold">Previous Tasks</h2>
           <div className="flex flex-col gap-6">
-            {groupAndSortTasks(tasksUpcoming).map((task, i) => (
+            {groupAndSortTasks(taskPrevious).map((task, i) => (
               <TaskCard
                 key={i}
                 tasks={task}
@@ -99,7 +137,7 @@ export default function Home() {
               />
             ))}
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );
