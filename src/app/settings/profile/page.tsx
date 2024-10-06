@@ -49,11 +49,6 @@ export default function page() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const avatar = values.avatar?.item(0);
     const { name, email, phone } = values;
-
-    // Get Document Id
-
-
-    const userDocRef = doc(db, "users", user);
     
   }
 
