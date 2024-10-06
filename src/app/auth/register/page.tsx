@@ -19,6 +19,9 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useEffect, useState, Suspense } from "react";
 import { useUser } from "@/UserProvider";
+import { auth, db } from "@/lib/firebase";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 
 const formSchema = z
   .object({
@@ -75,15 +78,29 @@ export default function Page({
     }
 
     try {
-      // Registration logic goes here (e.g., call your registration API)
-      console.log("User registered successfully!");
-      router.replace("/");
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
+      const userCredentials = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      const uid = userCredentials.user.uid;
+      const userData = {
+        email: userCredentials.user.email,
+        name,
+        phone: "",
+        plan: "free",
+        avatar: "",
+      };
+      await setDoc(doc(db, "users", uid), userData);
+      router.replace("/auth/register/preference");
+    } catch (error) {
+      if (error instanceof Error) {
+        console.log(error.message);
+        setError(error.message);
       }
     }
   }
+
 
   return (
     <Suspense fallback={<div>Loading...</div>}>

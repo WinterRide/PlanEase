@@ -57,19 +57,47 @@ export default function Page({
   }, [user, isLoaded]);
 
   // Handle form submission and authentication
+  // async function onSubmit(values: z.infer<typeof formSchema>) {
+    
+  //   const { email, password } = values;
+  //   try {
+  //     const response = await signInWithEmailAndPassword(auth, email, password);
+  //     if (response) {
+  //       console.log("Login successful!", response);
+  //       router.replace("/");
+  //     }
+  //   } catch (error) {
+  //     if (error instanceof Error) {
+  //       console.log(error.message);
+  //       setError(error.message);
+  //     }
+  //   }
+  // }
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { email, password } = values;
+  
     try {
-      const response = await signInWithEmailAndPassword(auth, email, password);
-      if (response) {
-        console.log("Login successful!", response);
+      // Make API request to handle authentication
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+  
+      const data = await response.json();
+  
+      if (response.ok) {
+        console.log("Login successful!", data);
         router.replace("/");
+      } else {
+        // Handle errors returned from API
+        console.log("Error logging in:", data.error);
+        setError(data.error);
       }
     } catch (error) {
-      if (error instanceof Error) {
-        console.log(error.message);
-        setError(error.message);
-      }
+      console.error("Error logging in:", error);
+      setError("Something went wrong, please try again.");
     }
   }
 

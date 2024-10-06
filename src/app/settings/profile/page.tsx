@@ -19,6 +19,9 @@ import { z } from "zod";
 import { useEffect } from "react";
 import { User } from "@/types/user";
 import BackArrow from "@/components/BackArrow";
+import { useUser } from "@/UserProvider";
+import { doc } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 
 const formSchema = z
   .object({
@@ -40,30 +43,26 @@ export default function page() {
   });
 
   const avatarRef = form.register("avatar");
+  const {userInfo} = useUser();
 
   // ! firebase update disini
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const avatar = values.avatar?.item(0);
     const { name, email, phone } = values;
 
-    console.log({
-      avatar,
-      name,
-      email,
-      phone,
-    });
+    // Get Document Id
+
+
+    const userDocRef = doc(db, "users", user);
+    
   }
 
   // ! firebase get disini
   async function getData() {
-    const user: User = {
-      id: "1",
-      name: "John Doe",
-      email: "mail@example.com",
-    };
-
-    form.setValue("name", user.name);
-    form.setValue("email", user.email);
+    if (userInfo != null){
+      form.setValue("name", userInfo.name!);
+      form.setValue("email", userInfo.email!);
+    }
   }
 
   useEffect(() => {
