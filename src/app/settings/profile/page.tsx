@@ -55,7 +55,7 @@ export default function page() {
   // ! firebase get disini
   async function getData() {
     if (userInfo != null){
-      form.setValue("name", userInfo.name!);
+      form.setValue("name", userInfo.displayName!);
       form.setValue("email", userInfo.email!);
     }
   }
