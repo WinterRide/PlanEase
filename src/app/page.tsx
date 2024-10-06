@@ -43,8 +43,6 @@ export default function Home() {
     return null;
   }
 
-  console.log(user);
-
   return (
     <div className="p-8 flex flex-col justify-center gap-12 m-auto h-full">
       <div className="flex flex-col gap-4">
