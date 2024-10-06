@@ -87,9 +87,9 @@ export default function Page({
       const userData = {
         email: userCredentials.user.email,
         name,
-        phone: "",
+        phoneNumber: "",
         plan: "free",
-        avatar: "",
+        photoUrl: "",
       };
       await setDoc(doc(db, "users", uid), userData);
       router.replace("/auth/register/preference");
