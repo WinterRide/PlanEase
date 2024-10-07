@@ -22,8 +22,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarIcon, Plus } from "lucide-react";
+import { CalendarIcon, CircleHelp, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -33,9 +38,8 @@ import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
 import { fakeGroups } from "@/lib/tasks";
 import { cn } from "@/lib/utils";
-import { Task } from "@/types/task";
 import { TaskGroup } from "@/types/task-group";
-import { format, formatDate } from "date-fns";
+import { format } from "date-fns";
 
 const formSchema = z
   .object({
@@ -105,7 +109,19 @@ export default function page({
             name="taskGroup"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-lg">Task Group</FormLabel>
+                <FormLabel className="text-lg flex items-center gap-2">
+                  Task Group
+                  <HoverCard>
+                    <HoverCardTrigger>
+                      <CircleHelp size={18} className="text-muted" />
+                    </HoverCardTrigger>
+                    <HoverCardContent className="text-sm font-normal">
+                      Select a group to categorize your task into. If you don't
+                      see a group you want, you can create a one in the schedule
+                      page.
+                    </HoverCardContent>
+                  </HoverCard>
+                </FormLabel>
                 <FormControl>
                   <Select
                     defaultValue={field.value}
@@ -210,32 +226,6 @@ export default function page({
           </div>
         </form>
       </Form>
-    </div>
-  );
-}
-
-function TaskItem({ task }: { task: Task }) {
-  return (
-    <div className="flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4">
-      <div>
-        <p className="font-semibold">{task.name}</p>
-        <p className="text-sm font-medium">
-          {formatDate(task.deadline, "EEEE, dd MMMM, yyyy")}
-        </p>
-      </div>
-      <p className="text-right text-sm font-medium">
-        {task.startTime.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "numeric",
-          hour12: false,
-        })}{" "}
-        -{" "}
-        {task.endTime.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "numeric",
-          hour12: false,
-        })}
-      </p>
     </div>
   );
 }
