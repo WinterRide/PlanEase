@@ -44,7 +44,7 @@ export default function Home() {
   }
 
   return (
-    <div className="p-8 flex flex-col justify-center gap-12 m-auto h-full">
+    <div className="p-8 max-sm:px-4 flex flex-col justify-center gap-12 m-auto h-full">
       <div className="flex flex-col gap-4">
         <span className="text-2xl">
           Hi, <span className="font-semibold">{userInfo?.name ?? "User"}</span>

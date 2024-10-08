@@ -4,6 +4,7 @@ import "./globals.css";
 import { DesktopNavbar, MobileNavbar } from "./Navbar";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { UserProvider } from "@/UserProvider";
+import PageTransition from "@/components/PageTransition";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -33,9 +34,11 @@ export default function RootLayout({
             <div className="sm:hidden fixed bottom-0 w-full z-50">
               <MobileNavbar />
             </div>
-            <div className="h-full w-full sm:pt-20 max-sm:pb-16">
-              {children}
-            </div>
+            <PageTransition>
+              <div className="h-full w-full sm:pt-20 max-sm:pb-16">
+                {children}
+              </div>
+            </PageTransition>
           </ThemeProvider>
         </UserProvider>
       </body>

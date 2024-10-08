@@ -35,28 +35,24 @@ export default function page() {
   const { setTheme, theme: currentTheme } = useTheme();
 
   return (
-    <div className="p-8 flex flex-col gap-12">
+    <div className="p-8 max-sm:px-4 flex flex-col gap-12">
       <h1 className="text-4xl font-semibold">Settings</h1>
       <CurrentPlanCard plan={plans[0]} />
       <Section title="Account" titleIcon={<UserIcon size={28} />}>
         <Link href="/settings/profile">
-          <CustomButton className="group hover:text-foreground">
+          <CustomButton className="w-full group hover:text-foreground">
             Edit Profile
             <ChevronRight
               size={24}
-              absoluteStrokeWidth
-              strokeWidth={3}
               className="opacity-75 group-hover:opacity-100"
             />
           </CustomButton>
         </Link>
         <Link href="/settings/password">
-          <CustomButton className="group hover:text-foreground">
+          <CustomButton className="w-full group hover:text-foreground">
             Change Password
             <ChevronRight
               size={24}
-              absoluteStrokeWidth
-              strokeWidth={3}
               className="opacity-75 group-hover:opacity-100"
             />
           </CustomButton>

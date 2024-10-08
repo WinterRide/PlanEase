@@ -56,7 +56,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="p-8 flex flex-col justify-center gap-12 m-auto h-full">
+    <div className="p-8 max-sm:px-4 flex flex-col sm:justify-center gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
       <div className="flex items-center justify-between">
         <h1 className="text-4xl font-semibold">Schedule</h1>
         <DropdownMenu>

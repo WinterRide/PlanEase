@@ -83,7 +83,7 @@ export default function page({
   }
 
   return (
-    <div className="p-8 flex flex-col gap-12 max-w-screen-md m-auto">
+    <div className="p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto">
       <BackArrow fallback="/schedule" />
       <h1 className="text-4xl font-semibold">Add New Task</h1>
       <Form {...form}>

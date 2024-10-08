@@ -37,7 +37,7 @@ export default function Page() {
   }
 
   return (
-    <div className="p-8 flex flex-col justify-center gap-12 m-auto h-full min-h-svh max-w-screen-md sm:-mt-20 max-sm:-mb-20">
+    <div className="p-8 max-sm:px-4 flex flex-col justify-center gap-12 m-auto h-full min-h-svh max-w-screen-md sm:-mt-20 max-sm:-mb-20">
       <div className="flex flex-col gap-4">
         <span className="text-xl">
           Hi, <span className="font-semibold">{userInfo?.name}</span>

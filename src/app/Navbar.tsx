@@ -41,7 +41,7 @@ export function DesktopNavbar() {
     return (
       <div
         className={cn(
-          "p-6 bg-background/25 backdrop-blur flex items-center justify-between",
+          "p-6 backdrop-blur flex items-center justify-between",
           pathname.startsWith("/auth") && "hidden"
         )}
       >
@@ -68,7 +68,7 @@ export function DesktopNavbar() {
   return (
     <div
       className={cn(
-        "p-6 bg-background/25 backdrop-blur flex items-center justify-between",
+        "p-6 backdrop-blur flex items-center justify-between",
         pathname.startsWith("/auth") && "hidden"
       )}
     >

@@ -6,7 +6,8 @@ import Link from "next/link";
 export default function page() {
   return (
     <div className="min-h-screen px-8 py-16 md:py-24">
-      <main className="max-w-5xl mx-auto space-y-24">
+      <div className="absolute inset-0 bg-gradient-to-r from-secondary/75 to-accent/50 opacity-20"></div>
+      <main className="max-w-5xl mx-auto space-y-24 min-h-screen">
         <section className="text-center flex flex-col gap-8">
           <div className="flex items-center justify-center gap-4">
             <Image src="/logo.png" width={48} height={48} alt="logo" />
@@ -16,8 +17,9 @@ export default function page() {
             Intelligent Task Scheduling for Peak Productivity
           </h1>
           <p className="text-xl text-muted max-w-2xl mx-auto py-4">
-            Lorem ipsum, dolor sit amet consectetur adipisicing elit. Dolor esse
-            illo iste aliquid fugit qui corporis reprehenderit.
+            PlanEase optimizes your workload with advanced scheduling
+            algorithms. Boost productivity, reduce stress, and achieve more with
+            our intelligent task management system.
           </p>
           <Link href="/auth/register" passHref className="py-4">
             <Button size="lg" className="text-lg px-8 py-6">
