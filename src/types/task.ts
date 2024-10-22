@@ -5,8 +5,8 @@ export type Task = {
   name: string;
   description: string;
   expectedTime: number;
-  startTime: Date;
-  endTime: Date;
+  startTask: Date;
+  endTask: Date;
   deadline: Date;
   groupId?: string;
   isCompleted: boolean;

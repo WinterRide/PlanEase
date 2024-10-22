@@ -136,13 +136,13 @@ function TaskItem({ task }: { task: Task }) {
       >
         <p className="text-lg font-medium">{task.name}</p>
         <p className="text-right font-medium">
-          {task.startTime.toLocaleTimeString("en-US", {
+          {task.startTask.toLocaleTimeString("en-US", {
             hour: "numeric",
             minute: "numeric",
             hour12: false,
           })}{" "}
           -{" "}
-          {task.endTime.toLocaleTimeString("en-US", {
+          {task.endTask.toLocaleTimeString("en-US", {
             hour: "numeric",
             minute: "numeric",
             hour12: false,

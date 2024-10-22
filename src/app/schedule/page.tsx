@@ -6,54 +6,42 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { fakeGroups, fakeTasks } from "@/lib/tasks";
+import fetchTasks from "@/lib/fetchTasks";
 import { groupAndSortTasks } from "@/lib/utils";
 import { Task } from "@/types/task";
 import { TaskGroup } from "@/types/task-group";
+import { useUser } from "@/UserProvider";
 import { Group, ListTodo, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function Home() {
-  const [tasksToday, setTasksToday] = useState<Task[]>([]);
-  const [tasksUpcoming, setTasksUpcoming] = useState<Task[]>([]);
-  const [taskPrevious, setTaskPrevious] = useState<Task[]>([]);
-  const [tasksUnfinished, setTasksDue] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
+  const [taskList, setTaskList] = useState<Task[]>([]);
+  const { user } = useUser();
+  const userId = user?.uid;
 
-  // * setiap task tau bagian dari group ato bukan pake group id, kl ad group id berarti dia bagian dari group
-  // * taskgroup harus punya list task yg ada di dalamnya
-
-  // ! Get data logic
+  // Get data logic
   async function getData() {
-    const tasks = fakeTasks;
-    setTasksToday(
-      tasks.filter((task) => task.deadline.getDate() === new Date().getDate())
-    );
-    setTasksUpcoming(
-      tasks.filter((task) => task.deadline.getDate() > new Date().getDate())
-    );
-    setTaskPrevious(
-      tasks.filter(
-        (task) =>
-          task.deadline.getDate() < new Date().getDate() && task.isCompleted
-      )
-    );
-    setTasksDue(
-      tasks.filter(
-        (task) =>
-          task.deadline.getDate() < new Date().getDate() && !task.isCompleted
-      )
-    );
-    setTaskGroups(fakeGroups);
+    if (!userId) {
+      console.warn("User ID is not available.");
+      return; // Exit if userId is not defined
+    }
+
+    try {
+      const tasksData = await fetchTasks(userId); // Fetch tasks for the user
+      setTaskList(tasksData); // Set tasks state
+      console.log(tasksData)
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+    }
   }
 
   useEffect(() => {
-    getData();
-  }, []);
+    getData(); // Fetch tasks when component mounts or userId changes
+  }, [userId]);
 
   return (
     <div className="p-8 max-sm:px-4 flex flex-col sm:justify-center gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
@@ -86,58 +74,22 @@ export default function Home() {
         </DropdownMenu>
       </div>
       <div className="grid md:grid-cols-2 gap-8">
-        {tasksToday.length > 0 && (
-          <div className="flex flex-col gap-4">
-            <h2 className="text-2xl font-semibold">Today's Tasks</h2>
-            <div className="flex flex-col gap-6">
-              {groupAndSortTasks(tasksToday).map((task, i) => (
-                <TaskCard
-                  key={i}
-                  tasks={task}
-                  taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-        {tasksUpcoming.length > 0 && (
-          <div className="flex flex-col gap-4">
-            <h2 className="text-2xl font-semibold">Upcoming Tasks</h2>
-            <div className="flex flex-col gap-6">
-              {groupAndSortTasks(tasksUpcoming).map((task, i) => (
-                <TaskCard
-                  key={i}
-                  tasks={task}
-                  taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-        {/* <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Unfinished Tasks</h2>
+        <div className="flex flex-col gap-4">
+          <h2 className="text-2xl font-semibold">Your Tasks</h2>
           <div className="flex flex-col gap-6">
-            {groupAndSortTasks(tasksUnfinished).map((task, i) => (
-              <TaskCard
-                key={i}
-                tasks={task}
-                taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
-              />
-            ))}
+            {taskList.length === 0 ? (
+              <p>No tasks available.</p>
+            ) : (
+              groupAndSortTasks(taskList).map((taskGroup, i) => (
+                <TaskCard
+                  key={i}
+                  tasks={taskGroup}
+                  taskGroup={taskGroups.find((tg) => tg.id === taskGroup[0]?.groupId)} // Use optional chaining to avoid errors
+                />
+              ))
+            )}
           </div>
         </div>
-        <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Previous Tasks</h2>
-          <div className="flex flex-col gap-6">
-            {groupAndSortTasks(taskPrevious).map((task, i) => (
-              <TaskCard
-                key={i}
-                tasks={task}
-                taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
-              />
-            ))}
-          </div>
-        </div> */}
       </div>
     </div>
   );

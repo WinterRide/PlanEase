@@ -36,10 +36,12 @@ import { z } from "zod";
 import BackArrow from "@/components/BackArrow";
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
-import { fakeGroups } from "@/lib/tasks";
 import { cn } from "@/lib/utils";
 import { TaskGroup } from "@/types/task-group";
 import { format } from "date-fns";
+import { useUser } from "@/UserProvider";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 const formSchema = z
   .object({
@@ -47,7 +49,7 @@ const formSchema = z
     deadline: z.date(),
     time: z.coerce.number().min(1).max(24),
     details: z.string().optional(),
-    taskGroup: z.string().optional(),
+    groupId: z.number().optional().default(0),  // Updated to include groupId
   })
   .strict();
 
@@ -56,7 +58,8 @@ export default function page({
 }: {
   searchParams: { [key: string]: string | undefined };
 }) {
-  const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
+  const { user } = useUser();
+  const userId = user?.uid;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -65,22 +68,53 @@ export default function page({
       deadline: new Date(),
       time: 1,
       details: "",
-      taskGroup: searchParams.groupId,
+      groupId: 0,  // Make sure this is included in default values
     },
   });
 
   async function getData() {
-    setTaskGroups(fakeGroups);
+    // Fetch your task groups and update state
+    // setTaskGroups(fakeGroups); // Uncomment when you're ready to use it
   }
 
   useEffect(() => {
     getData();
   }, []);
 
-  // ! update disini
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    // Convert the deadline to local time string
+    const localDeadline = new Date(values.deadline.getTime() - (values.deadline.getTimezoneOffset() * 60000));
+  
+    const taskData = {
+      ...values,
+      deadline: localDeadline, // Ensure deadline is stored in local time
+      userId,
+    };
+  
+    try {
+      const response = await fetch("/api/addTask", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(taskData),
+      });
+  
+      const result = await response.json();
+      console.log("Server response:", result); // Handle the response here
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to create task");
+      }
+  
+      alert(result.message); // Show success message
+      form.reset(); // Reset form fields
+    } catch (error) {
+      console.error("Error submitting task:", error);
+      alert("Error submitting task: " + (error instanceof Error ? error.message : 'Unexpected error occurred')); // Show error message
+    }
   }
+  
+  
 
   return (
     <div className="p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto">
@@ -104,84 +138,88 @@ export default function page({
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="taskGroup"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg flex items-center gap-2">
-                  Task Group
-                  <HoverCard>
-                    <HoverCardTrigger>
-                      <CircleHelp size={18} className="text-muted" />
-                    </HoverCardTrigger>
-                    <HoverCardContent className="text-sm font-normal">
-                      Select a group to categorize your task into. If you don't
-                      see a group you want, you can create a one in the schedule
-                      page.
-                    </HoverCardContent>
-                  </HoverCard>
-                </FormLabel>
-                <FormControl>
-                  <Select
-                    defaultValue={field.value}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="" className="text-base" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {taskGroups.map((group) => (
-                        <SelectItem key={group.id} value={group.id}>
-                          {group.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="deadline"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel className="text-lg">Deadline</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "pl-3 text-left text-base font-normal",
-                          !field.value && "text-muted-foreground"
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "EEEE, dd MMMM, yyyy")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
-                      disabled={(date) => date < new Date()}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+         <FormField
+  control={form.control}
+  name="deadline"
+  render={({ field }) => (
+    <FormItem className="flex flex-col">
+      <FormLabel className="text-lg">Deadline</FormLabel>
+      <Popover>
+        <PopoverTrigger asChild>
+          <FormControl>
+            <Button
+              variant="outline"
+              className={cn(
+                "pl-3 text-left text-base font-normal",
+                !field.value && "text-muted-foreground"
+              )}
+            >
+              {field.value ? (
+                format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
+              ) : (
+                <span>Pick a date and time</span>
+              )}
+              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+            </Button>
+          </FormControl>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="start">
+          <div className="p-4">
+            <Calendar
+              mode="single"
+              selected={field.value || null} // Ensure selected is never undefined
+              onSelect={(date) => {
+                // Check if the date is valid
+                if (date) {
+                  const currentDate = new Date();
+                  const newDate = new Date(date);
+                  newDate.setHours(currentDate.getHours());
+                  newDate.setMinutes(currentDate.getMinutes());
+                  field.onChange(newDate); // Update the deadline
+                }
+              }}
+              disabled={(date) => date < new Date()}
+              initialFocus
+            />
+            <div className="flex space-x-2 mt-4">
+              <Input
+                type="number"
+                placeholder="HH"
+                min={0}
+                max={23}
+                className="w-16"
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  if (!isNaN(value) && field.value) { // Ensure field.value is defined
+                    const newDate = new Date(field.value);
+                    newDate.setHours(value);
+                    field.onChange(newDate);
+                  }
+                }}
+              />
+              <Input
+                type="number"
+                placeholder="MM"
+                min={0}
+                max={59}
+                className="w-16"
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  if (!isNaN(value) && field.value) { // Ensure field.value is defined
+                    const newDate = new Date(field.value);
+                    newDate.setMinutes(value);
+                    field.onChange(newDate);
+                  }
+                }}
+              />
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
           <FormField
             control={form.control}
             name="time"
@@ -229,3 +267,4 @@ export default function page({
     </div>
   );
 }
+
