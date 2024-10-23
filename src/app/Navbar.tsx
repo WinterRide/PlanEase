@@ -37,6 +37,8 @@ export function DesktopNavbar() {
 
   const user = useUser();
 
+  const router = useRouter();
+
   if (!user?.user) {
     return (
       <div
@@ -129,9 +131,9 @@ export function DesktopNavbar() {
             <DropdownMenuSeparator className="m-0 -my-1" />
             <DropdownMenuItem
               className="flex items-center gap-2 p-3 font-medium text-destructive"
-              onClick={() => {
-                auth.signOut();
-                redirect("/home", RedirectType.replace);
+              onClick={async () => {
+                await auth.signOut(); // Sign out the user
+                router.push("/home"); // Redirect to the home page
               }}
             >
               <LogOut size={20} strokeWidth={1.5} />

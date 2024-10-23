@@ -21,8 +21,14 @@ import { Plan } from "@/types/plan";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { plans } from "@/lib/plans";
+import { auth } from "@/lib/firebase";
+import { redirect } from "next/dist/server/api-utils";
+import { RedirectType } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function page() {
+
+  const router = useRouter();
   const languages = [
     { name: "English", code: "en" },
     { name: "Bahasa Indonesia", code: "id" },
@@ -117,6 +123,10 @@ export default function page() {
       <Button
         variant="outline"
         className="text-destructive gap-2 text-lg py-6 w-fit border-destructive border-2 hover:bg-destructive hover:text-background"
+        onClick={async () => {
+          await auth.signOut(); // Sign out the user
+          router.push("/home"); // Redirect to the home page
+        }}
       >
         <LogOut size={24} strokeWidth={2} absoluteStrokeWidth />
         Sign Out
