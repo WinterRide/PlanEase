@@ -25,7 +25,7 @@ export function TaskCard({
   }
 
   const taskDays = useMemo(() => {
-    const days = tasks.map((task) => formatDate(task.deadline));
+    const days = tasks.map((task) => formatDate(new Date(task.startTask)));
     return Array.from(new Set(days)).sort();
   }, [tasks]);
 
@@ -56,7 +56,7 @@ export function TaskCard({
             <div key={day} className="flex flex-col gap-4">
               <h3 className="font-medium">{day}</h3>
               {tasks
-                .filter((task) => formatDate(task.deadline) === day)
+                .filter((task) => formatDate(new Date(task.startTask)) === day)
                 .map((task) => (
                   <TaskItem key={task.id} task={task} />
                 ))}
@@ -94,7 +94,7 @@ export function TaskCard({
                 Deadline:
                 <br />
                 {tasks
-                  .filter((task) => formatDate(task.deadline) === day)[0]
+                  .filter((task) => formatDate(new Date(task.startTask)) === day)[0]
                   .deadline.toLocaleDateString("en-US", {
                     month: "numeric",
                     day: "numeric",
@@ -103,7 +103,7 @@ export function TaskCard({
               </p>
             </div>
             {tasks
-              .filter((task) => formatDate(task.deadline) === day)
+              .filter((task) => formatDate(new Date(task.startTask)) === day)
               .map((task) => (
                 <TaskItem key={task.id} task={task} />
               ))}
@@ -136,13 +136,13 @@ function TaskItem({ task }: { task: Task }) {
       >
         <p className="text-lg font-medium">{task.name}</p>
         <p className="text-right font-medium">
-          {task.startTask.toLocaleTimeString("en-US", {
+          {new Date(task.startTask).toLocaleTimeString("en-US", {
             hour: "numeric",
             minute: "numeric",
             hour12: false,
           })}{" "}
           -{" "}
-          {task.endTask.toLocaleTimeString("en-US", {
+          {new Date(task.endTask).toLocaleTimeString("en-US", {
             hour: "numeric",
             minute: "numeric",
             hour12: false,

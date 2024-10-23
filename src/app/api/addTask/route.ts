@@ -11,25 +11,42 @@ const RESTRICTED_TIMES = [
   { start: '19:00', end: '20:00' }   // 7 PM to 8 PM
 ];
 
-const isInRestrictedTimes = (date: Date) => {
-  const localStartTask = new Date(date.getTime() + date.getTimezoneOffset() * 60000);
-  const timeInMinutes = localStartTask.getHours() * 60 + localStartTask.getMinutes();
+const isInRestrictedTimes = (startTask: Date, estimatedTime: number) => {
+  const localStartTask = new Date(startTask.getTime() + startTask.getTimezoneOffset() * 60000);
+  
+  // Calculate end time by adding estimatedTime (in hours) to the startTask
+  const localEndTask = new Date(localStartTask.getTime() + estimatedTime * 60 * 60 * 1000);
+  
+  // Helper function to convert time to minutes
+  const getTimeInMinutes = (date: Date) => date.getHours() * 60 + date.getMinutes();
 
-  return RESTRICTED_TIMES.some(range => {
+  const startTimeInMinutes = getTimeInMinutes(localStartTask);
+  const endTimeInMinutes = getTimeInMinutes(localEndTask);
+
+  return RESTRICTED_TIMES.some((range) => {
     const [startHour, startMinute] = range.start.split(':').map(Number);
     const [endHour, endMinute] = range.end.split(':').map(Number);
 
-    const startTimeInMinutes = startHour * 60 + startMinute;
-    const endTimeInMinutes = endHour * 60 + endMinute;
+    const restrictedStartInMinutes = startHour * 60 + startMinute;
+    const restrictedEndInMinutes = endHour * 60 + endMinute;
 
     // Adjust for overnight ranges
-    if (endTimeInMinutes < startTimeInMinutes) {
-      return timeInMinutes >= startTimeInMinutes || timeInMinutes < endTimeInMinutes; // Overnight restriction
+    if (restrictedEndInMinutes < restrictedStartInMinutes) {
+      // Overnight range, split the check into two parts:
+      // 1. From start of the task until restrictedEndInMinutes (next day)
+      // 2. From restrictedStartInMinutes until end of the task (current day)
+      return (
+        (startTimeInMinutes < restrictedEndInMinutes || endTimeInMinutes > restrictedStartInMinutes)
+      );
     }
 
-    return timeInMinutes >= startTimeInMinutes && timeInMinutes < endTimeInMinutes; // Regular time range
+    // Check if the task overlaps with the restricted time
+    return (
+      startTimeInMinutes < restrictedEndInMinutes && endTimeInMinutes > restrictedStartInMinutes
+    );
   });
 };
+
 
 export async function POST(req: Request) {
   try {
@@ -51,20 +68,20 @@ export async function POST(req: Request) {
     }
 
     const todayDate = new Date();
-    const localTodayDate = new Date(todayDate.getTime() - todayDate.getTimezoneOffset() * 60000);
+    const localTodayDate = new Date(todayDate.getTime() - todayDate.getTimezoneOffset() * 60000);4
     let startTask = localTodayDate; // Initial startTask calculation
 
     let checkRestricted = true;
 
     while (checkRestricted) {
-      while (isInRestrictedTimes(startTask)) {
+      while (isInRestrictedTimes(startTask, time)) {
         startTask.setHours(startTask.getHours() + 1);
       }
 
       const passedRestrictedTime = new Date(startTask.getTime());
       passedRestrictedTime.setHours(passedRestrictedTime.getHours() + time);
 
-      if (!isInRestrictedTimes(passedRestrictedTime)) {
+      if (!isInRestrictedTimes(passedRestrictedTime, 0)) {
         checkRestricted = false; 
       } else {
         startTask.setHours(startTask.getHours() + 1);
