@@ -11,22 +11,37 @@ export default function Home() {
   const [tasksUpcoming, setTasksUpcoming] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
   const [stats, setStats] = useState<Record<string, number>>();
+  const [loading, setLoading] = useState(true);
 
   // ! Get data logic
   async function getData() {
-    setTasks(fakeTasks);
-    setTasksUpcoming(
-      fakeTasks.filter(
-        (task) => task.deadline.getDate() >= new Date().getDate()
-      )
-    );
-    setTaskGroups(fakeGroups);
+    setLoading(true); // Set loading state to true
+    if (!user?.uid) {
+      console.warn("User ID is not available.");
+      setLoading(false); // Set loading state to false
+      return; // Exit if user?.uid is not defined
+    }
+
+    try {
+      const tasksData = await fetchTasks(user.uid); // Fetch tasks for the user
+      setTasks(tasksData); // Set tasks state
+      setTasksUpcoming(
+        tasksData.filter(
+          (task) => task.deadline.getDate() >= new Date().getDate()
+        )
+      );
+      console.log(tasksData);
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+    }
 
     setStats({
       deviation: 100,
       efficiency: 25,
       productivity: 50,
     });
+
+    setLoading(false); // Set loading state to false
   }
 
   useEffect(() => {
@@ -37,10 +52,18 @@ export default function Home() {
 
   useEffect(() => {
     getData();
-  }, []);
+  }, [user?.uid]);
 
   if (user === null) {
     return null;
+  }
+
+  if (loading) {
+    return (
+      <div className="p-8 max-sm:px-4 flex flex-col justify-center gap-12 m-auto h-full">
+        Loading...
+      </div>
+    );
   }
 
   return (
@@ -91,6 +114,7 @@ import { fakeGroups, fakeTasks } from "@/lib/tasks";
 import { groupAndSortTasks } from "@/lib/utils";
 import { useUser } from "@/UserProvider";
 import { redirect } from "next/navigation";
+import fetchTasks from "@/lib/fetchTasks";
 
 function CompletionChart({
   tasks,
@@ -143,7 +167,7 @@ function CompletionChart({
                 },
                 {
                   stat: "incomplete",
-                  value: tasks.length - complete,
+                  value: tasks.length - complete || 0.0000000000000001,
                   fill: "var(--color-incomplete)",
                 },
               ]}

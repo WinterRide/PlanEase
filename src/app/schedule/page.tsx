@@ -20,23 +20,27 @@ import { useEffect, useState } from "react";
 export default function Home() {
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
   const [taskList, setTaskList] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
   const { user } = useUser();
   const userId = user?.uid;
 
   // Get data logic
   async function getData() {
+    setLoading(true); // Set loading state to true
     if (!userId) {
       console.warn("User ID is not available.");
+      setLoading(false); // Set loading state to false
       return; // Exit if userId is not defined
     }
 
     try {
       const tasksData = await fetchTasks(userId); // Fetch tasks for the user
       setTaskList(tasksData); // Set tasks state
-      console.log(tasksData)
+      console.log(tasksData);
     } catch (error) {
       console.error("Error fetching tasks:", error);
     }
+    setLoading(false); // Set loading state to false
   }
 
   useEffect(() => {
@@ -44,7 +48,7 @@ export default function Home() {
   }, [userId]);
 
   return (
-    <div className="p-8 max-sm:px-4 flex flex-col sm:justify-center gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
+    <div className="p-8 max-sm:px-4 flex flex-col gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
       <div className="flex items-center justify-between">
         <h1 className="text-4xl font-semibold">Schedule</h1>
         <DropdownMenu>
@@ -76,19 +80,25 @@ export default function Home() {
       <div className="grid md:grid-cols-2 gap-8">
         <div className="flex flex-col gap-4">
           <h2 className="text-2xl font-semibold">Your Tasks</h2>
-          <div className="flex flex-col gap-6">
-            {taskList.length === 0 ? (
-              <p>No tasks available.</p>
-            ) : (
-              groupAndSortTasks(taskList).map((taskGroup, i) => (
-                <TaskCard
-                  key={i}
-                  tasks={taskGroup}
-                  taskGroup={taskGroups.find((tg) => tg.id === taskGroup[0]?.groupId)} // Use optional chaining to avoid errors
-                />
-              ))
-            )}
-          </div>
+          {loading ? (
+            <p>Loading tasks...</p>
+          ) : (
+            <div className="flex flex-col gap-6">
+              {taskList.length === 0 ? (
+                <p>No tasks available.</p>
+              ) : (
+                groupAndSortTasks(taskList).map((taskGroup, i) => (
+                  <TaskCard
+                    key={i}
+                    tasks={taskGroup}
+                    taskGroup={taskGroups.find(
+                      (tg) => tg.id === taskGroup[0]?.groupId
+                    )} // Use optional chaining to avoid errors
+                  />
+                ))
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
