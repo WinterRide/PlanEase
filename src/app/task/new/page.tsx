@@ -42,6 +42,7 @@ import { format } from "date-fns";
 import { useUser } from "@/UserProvider";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { useRouter } from "next/navigation";
 
 const formSchema = z
   .object({
@@ -49,7 +50,7 @@ const formSchema = z
     deadline: z.date(),
     time: z.coerce.number().min(1).max(24),
     details: z.string().optional(),
-    groupId: z.number().optional().default(0),  // Updated to include groupId
+    groupId: z.number().optional().default(0), // Updated to include groupId
   })
   .strict();
 
@@ -58,8 +59,10 @@ export default function page({
 }: {
   searchParams: { [key: string]: string | undefined };
 }) {
+  const router = useRouter();
   const { user } = useUser();
   const userId = user?.uid;
+  const [loading, setLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -68,7 +71,7 @@ export default function page({
       deadline: new Date(),
       time: 1,
       details: "",
-      groupId: 0,  // Make sure this is included in default values
+      groupId: 0, // Make sure this is included in default values
     },
   });
 
@@ -82,15 +85,18 @@ export default function page({
   }, []);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    setLoading(true);
     // Convert the deadline to local time string
-    const localDeadline = new Date(values.deadline.getTime() - (values.deadline.getTimezoneOffset() * 60000));
-  
+    const localDeadline = new Date(
+      values.deadline.getTime() - values.deadline.getTimezoneOffset() * 60000
+    );
+
     const taskData = {
       ...values,
       deadline: localDeadline, // Ensure deadline is stored in local time
       userId,
     };
-  
+
     try {
       const response = await fetch("/api/addTask", {
         method: "POST",
@@ -99,25 +105,33 @@ export default function page({
         },
         body: JSON.stringify(taskData),
       });
-  
+
       const result = await response.json();
       console.log("Server response:", result); // Handle the response here
       if (!response.ok) {
         throw new Error(result.message || "Failed to create task");
       }
-  
-      alert(result.message); // Show success message
+
       form.reset(); // Reset form fields
+      router.push("/schedule"); // Redirect to schedule page
     } catch (error) {
       console.error("Error submitting task:", error);
-      alert("Error submitting task: " + (error instanceof Error ? error.message : 'Unexpected error occurred')); // Show error message
+      alert(
+        "Error submitting task: " +
+          (error instanceof Error ? error.message : "Unexpected error occurred")
+      ); // Show error message
     }
+
+    setLoading(false);
   }
-  
-  
 
   return (
-    <div className="p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto">
+    <div
+      className={cn(
+        "p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto",
+        loading && "opacity-50 pointer-events-none"
+      )}
+    >
       <BackArrow fallback="/schedule" />
       <h1 className="text-4xl font-semibold">Add New Task</h1>
       <Form {...form}>
@@ -267,4 +281,3 @@ export default function page({
     </div>
   );
 }
-
