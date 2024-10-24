@@ -90,7 +90,7 @@ export function TaskCard({
           <div className="flex flex-col gap-4">
             <div className="flex max-sm:flex-col sm:items-center sm:justify-between">
               <h2 className="font-medium">{day}</h2>
-              <p className="sm:text-right font-medium">
+              {/* <p className="sm:text-right font-medium">
                 Deadline:
                 <br />
                 {tasks
@@ -100,7 +100,7 @@ export function TaskCard({
                     day: "numeric",
                     year: "numeric",
                   })}
-              </p>
+              </p> */}
             </div>
             {tasks
               .filter((task) => formatDate(new Date(task.startTask)) === day)
@@ -123,28 +123,32 @@ function TaskItem({ task }: { task: Task }) {
     );
   }, [task]);
 
+  const numericId = task.id.split('-')[0];
+
   return (
-    <Link href={`/task/${task.id}`}>
+    <Link href={`/task/${numericId}`}>
       <div
         className={cn(
           "flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4 hover:bg-secondary/25 transition-colors",
           task.isCompleted
             ? "opacity-50 pointer-events-none bg-muted/25"
             : isUrgent &&
-                "bg-destructive/25 border-destructive hover:bg-destructive/50"
+              "bg-destructive/25 border-destructive hover:bg-destructive/50"
         )}
       >
         <p className="text-lg font-medium">{task.name}</p>
         <p className="text-right font-medium">
-          {new Date(task.startTask).toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "numeric",
+          {/* Format startTask to local time */}
+          {new Date(new Date(task.startTask).getTime() + new Date(task.startTask).getTimezoneOffset() * 60000).toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit",
             hour12: false,
           })}{" "}
           -{" "}
-          {new Date(task.endTask).toLocaleTimeString("en-US", {
-            hour: "numeric",
-            minute: "numeric",
+          {/* Format endTask to local time */}
+          {new Date(new Date(task.endTask).getTime() + new Date(task.endTask).getTimezoneOffset() * 60000).toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit",
             hour12: false,
           })}
         </p>
@@ -152,3 +156,6 @@ function TaskItem({ task }: { task: Task }) {
     </Link>
   );
 }
+
+
+

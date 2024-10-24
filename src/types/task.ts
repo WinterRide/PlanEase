@@ -3,7 +3,7 @@ import { TaskGroup } from "./task-group";
 export type Task = {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   expectedTime: number;
   startTask: Date;
   endTask: Date;

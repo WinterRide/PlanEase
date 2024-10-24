@@ -80,13 +80,27 @@ export default function Home() {
             {taskList.length === 0 ? (
               <p>No tasks available.</p>
             ) : (
-              groupAndSortTasks(taskList).map((taskGroup, i) => (
-                <TaskCard
-                  key={i}
-                  tasks={taskGroup}
-                  taskGroup={taskGroups.find((tg) => tg.id === taskGroup[0]?.groupId)} // Use optional chaining to avoid errors
-                />
-              ))
+              groupAndSortTasks(taskList).map((taskGroup, i) => {
+                // Filter tasks to include only those that are not completed
+                const incompleteTasks = taskGroup.filter(task => !task.isCompleted);
+
+                // Check if there are no incomplete tasks
+                if (incompleteTasks.length === 0) {
+                  return null; // Skip rendering this group if there are no incomplete tasks
+                }
+
+                return (
+                  <TaskCard
+                    key={i}
+                    tasks={incompleteTasks}
+                    taskGroup={taskGroups.find((tg) => tg.id === taskGroup[0]?.groupId)} // Use optional chaining to avoid errors
+                  />
+                );
+              })
+            )}
+            {/* If there are no incomplete tasks at all */}
+            {taskList.length > 0 && groupAndSortTasks(taskList).every(group => group.filter(task => !task.isCompleted).length === 0) && (
+              <p>No tasks available.</p>
             )}
           </div>
         </div>
