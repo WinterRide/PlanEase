@@ -2,6 +2,7 @@ import { db } from "@/lib/firebase";
 import { Task } from "@/types/task";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { NextResponse } from "next/server";
+import { allocateTimeSlots, type AllocationResult } from "../addSchedule/test";
 
 // Define restricted time ranges (in 24-hour format)
 const RESTRICTED_TIMES = [
@@ -143,29 +144,31 @@ export async function POST(req: Request) {
       newTaskId = "1"; // Starting ID if no existing tasks
     }
 
-    const todayDate = new Date();
-    const localTodayDate = new Date(todayDate.getTime() - todayDate.getTimezoneOffset() * 60000);
-    let startTask = localTodayDate;
+    // const todayDate = new Date();
+    // const localTodayDate = new Date(todayDate.getTime() - todayDate.getTimezoneOffset() * 60000);
+    // let startTask = localTodayDate;
 
-    // Find valid time segments
-    let validSegments = findValidSegments(startTask, time);
+    // // Find valid time segments
+    // let validSegments = findValidSegments(startTask, time);
 
-    // Check for overlaps with existing tasks
-    while (isOverlappingWithExistingTasks(existingTasks, validSegments)) {
-      startTask.setHours(startTask.getHours() + 1); // Increment start time
-      validSegments = findValidSegments(startTask, time); // Recalculate valid segments
-    }
+    // // Check for overlaps with existing tasks
+    // while (isOverlappingWithExistingTasks(existingTasks, validSegments)) {
+    //   startTask.setHours(startTask.getHours() + 1); // Increment start time
+    //   validSegments = findValidSegments(startTask, time); // Recalculate valid segments
+    // }
 
-    // Check if the last endTask exceeds the deadline
-    const deadlineDate = new Date(deadline);
-    const lastSegmentEnd = validSegments[validSegments.length - 1]?.end;
+    // // Check if the last endTask exceeds the deadline
+    // const deadlineDate = new Date(deadline);
+    // const lastSegmentEnd = validSegments[validSegments.length - 1]?.end;
 
-    if (lastSegmentEnd && lastSegmentEnd > deadlineDate) {
-      return NextResponse.json({ message: 'Error: The automatic scheduler could not find any valid time slots for the task within the given constraints.' }, { status: 400 });
-    }
+    // if (lastSegmentEnd && lastSegmentEnd > deadlineDate) {
+    //   return NextResponse.json({ message: 'Error: The automatic scheduler could not find any valid time slots for the task within the given constraints.' }, { status: 400 });
+    // }
+
+    const timeslot: AllocationResult = allocateTimeSlots(new Date(deadline), parseInt(time)*60, existingTasks);
 
     // Create tasks based on valid segments
-    const tasksToAdd = validSegments.map((segment, index) => ({
+    const tasksToAdd = timeslot.slots.map((segment, index) => ({
       id: `${newTaskId}-${index + 1}`, // Append segment number to task ID
       name,
       deadline,
