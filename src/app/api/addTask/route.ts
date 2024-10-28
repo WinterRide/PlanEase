@@ -2,129 +2,62 @@ import { db } from "@/lib/firebase";
 import { Task } from "@/types/task";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { NextResponse } from "next/server";
-import { allocateTimeSlots, type AllocationResult } from "../addSchedule/test";
 
-// Define restricted time ranges (in 24-hour format)
 const RESTRICTED_TIMES = [
-  { start: '23:00', end: '09:00' }, // 11 PM to 9 AM
-  { start: '11:00', end: '13:00' }, // 11 AM to 1 PM
-  { start: '19:00', end: '20:00' }   // 7 PM to 8 PM
+  {
+    start: new Date(0, 0, 0, 0, 0),
+    end: new Date(0, 0, 0, 9, 0),
+  },
+  {
+    start: new Date(0, 0, 0, 11, 0),
+    end: new Date(0, 0, 0, 13, 0),
+  },
+  {
+    start: new Date(0, 0, 0, 19, 0),
+    end: new Date(0, 0, 0, 20, 0),
+  },
+  {
+    start: new Date(0, 0, 0, 23, 0),
+    end: new Date(0, 0, 0, 23, 59),
+  },
 ];
 
-// Helper function to check if a time range is within restricted times
-const isInRestrictedTimes = (startTask: Date, estimatedTime: number) => {
-  const localStartTask = new Date(startTask.getTime() + startTask.getTimezoneOffset() * 60000);
-  const localEndTask = new Date(localStartTask.getTime() + estimatedTime * 60 * 60 * 1000);
+interface TimeSlot {
+  start: Date;
+  end: Date;
+}
 
-  const getTimeInMinutes = (date: Date) => date.getHours() * 60 + date.getMinutes();
-  const startTimeInMinutes = getTimeInMinutes(localStartTask);
-  const endTimeInMinutes = getTimeInMinutes(localEndTask);
-
-  return RESTRICTED_TIMES.some((range) => {
-    const [startHour, startMinute] = range.start.split(':').map(Number);
-    const [endHour, endMinute] = range.end.split(':').map(Number);
-
-    const restrictedStartInMinutes = startHour * 60 + startMinute;
-    const restrictedEndInMinutes = endHour * 60 + endMinute;
-
-    if (restrictedEndInMinutes < restrictedStartInMinutes) {
-      return (
-        (startTimeInMinutes < restrictedEndInMinutes || endTimeInMinutes > restrictedStartInMinutes)
-      );
-    }
-
-    return (
-      startTimeInMinutes < restrictedEndInMinutes && endTimeInMinutes > restrictedStartInMinutes
-    );
-  });
-};
-
-const isOverlappingWithExistingTasks = (existingTasks: Task[], newSegments: { start: Date; end: Date }[]) => {
-  return newSegments.some(newSegment => {
-    return existingTasks.some(existingTask => {
-      const existingStart = new Date(existingTask.startTask);
-      const existingEnd = new Date(existingTask.endTask);
-      return (
-        (newSegment.start >= existingStart && newSegment.start < existingEnd) || // New starts during existing
-        (newSegment.end > existingStart && newSegment.end <= existingEnd) || // New ends during existing
-        (newSegment.start <= existingStart && newSegment.end >= existingEnd) // New encompasses existing
-      );
-    });
-  });
-};
-
-// Helper function to split task into valid segments
-const findValidSegments = (startTask: Date, estimatedTime: number) => {
-  let remainingTime = estimatedTime;
-  const validSegments: { start: Date; end: Date }[] = [];
-
-  while (remainingTime > 0) {
-    // Check for restricted times and find valid start
-    while (isInRestrictedTimes(startTask, 0)) {
-      startTask.setHours(startTask.getHours() + 1); // Move forward until we find a valid time
-    }
-
-    // Calculate how much we can schedule before hitting a restricted time
-    let maxDuration = remainingTime; // Assume we can use the whole remaining time
-    let nextRestrictedTime = new Date(startTask); // Start from the current task start time
-
-    // Find the next restricted time
-    RESTRICTED_TIMES.forEach(range => {
-      const [startHour, startMinute] = range.start.split(':').map(Number);
-      const [endHour, endMinute] = range.end.split(':').map(Number);
-      
-      const restrictedStart = new Date(nextRestrictedTime);
-      restrictedStart.setHours(startHour, startMinute);
-
-      const restrictedEnd = new Date(nextRestrictedTime);
-      restrictedEnd.setHours(endHour, endMinute);
-      if (restrictedEnd < restrictedStart) {
-        restrictedEnd.setDate(restrictedEnd.getDate() + 1); // Handle overnight restriction
-      }
-
-      // If the current startTask is before the restricted start, check duration until the restricted start
-      if (nextRestrictedTime < restrictedStart) {
-        const availableTime = (restrictedStart.getTime() - nextRestrictedTime.getTime()) / (60 * 60 * 1000);
-        maxDuration = Math.min(maxDuration, availableTime); // Use the lesser of remaining time or available time
-      }
-
-      // Move the start time to the end of the restricted period if it falls within it
-      if (nextRestrictedTime >= restrictedStart && nextRestrictedTime < restrictedEnd) {
-        nextRestrictedTime = restrictedEnd;
-      }
-    });
-
-    // Create the end time based on maxDuration
-    const endTask = new Date(startTask.getTime() + maxDuration * 60 * 60 * 1000);
-
-    // If the entire duration can be scheduled, add it to valid segments
-    if (!isInRestrictedTimes(startTask, maxDuration)) {
-      validSegments.push({ start: new Date(startTask), end: endTask });
-      remainingTime = 0; // Task is fully scheduled
-    } else {
-      // Schedule part of the task and set up for the next segment
-      const partialEndTask = new Date(startTask.getTime() + maxDuration * 60 * 60 * 1000);
-      validSegments.push({ start: new Date(startTask), end: partialEndTask });
-
-      // Move startTask to after the restricted time and decrease the remaining time
-      startTask.setHours(partialEndTask.getHours());
-      remainingTime -= maxDuration; // Decrease remaining time
-    }
-  }
-
-  return validSegments;
-};
-
+interface AllocationResult {
+  slots: TimeSlot[];
+  totalDuration: number;
+  error?: string;
+}
 
 export async function POST(req: Request) {
   try {
-    const { userId, name, deadline, time, details = "", groupId } = await req.json();
+    const {
+      userId,
+      name,
+      deadline,
+      time,
+      details = "",
+      groupId,
+    } = await req.json();
     if (!userId || !name || !deadline || !time) {
-      console.error('Missing required fields:', { userId, name, deadline, time, details });
-      return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
+      console.error("Missing required fields:", {
+        userId,
+        name,
+        deadline,
+        time,
+        details,
+      });
+      return NextResponse.json(
+        { message: "Missing required fields" },
+        { status: 400 }
+      );
     }
 
-    const userDocRef = doc(db, 'tasks', userId);
+    const userDocRef = doc(db, "tasks", userId);
     const userDocSnapshot = await getDoc(userDocRef);
 
     let newTaskId: string;
@@ -132,40 +65,28 @@ export async function POST(req: Request) {
 
     if (userDocSnapshot.exists()) {
       existingTasks = userDocSnapshot.data().tasks || [];
-      
+
       // If IDs are numeric strings, find the maximum numeric ID
       const maxId = existingTasks.reduce((max: number, task: Task) => {
         const taskIdAsNumber = parseInt(task.id, 10);
         return Math.max(max, taskIdAsNumber);
       }, 0);
-      
+
       newTaskId = (maxId + 1).toString(); // Convert back to string for the new ID
     } else {
       newTaskId = "1"; // Starting ID if no existing tasks
     }
 
-    // const todayDate = new Date();
-    // const localTodayDate = new Date(todayDate.getTime() - todayDate.getTimezoneOffset() * 60000);
-    // let startTask = localTodayDate;
+    const timeslot: AllocationResult = allocateTimeSlots(
+      new Date(deadline),
+      parseInt(time) * 60,
+      existingTasks
+    );
 
-    // // Find valid time segments
-    // let validSegments = findValidSegments(startTask, time);
-
-    // // Check for overlaps with existing tasks
-    // while (isOverlappingWithExistingTasks(existingTasks, validSegments)) {
-    //   startTask.setHours(startTask.getHours() + 1); // Increment start time
-    //   validSegments = findValidSegments(startTask, time); // Recalculate valid segments
-    // }
-
-    // // Check if the last endTask exceeds the deadline
-    // const deadlineDate = new Date(deadline);
-    // const lastSegmentEnd = validSegments[validSegments.length - 1]?.end;
-
-    // if (lastSegmentEnd && lastSegmentEnd > deadlineDate) {
-    //   return NextResponse.json({ message: 'Error: The automatic scheduler could not find any valid time slots for the task within the given constraints.' }, { status: 400 });
-    // }
-
-    const timeslot: AllocationResult = allocateTimeSlots(new Date(deadline), parseInt(time)*60, existingTasks);
+    if (timeslot.error) {
+      console.log(timeslot.error);
+      return NextResponse.json({});
+    }
 
     // Create tasks based on valid segments
     const tasksToAdd = timeslot.slots.map((segment, index) => ({
@@ -174,10 +95,10 @@ export async function POST(req: Request) {
       deadline,
       startTask: segment.start.toISOString(),
       endTask: segment.end.toISOString(),
-      expectedTime: (segment.end.getTime() - segment.start.getTime()) / (60 * 60 * 1000),
+      expectedTime: timeslot.totalDuration / (60 * 60 * 1000),
       description: details,
       groupId,
-      isCompleted: false
+      isCompleted: false,
     }));
 
     // Update Firestore with the new task(s)
@@ -191,9 +112,100 @@ export async function POST(req: Request) {
       });
     }
 
-    return NextResponse.json({ message: 'Tasks added successfully' });
+    return NextResponse.json({ message: "Tasks added successfully" });
   } catch (error) {
-    console.error('Error processing request:', error);
-    return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+    console.error("Error processing request:", error);
+    return NextResponse.json(
+      { message: "Internal Server Error" },
+      { status: 500 }
+    );
   }
+}
+
+export function allocateTimeSlots(
+  deadline: Date,
+  durationMinutes: number,
+  existingTasks: Task[]
+): AllocationResult {
+  const durationMs = durationMinutes * 60 * 1000;
+
+  // ini harus diganti sama waktu yang di passing dr client, kl dr server bakal beda
+  let candidateStart = new Date();
+  const hours = candidateStart.getHours();
+  if (hours + 1 >= 24) {
+    candidateStart.setHours(0, 0, 0, 0);
+    candidateStart.setDate(candidateStart.getDate() + 1);
+  } else {
+    candidateStart.setHours(hours + 1, 0, 0, 0);
+  }
+  candidateStart.setMinutes(0, 0, 0);
+
+  while (candidateStart < deadline) {
+    const candidateEnd = new Date(candidateStart.valueOf() + durationMs);
+
+    if (candidateEnd > deadline) {
+      return {
+        slots: [],
+        totalDuration: 0,
+        error: "Cannot fit task before deadline",
+      };
+    }
+
+    const isRestricted = RESTRICTED_TIMES.some((restriction) => {
+      const slotStart =
+        candidateStart.getHours() * 60 + candidateStart.getMinutes();
+      const slotEnd = candidateEnd.getHours() * 60 + candidateEnd.getMinutes();
+      const restrictionStart =
+        restriction.start.getHours() * 60 + restriction.start.getMinutes();
+      const restrictionEnd =
+        restriction.end.getHours() * 60 + restriction.end.getMinutes();
+
+      return (
+        (slotStart > restrictionStart && slotStart < restrictionEnd) ||
+        (restrictionStart > slotStart && restrictionStart < slotEnd)
+      );
+    });
+
+    if (isRestricted) {
+      candidateStart.setHours(candidateStart.getHours() + 1);
+      continue;
+    }
+
+    const hasConflict = existingTasks.some((task) => {
+      const taskStart = new Date(task.startTask);
+      const taskEnd = new Date(task.endTask);
+      return (
+        (candidateStart >= taskStart && candidateStart < taskEnd) ||
+        (candidateEnd > taskStart && candidateEnd <= taskEnd) ||
+        (candidateStart <= taskStart && candidateEnd >= taskEnd)
+      );
+    });
+
+    if (hasConflict) {
+      const added = candidateStart.getHours() + 1;
+      if (added >= 24) {
+        candidateStart.setHours(0);
+        candidateStart.setDate(candidateStart.getDate() + 1);
+      } else {
+        candidateStart.setHours(added);
+      }
+      continue;
+    }
+
+    return {
+      slots: [
+        {
+          start: candidateStart,
+          end: candidateEnd,
+        },
+      ],
+      totalDuration: durationMs,
+    };
+  }
+
+  return {
+    slots: [],
+    totalDuration: 0,
+    error: "No suitable time slot found",
+  };
 }
