@@ -7,27 +7,30 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function groupAndSortTasks(tasks: Task[]) {
-  return (
-    Object.values(
-      tasks
-        .filter((task) => !task.isCompleted)
-        // Group tasks by group, "ungrouped" if no group
-        .reduce((acc, task) => {
-          const key = task.groupId || "ungrouped";
-          acc[key] = acc[key] || [];
-          acc[key].push(task);
-          return acc;
-        }, {} as Record<string, Task[]>)
+  const groupedTasks = Object.values(
+    tasks
+      .filter((task) => !task.isCompleted)
+      // Group tasks by groupId, "ungrouped" if no groupId
+      .reduce((acc, task) => {
+        const key = task.groupId || "ungrouped";
+        acc[key] = acc[key] || [];
+        acc[key].push(task);
+        return acc;
+      }, {} as Record<string, Task[]>)
+  )
+    // Sort tasks within each group by deadline
+    .map((group) =>
+      group.sort(
+        (a, b) =>
+          new Date(a.deadline).valueOf() - new Date(b.deadline).valueOf()
+      )
     )
-      // Sort groups by earliest deadline of the task in the group
-      .sort((a, b) => {
-        const earliestA = Math.min(
-          ...a.map((task) => new Date(task.deadline).valueOf())
-        );
-        const earliestB = Math.min(
-          ...b.map((task) => new Date(task.deadline).valueOf())
-        );
-        return earliestA - earliestB;
-      })
-  );
+    // Sort groups by earliest deadline in each group
+    .sort((a, b) => {
+      const earliestA = new Date(a[0].deadline).valueOf();
+      const earliestB = new Date(b[0].deadline).valueOf();
+      return earliestA - earliestB;
+    });
+
+  return groupedTasks;
 }

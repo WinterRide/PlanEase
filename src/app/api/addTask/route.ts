@@ -3,28 +3,10 @@ import { Task } from "@/types/task";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { NextResponse } from "next/server";
 
-// formatnya pake date begini aj biar g ribet parsing
-// year  month  day    hours  minutes
-//  0      0     0     0-23   0-59
-// misal jam 9 pagi = new Date(0, 0, 0, 9, 0)
-// misal jam 3 sore = new Date(0, 0, 0, 15, 0)
 const RESTRICTED_TIMES = [
-  {
-    start: new Date(0, 0, 0, 0, 0),
-    end: new Date(0, 0, 0, 9, 0),
-  },
-  {
-    start: new Date(0, 0, 0, 11, 0),
-    end: new Date(0, 0, 0, 13, 0),
-  },
-  {
-    start: new Date(0, 0, 0, 19, 0),
-    end: new Date(0, 0, 0, 20, 0),
-  },
-  {
-    start: new Date(0, 0, 0, 23, 0),
-    end: new Date(0, 0, 0, 23, 59),
-  },
+  { startHour: 0, endHour: 9 }, // 00:00 to 09:00
+  { startHour: 11, endHour: 13 }, // 11:00 to 13:00
+  { startHour: 19, endHour: 33 }, // 19:00 to 09:00 next day (24 + 9 = 33) [yes its jank, tp biar gampang gini aj]
 ];
 
 interface TimeSlot {
@@ -127,133 +109,206 @@ export async function POST(req: Request) {
   }
 }
 
-function allocateTimeSlots(
+export function allocateTimeSlots(
   deadline: Date,
   durationMinutes: number,
-  existingTasks: Task[]
+  existingTasks: Task[],
+  now: Date = new Date()
 ): AllocationResult {
   const durationMs = durationMinutes * 60 * 1000;
-  const minimumSlotMs = 60 * 60 * 1000;
+  const minimumSlotMs = 60 * 60 * 1000; // 1 jam min split
   const allocatedSlots: TimeSlot[] = [];
-  const segments = Array.from({
-    length:
-      Math.floor(durationMs / minimumSlotMs) +
-      (durationMs % minimumSlotMs === 0 ? 0 : 1),
-  });
+  let remainingDuration = durationMs;
 
-  // 1. split the duration on 1 hour parts [0: start = 0, end = 60 | 1: start = 60, end = 120 | 2: start = 120, end = 142 ]
-  // 2. run the loop for each split duration
-  // 3. for every adjacent slot with the same end [0] and start [1], then merge into one
+  let currentStart = findNextAvailableStart(now, existingTasks);
+  currentStart.setUTCMinutes(0, 0, 0);
 
-  segments.forEach((_) => {
-    // ini harus diganti sama waktu yang di passing dr client, kl dr server bakal beda
-    let start = new Date();
-    if (allocatedSlots.length > 0) {
-      // kalo udah ada slot, maka startnya diambil dari slot terakhir
-      start = allocatedSlots[allocatedSlots.length - 1].end;
-    } else {
-      const hours = start.getHours();
-      if (hours + 1 >= 24) {
-        start.setHours(0, 0, 0, 0);
-        start.setDate(start.getDate() + 1);
-      } else {
-        start.setHours(hours + 1, 0, 0, 0);
-      }
-      start.setMinutes(0, 0, 0);
+  if (currentStart >= deadline) {
+    return {
+      slots: [],
+      totalDuration: 0,
+      error: "Cannot fit task before deadline",
+    };
+  }
+
+  // Set a maximum number of iterations to prevent infinite loops
+  const maxIterations = 10000;
+  let iterations = 0;
+
+  while (remainingDuration > 0 && currentStart < deadline) {
+    if (iterations++ > maxIterations) {
+      return {
+        slots: allocatedSlots,
+        totalDuration: durationMs - remainingDuration,
+        error: "Could not allocate all required time",
+      };
     }
 
-    while (start < deadline) {
-      const end = new Date(start.valueOf() + durationMs);
-
-      if (end > deadline) {
-        return {
-          slots: [],
-          totalDuration: 0,
-          error: "Cannot fit task before deadline",
-        };
-      }
-
-      if (isConflicting(start, end, existingTasks)) {
-        const added = start.getHours() + 1;
-        if (added >= 24) {
-          start.setHours(0);
-          start.setDate(start.getDate() + 1);
-        } else {
-          start.setHours(added);
-        }
-        continue;
-      }
-
-      allocatedSlots.push({ start, end });
-      break;
-    }
-  });
-
-  if (allocatedSlots.length > 0) {
-    const totalDuration = allocatedSlots.reduce(
-      (total, slot) => total + slot.end.getTime() - slot.start.getTime(),
-      0
+    const nextConflict = findNextConflict(
+      currentStart,
+      deadline,
+      existingTasks
     );
 
-    // gabungin slot yang sebelahan
-    const combinedSlots = allocatedSlots.reduce((slots, slot) => {
-      if (slots.length === 0) {
-        return [slot];
-      }
-      const lastSlot = slots[slots.length - 1];
-      if (lastSlot.end.getTime() === slot.start.getTime()) {
-        lastSlot.end = slot.end;
-      } else {
-        slots.push(slot);
-      }
-      return slots;
-    }, [] as TimeSlot[]);
+    // kalo ada conflict, endnya di start conflict, else di deadline
+    let slotEnd =
+      nextConflict && nextConflict > currentStart ? nextConflict : deadline;
+    let potentialDuration = slotEnd.getTime() - currentStart.getTime();
 
+    // kalo slotnya lebih panjang dari duration, endnya di start + duration
+    if (potentialDuration > remainingDuration) {
+      slotEnd = new Date(currentStart.getTime() + remainingDuration);
+      potentialDuration = remainingDuration;
+    }
+
+    // cek min split
+    if (potentialDuration >= minimumSlotMs) {
+      allocatedSlots.push({
+        start: new Date(currentStart),
+        end: new Date(slotEnd),
+      });
+      remainingDuration -= potentialDuration;
+    }
+
+    // majuin currentStart
+    currentStart = findNextAvailableStart(slotEnd, existingTasks);
+
+    if (currentStart >= deadline) {
+      break;
+    }
+  }
+
+  if (remainingDuration > 0) {
     return {
-      slots: combinedSlots,
-      totalDuration,
+      slots: allocatedSlots,
+      totalDuration: durationMs - remainingDuration,
+      error:
+        allocatedSlots.length > 0
+          ? "Could not allocate all required time" // sebagian dapet slot
+          : "Cannot fit task before deadline", // ga dapet slot
     };
   }
 
   return {
-    slots: [],
-    totalDuration: 0,
-    error: "No suitable time slot found",
+    slots: allocatedSlots,
+    totalDuration: durationMs,
   };
 }
 
-function isConflicting(start: Date, end: Date, existingTasks: Task[]) {
-  const isRestricted = RESTRICTED_TIMES.some((restriction) => {
-    const slotStart = start.getHours() * 60 + start.getMinutes();
-    const slotEnd = end.getHours() * 60 + end.getMinutes();
-    const restrictionStart =
-      restriction.start.getHours() * 60 + restriction.start.getMinutes();
-    const restrictionEnd =
-      restriction.end.getHours() * 60 + restriction.end.getMinutes();
+function findNextAvailableStart(date: Date, existingTasks: Task[]): Date {
+  let nextStart = new Date(date);
 
-    return (
-      (slotStart > restrictionStart && slotStart < restrictionEnd) ||
-      (restrictionStart > slotStart && restrictionStart < slotEnd)
-    );
-  });
+  while (true) {
+    let isAdjusted = false;
 
-  if (isRestricted) {
-    return true;
+    // RESTRICTION
+    for (const restriction of RESTRICTED_TIMES) {
+      const restrictionStart = new Date(nextStart);
+      restrictionStart.setUTCHours(restriction.startHour % 24, 0, 0, 0);
+      // ini utk handle yg lebih dr 24, yg 19 - 33
+      if (restriction.startHour >= 24) {
+        restrictionStart.setUTCDate(
+          restrictionStart.getUTCDate() + Math.floor(restriction.startHour / 24)
+        );
+      }
+
+      const restrictionEnd = new Date(restrictionStart);
+      restrictionEnd.setUTCHours(restriction.endHour % 24, 0, 0, 0);
+      // ini utk handle yg lebih dr 24, yg 19 - 33
+      if (restriction.endHour >= 24) {
+        restrictionEnd.setUTCDate(
+          restrictionEnd.getUTCDate() + Math.floor(restriction.endHour / 24)
+        );
+      }
+
+      // kl conflict majuin aj startnya ke end restriction
+      if (nextStart >= restrictionStart && nextStart < restrictionEnd) {
+        nextStart = new Date(restrictionEnd);
+        isAdjusted = true;
+        break;
+      }
+    }
+
+    if (isAdjusted) {
+      continue;
+    }
+
+    // TASK CONFLICT
+    let hasConflict = false;
+    for (const task of existingTasks) {
+      const taskStart = new Date(task.startTask);
+      const taskEnd = new Date(task.endTask);
+      // kl conflict majuin aj startnya ke end task
+      if (nextStart >= taskStart && nextStart < taskEnd) {
+        nextStart = new Date(taskEnd);
+        hasConflict = true;
+        break;
+      }
+    }
+
+    if (hasConflict) {
+      continue;
+    }
+
+    break;
   }
 
-  const hasConflict = existingTasks.some((task) => {
+  return nextStart;
+}
+
+function findNextConflict(
+  start: Date,
+  end: Date,
+  existingTasks: Task[]
+): Date | null {
+  let earliestConflict: Date | null = null;
+
+  const nextRestriction = getNextRestriction(start);
+  if (nextRestriction && nextRestriction.start < end) {
+    earliestConflict = nextRestriction.start;
+  }
+
+  for (const task of existingTasks) {
     const taskStart = new Date(task.startTask);
-    const taskEnd = new Date(task.endTask);
-    return (
-      (start >= taskStart && start < taskEnd) ||
-      (end > taskStart && end <= taskEnd) ||
-      (start <= taskStart && end >= taskEnd)
-    );
-  });
-
-  if (hasConflict) {
-    return true;
+    if (taskStart > start && taskStart < end) {
+      if (!earliestConflict || taskStart < earliestConflict) {
+        earliestConflict = taskStart;
+      }
+    }
   }
 
-  return false;
+  return earliestConflict;
+}
+
+function getNextRestriction(start: Date): { start: Date; end: Date } | null {
+  let earliestRestriction: { start: Date; end: Date } | null = null;
+
+  for (const restriction of RESTRICTED_TIMES) {
+    let restrictionStart = new Date(start);
+    restrictionStart.setUTCHours(restriction.startHour % 24, 0, 0, 0);
+    if (restriction.startHour >= 24) {
+      restrictionStart.setUTCDate(
+        restrictionStart.getUTCDate() + Math.floor(restriction.startHour / 24)
+      );
+    }
+
+    let restrictionEnd = new Date(restrictionStart);
+    restrictionEnd.setUTCHours(restriction.endHour % 24, 0, 0, 0);
+    if (restriction.endHour >= 24) {
+      restrictionEnd.setUTCDate(
+        restrictionEnd.getUTCDate() + Math.floor(restriction.endHour / 24)
+      );
+    }
+
+    if (restrictionStart <= start) {
+      restrictionStart.setUTCDate(restrictionStart.getUTCDate() + 1);
+      restrictionEnd.setUTCDate(restrictionEnd.getUTCDate() + 1);
+    }
+
+    if (!earliestRestriction || restrictionStart < earliestRestriction.start) {
+      earliestRestriction = { start: restrictionStart, end: restrictionEnd };
+    }
+  }
+
+  return earliestRestriction;
 }
