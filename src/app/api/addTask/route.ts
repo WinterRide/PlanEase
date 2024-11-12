@@ -116,10 +116,11 @@ export function allocateTimeSlots(
   now: Date = new Date()
 ): AllocationResult {
   const durationMs = durationMinutes * 60 * 1000;
-  const minimumSlotMs = 60 * 60 * 1000; // 1 jam min split
+  const minimumSlotMs = 60 * 60 * 1000; // 1 hour minimum split
   const allocatedSlots: TimeSlot[] = [];
   let remainingDuration = durationMs;
 
+  // Start from the next available time slot
   let currentStart = findNextAvailableStart(now, existingTasks);
   currentStart.setUTCMinutes(0, 0, 0);
 
@@ -135,42 +136,31 @@ export function allocateTimeSlots(
   const maxIterations = 10000;
   let iterations = 0;
 
-  while (remainingDuration > 0 && currentStart < deadline) {
-    if (iterations++ > maxIterations) {
-      return {
-        slots: allocatedSlots,
-        totalDuration: durationMs - remainingDuration,
-        error: "Could not allocate all required time",
-      };
-    }
-
-    const nextConflict = findNextConflict(
-      currentStart,
-      deadline,
-      existingTasks
-    );
-
-    // kalo ada conflict, endnya di start conflict, else di deadline
-    let slotEnd =
-      nextConflict && nextConflict > currentStart ? nextConflict : deadline;
-    let potentialDuration = slotEnd.getTime() - currentStart.getTime();
-
-    // kalo slotnya lebih panjang dari duration, endnya di start + duration
-    if (potentialDuration > remainingDuration) {
+  while (remainingDuration > 0 && currentStart < deadline && iterations++ < maxIterations) {
+    // Find the next conflict (either a restricted time or an existing task)
+    const nextConflict = findNextConflict(currentStart, deadline, existingTasks);
+    
+    // Calculate the end of this slot
+    let slotEnd = nextConflict || deadline;
+    
+    // If we can fit the remaining duration before the next conflict, adjust slotEnd
+    const availableDuration = slotEnd.getTime() - currentStart.getTime();
+    if (availableDuration > remainingDuration) {
       slotEnd = new Date(currentStart.getTime() + remainingDuration);
-      potentialDuration = remainingDuration;
     }
 
-    // cek min split
-    if (potentialDuration >= minimumSlotMs) {
+    const slotDuration = slotEnd.getTime() - currentStart.getTime();
+
+    // Only add the slot if it meets the minimum duration requirement
+    if (slotDuration >= minimumSlotMs) {
       allocatedSlots.push({
         start: new Date(currentStart),
         end: new Date(slotEnd),
       });
-      remainingDuration -= potentialDuration;
+      remainingDuration -= slotDuration;
     }
 
-    // majuin currentStart
+    // Move to the next available start time after this slot
     currentStart = findNextAvailableStart(slotEnd, existingTasks);
 
     if (currentStart >= deadline) {
@@ -182,10 +172,9 @@ export function allocateTimeSlots(
     return {
       slots: allocatedSlots,
       totalDuration: durationMs - remainingDuration,
-      error:
-        allocatedSlots.length > 0
-          ? "Could not allocate all required time" // sebagian dapet slot
-          : "Cannot fit task before deadline", // ga dapet slot
+      error: allocatedSlots.length > 0
+        ? "Could not allocate all required time"
+        : "Cannot fit task before deadline",
     };
   }
 
