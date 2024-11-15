@@ -10,6 +10,9 @@ const RESTRICTED_TIMES = [
   { startHour: 19, endHour: 21 }, // 19:00 to 09:00 next day (24 + 9 = 33) [yes its jank, tp biar gampang gini aj]
 ];
 
+const currentDateTime = new Date();  // Local time
+const currentLocalTime = new Date(currentDateTime.getTime() - currentDateTime.getTimezoneOffset() * 60000); // Convert to ISO string in local time
+
 interface TimeSlot {
   start: Date;
   end: Date;
@@ -112,13 +115,12 @@ function allocateTimeSlots(
   deadline: Date,
   durationMinutes: number,
   existingTasks: Task[],
-  now: Date = new Date()
+  now: Date = currentLocalTime
 ): AllocationResult {
   const durationMs = durationMinutes * 60 * 1000;
   const minimumSlotMs = 60 * 60 * 1000; // 1 hour minimum split
   const allocatedSlots: TimeSlot[] = [];
   let remainingDuration = durationMs;
-
   let currentStart = findNextAvailableStart(now, existingTasks);
   currentStart.setUTCMinutes(0, 0, 0);
 
