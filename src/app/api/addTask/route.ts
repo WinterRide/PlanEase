@@ -116,10 +116,11 @@ export function allocateTimeSlots(
   now: Date = new Date()
 ): AllocationResult {
   const durationMs = durationMinutes * 60 * 1000;
-  const minimumSlotMs = 60 * 60 * 1000; // 1 jam min split
+  const minimumSlotMs = 60 * 60 * 1000; // 1 hour minimum split
   const allocatedSlots: TimeSlot[] = [];
   let remainingDuration = durationMs;
 
+  // Start from the next available time slot
   let currentStart = findNextAvailableStart(now, existingTasks);
   currentStart.setUTCMinutes(0, 0, 0);
 
@@ -153,19 +154,20 @@ export function allocateTimeSlots(
     // kalo slotnya lebih panjang dari duration, endnya di start + duration
     if (potentialDuration > remainingDuration) {
       slotEnd = new Date(currentStart.getTime() + remainingDuration);
-      potentialDuration = remainingDuration;
     }
 
-    // cek min split
-    if (potentialDuration >= minimumSlotMs) {
+    const slotDuration = slotEnd.getTime() - currentStart.getTime();
+
+    // Only add the slot if it meets the minimum duration requirement
+    if (slotDuration >= minimumSlotMs) {
       allocatedSlots.push({
         start: new Date(currentStart),
         end: new Date(slotEnd),
       });
-      remainingDuration -= potentialDuration;
+      remainingDuration -= slotDuration;
     }
 
-    // majuin currentStart
+    // Move to the next available start time after this slot
     currentStart = findNextAvailableStart(slotEnd, existingTasks);
 
     if (currentStart >= deadline) {
