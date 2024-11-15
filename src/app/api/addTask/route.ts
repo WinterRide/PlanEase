@@ -3,6 +3,7 @@ import { Task } from "@/types/task";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { NextResponse } from "next/server";
 
+// You can leave the allocateTimeSlots function as a helper function outside of the exported route handler
 const RESTRICTED_TIMES = [
   { startHour: 0, endHour: 9 }, // 00:00 to 09:00
   { startHour: 11, endHour: 13 }, // 11:00 to 13:00
@@ -53,15 +54,14 @@ export async function POST(req: Request) {
     if (userDocSnapshot.exists()) {
       existingTasks = userDocSnapshot.data().tasks || [];
 
-      // If IDs are numeric strings, find the maximum numeric ID
       const maxId = existingTasks.reduce((max: number, task: Task) => {
         const taskIdAsNumber = parseInt(task.id, 10);
         return Math.max(max, taskIdAsNumber);
       }, 0);
 
-      newTaskId = (maxId + 1).toString(); // Convert back to string for the new ID
+      newTaskId = (maxId + 1).toString();
     } else {
-      newTaskId = "1"; // Starting ID if no existing tasks
+      newTaskId = "1";
     }
 
     const timeslot: AllocationResult = allocateTimeSlots(
@@ -75,9 +75,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: timeslot.error }, { status: 400 });
     }
 
-    // Create tasks based on valid segments
     const tasksToAdd = timeslot.slots.map((segment, index) => ({
-      id: `${newTaskId}-${index + 1}`, // Append segment number to task ID
+      id: `${newTaskId}-${index + 1}`,
       name,
       deadline,
       startTask: segment.start.toISOString(),
@@ -88,7 +87,6 @@ export async function POST(req: Request) {
       isCompleted: false,
     }));
 
-    // Update Firestore with the new task(s)
     if (userDocSnapshot.exists()) {
       await updateDoc(userDocRef, {
         tasks: arrayUnion(...tasksToAdd),
@@ -109,7 +107,8 @@ export async function POST(req: Request) {
   }
 }
 
-export function allocateTimeSlots(
+// Helper function: allocateTimeSlots is not part of the route export anymore
+function allocateTimeSlots(
   deadline: Date,
   durationMinutes: number,
   existingTasks: Task[],
@@ -120,7 +119,6 @@ export function allocateTimeSlots(
   const allocatedSlots: TimeSlot[] = [];
   let remainingDuration = durationMs;
 
-  // Start from the next available time slot
   let currentStart = findNextAvailableStart(now, existingTasks);
   currentStart.setUTCMinutes(0, 0, 0);
 
@@ -132,7 +130,6 @@ export function allocateTimeSlots(
     };
   }
 
-  // Set a maximum number of iterations to prevent infinite loops
   const maxIterations = 10000;
   let iterations = 0;
 
@@ -147,18 +144,15 @@ export function allocateTimeSlots(
 
     const nextConflict = findNextConflict(currentStart, deadline, existingTasks);
 
-    // kalo ada conflict, endnya di start conflict, else di deadline
     let slotEnd = nextConflict && nextConflict > currentStart ? nextConflict : deadline;
     let potentialDuration = slotEnd.getTime() - currentStart.getTime();
 
-    // kalo slotnya lebih panjang dari duration, endnya di start + duration
     if (potentialDuration > remainingDuration) {
       slotEnd = new Date(currentStart.getTime() + remainingDuration);
     }
 
     const slotDuration = slotEnd.getTime() - currentStart.getTime();
 
-    // Only add the slot if it meets the minimum duration requirement
     if (slotDuration >= minimumSlotMs) {
       allocatedSlots.push({
         start: new Date(currentStart),
@@ -167,7 +161,6 @@ export function allocateTimeSlots(
       remainingDuration -= slotDuration;
     }
 
-    // Move to the next available start time after this slot
     currentStart = findNextAvailableStart(slotEnd, existingTasks);
 
     if (currentStart >= deadline) {
@@ -181,24 +174,19 @@ export function allocateTimeSlots(
       totalDuration: durationMs - remainingDuration,
       error:
         allocatedSlots.length > 0
-          ? "Could not allocate all required time" // sebagian dapet slot
-          : "Cannot fit task before deadline", // ga dapet slot
+          ? "Could not allocate all required time"
+          : "Cannot fit task before deadline",
     };
   }
-
-  if (currentStart >= deadline && remainingDuration > 0) {
-    return {
-        slots: allocatedSlots,
-        totalDuration: durationMs - remainingDuration,
-        error: "Cannot allocate entire task within deadline",
-    };
-}
 
   return {
     slots: allocatedSlots,
     totalDuration: durationMs,
   };
 }
+
+// Helper functions remain the same (findNextAvailableStart, findNextConflict, getNextRestriction)
+
 
 function findNextAvailableStart(date: Date, existingTasks: Task[]): Date {
   let nextStart = new Date(date);
