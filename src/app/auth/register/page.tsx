@@ -100,6 +100,19 @@ export default function Page({
       }
     }
   }
+  const registrationAvailable = false;
+
+  if (!registrationAvailable) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen">
+        <h1 className="text-2xl font-semibold text-center">Registration Temporarily Unavailable</h1>
+        <p className="text-center mt-4">We are currently not accepting new registrations. Please check back later.</p>
+        <Link href="/">
+          <Button variant="link" className="mt-6">Go back to Home</Button>
+        </Link>
+      </div>
+    );
+  }
 
 
   return (

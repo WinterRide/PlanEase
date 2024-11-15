@@ -14,7 +14,7 @@ export const plans: Plan[] = [
   },
   {
     name: "Monthly",
-    monthlyPrice: 79000,
+    monthlyPrice: 25000,
     type: "monthly",
     benefits: [
       "The same benefits as the Free plan",
@@ -25,7 +25,7 @@ export const plans: Plan[] = [
   },
   {
     name: "Yearly",
-    monthlyPrice: 70000,
+    monthlyPrice: 20000,
     type: "yearly",
     benefits: [
       "The same benefits as the Monthly plan",

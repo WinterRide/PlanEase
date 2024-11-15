@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 const RESTRICTED_TIMES = [
   { startHour: 0, endHour: 9 }, // 00:00 to 09:00
   { startHour: 11, endHour: 13 }, // 11:00 to 13:00
-  { startHour: 19, endHour: 33 }, // 19:00 to 09:00 next day (24 + 9 = 33) [yes its jank, tp biar gampang gini aj]
+  { startHour: 19, endHour: 21 }, // 19:00 to 09:00 next day (24 + 9 = 33) [yes its jank, tp biar gampang gini aj]
 ];
 
 interface TimeSlot {
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
 
     if (timeslot.error) {
       console.log(timeslot.error);
-      return NextResponse.json({});
+      return NextResponse.json({ message: timeslot.error }, { status: 400 });
     }
 
     // Create tasks based on valid segments
@@ -144,15 +144,10 @@ export function allocateTimeSlots(
       };
     }
 
-    const nextConflict = findNextConflict(
-      currentStart,
-      deadline,
-      existingTasks
-    );
+    const nextConflict = findNextConflict(currentStart, deadline, existingTasks);
 
     // kalo ada conflict, endnya di start conflict, else di deadline
-    let slotEnd =
-      nextConflict && nextConflict > currentStart ? nextConflict : deadline;
+    let slotEnd = nextConflict && nextConflict > currentStart ? nextConflict : deadline;
     let potentialDuration = slotEnd.getTime() - currentStart.getTime();
 
     // kalo slotnya lebih panjang dari duration, endnya di start + duration
@@ -188,6 +183,14 @@ export function allocateTimeSlots(
           : "Cannot fit task before deadline", // ga dapet slot
     };
   }
+
+  if (currentStart >= deadline && remainingDuration > 0) {
+    return {
+        slots: allocatedSlots,
+        totalDuration: durationMs - remainingDuration,
+        error: "Cannot allocate entire task within deadline",
+    };
+}
 
   return {
     slots: allocatedSlots,

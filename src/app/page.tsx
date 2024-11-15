@@ -89,13 +89,17 @@ export default function Home() {
         <div className="flex flex-col gap-4">
           <h2 className="text-2xl font-semibold">Upcoming Tasks</h2>
           <div className="flex flex-col gap-6">
-            {groupAndSortTasks(tasksUpcoming).map((task, i) => (
-              <TaskCard
-                key={i}
-                tasks={task}
-                taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
-              />
-            ))}
+            {tasksUpcoming.length === 0 ? (
+              <h1>No Upcoming Task Today</h1>
+            ) : (
+              groupAndSortTasks(tasksUpcoming).map((task, i) => (
+                <TaskCard
+                  key={i}
+                  tasks={task}
+                  taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
+                />
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -110,7 +114,6 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { fakeGroups, fakeTasks } from "@/lib/tasks";
 import { groupAndSortTasks } from "@/lib/utils";
 import { useUser } from "@/UserProvider";
 import { redirect } from "next/navigation";

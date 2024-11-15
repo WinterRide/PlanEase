@@ -29,6 +29,9 @@ import { Label } from "@/components/ui/label";
 import { fakeTasks } from "@/lib/tasks";
 import { Textarea } from "@/components/ui/textarea";
 import BackArrow from "@/components/BackArrow";
+import { db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { useUser } from "@/UserProvider";
 
 const formSchema = z
   .object({
@@ -42,6 +45,8 @@ const formSchema = z
 export default function page() {
   const router = useRouter();
   const { id } = useParams();
+  const { user } = useUser();
+  const userId = user?.uid;
 
   const [loading, setLoading] = useState(true);
   const [task, setTask] = useState<Task>();
@@ -56,8 +61,22 @@ export default function page() {
     },
   });
 
+  async function fetchDocumentById(docId: string) {
+    const docRef = doc(db, "tasks", docId);  // Replace "collectionName" with your collection
+    const docSnap = await getDoc(docRef);
+  
+    if (docSnap.exists()) {
+      console.log("Document data:", docSnap.data());
+      return docSnap.data();
+    } else {
+      console.log("No such document!");
+      return null;
+    }
+  }
+
   async function getData() {
     // ! Get data logic
+    // await fetchDocumentById(userId);
     const data = fakeTasks.find((t) => t.id === id);
 
     if (!data) {

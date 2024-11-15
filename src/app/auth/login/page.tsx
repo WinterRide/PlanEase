@@ -127,9 +127,9 @@ export default function Page({
                 <Button type="submit" className="w-full">
                   Log in
                 </Button>
-                <Link href="/auth/register">
+                {/* <Link href="/auth/register">
                   <Button variant="link">Don't have an account?</Button>
-                </Link>
+                </Link> */}
               </div>
             </form>
           </Form>

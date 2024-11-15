@@ -26,37 +26,53 @@ export default function Home() {
 
   // Get data logic
   async function getData() {
-    setLoading(true); // Set loading state to true
+    setLoading(true);
     if (!userId) {
       console.warn("User ID is not available.");
-      setLoading(false); // Set loading state to false
-      return; // Exit if userId is not defined
+      setLoading(false);
+      return;
     }
 
     try {
-      const tasksData = await fetchTasks(userId); // Fetch tasks for the user
-      setTaskList(tasksData); // Set tasks state
-      console.log(tasksData);
+      const tasksData = await fetchTasks(userId);
+      setTaskList(tasksData);
     } catch (error) {
       console.error("Error fetching tasks:", error);
     }
-    setLoading(false); // Set loading state to false
+    setLoading(false);
   }
 
   useEffect(() => {
-    getData(); // Fetch tasks when component mounts or userId changes
+    getData();
   }, [userId]);
+
+  const currentDateTime = new Date();  // Local time
+  const currentDateTimeISO = new Date(currentDateTime.getTime() - currentDateTime.getTimezoneOffset() * 60000).toISOString(); // Convert to ISO string in local time
+
+  const activeTasks = taskList.filter(task => {
+    const endTaskDate = new Date(task.endTask).toISOString(); // Convert endTask to ISO string (UTC)
+    return endTaskDate > currentDateTimeISO && !task.isCompleted;
+  });
+
+  const historyTasks = taskList.filter(task => {
+    const endTaskDate = new Date(task.endTask).toISOString(); // Convert endTask to ISO string (UTC)
+    // Move to history if the task is past due or is completed
+    return endTaskDate <= currentDateTimeISO || task.isCompleted;
+  });
+
+
 
   return (
     <div className="p-8 max-sm:px-4 flex flex-col gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
       <div className="flex items-center justify-between">
         <h1 className="text-4xl font-semibold">Schedule</h1>
         <DropdownMenu>
-          <DropdownMenuTrigger className="max-sm:fixed right-4 bottom-20">
+          <DropdownMenuTrigger className="max-sm:bottom-20 max-sm:right-4">
             <Button className="p-2 max-sm:py-7 max-sm:px-4">
               <Plus size={24} />
             </Button>
           </DropdownMenuTrigger>
+
           <DropdownMenuContent
             align="end"
             side="bottom"
@@ -77,34 +93,42 @@ export default function Home() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {/* Active Tasks Section */}
       <div className="grid md:grid-cols-2 gap-8">
         <div className="flex flex-col gap-4">
           <h2 className="text-2xl font-semibold">Your Tasks</h2>
           <div className="flex flex-col gap-6">
-            {taskList.length === 0 ? (
+            {activeTasks.length === 0 ? (
               <p>No tasks available.</p>
             ) : (
-              groupAndSortTasks(taskList).map((taskGroup, i) => {
-                // Filter tasks to include only those that are not completed
-                const incompleteTasks = taskGroup.filter(task => !task.isCompleted);
-
-                // Check if there are no incomplete tasks
-                if (incompleteTasks.length === 0) {
-                  return null; // Skip rendering this group if there are no incomplete tasks
-                }
-
-                return (
-                  <TaskCard
-                    key={i}
-                    tasks={incompleteTasks}
-                    taskGroup={taskGroups.find((tg) => tg.id === taskGroup[0]?.groupId)} // Use optional chaining to avoid errors
-                  />
-                );
-              })
+              groupAndSortTasks(activeTasks).map((taskGroup, i) => (
+                <TaskCard
+                  key={i}
+                  tasks={taskGroup}
+                  taskGroup={taskGroups.find((tg) => tg.id === taskGroup[0]?.groupId)}
+                />
+              ))
             )}
-            {/* If there are no incomplete tasks at all */}
-            {taskList.length > 0 && groupAndSortTasks(taskList).every(group => group.filter(task => !task.isCompleted).length === 0) && (
-              <p>No tasks available.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* History Section */}
+      <div className="grid md:grid-cols-2 gap-8">
+        <div className="flex flex-col gap-4">
+          <h2 className="text-2xl font-semibold">History</h2>
+          <div className="flex flex-col gap-6">
+            {historyTasks.length === 0 ? (
+              <p>No historical tasks available.</p>
+            ) : (
+              groupAndSortTasks(historyTasks).map((taskGroup, i) => (
+                <TaskCard
+                  key={i}
+                  tasks={taskGroup}
+                  taskGroup={taskGroups.find((tg) => tg.id === taskGroup[0]?.groupId)}
+                />
+              ))
             )}
           </div>
         </div>
