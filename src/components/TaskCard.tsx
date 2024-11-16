@@ -16,16 +16,20 @@ export function TaskCard({
   minimal?: boolean;
 }) {
   function formatDate(date: Date) {
-    return date.toLocaleDateString("en-ID", {
+    const currentDateTime = new Date(date);  // Local time
+    return currentDateTime.toLocaleDateString("en-ID", {
       weekday: "long",
       month: "long",
       day: "numeric",
       year: "numeric",
+      timeZone: 'UTC'
     });
   }
 
   const taskDays = useMemo(() => {
-    const days = tasks.map((task) => formatDate(new Date(task.startTask)));
+    const days = tasks.map((task) => formatDate(task.startTask));
+    // const testData = tasks.map((task)=> formatDate(task.startTask))
+    // console.log(testData)
     return Array.from(new Set(days)).sort();
   }, [tasks]);
 

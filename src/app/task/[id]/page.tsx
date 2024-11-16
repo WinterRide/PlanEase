@@ -49,7 +49,7 @@ export default function page() {
   const userId = user?.uid;
 
   const [loading, setLoading] = useState(true);
-  const [task, setTask] = useState<Task>();
+  const [task, setTask] = useState<Task[]>();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -61,7 +61,7 @@ export default function page() {
     },
   });
 
-  async function fetchDocumentById(docId: string) {
+  async function fetchDocumentById(docId: any) {
     const docRef = doc(db, "tasks", docId);  // Replace "collectionName" with your collection
     const docSnap = await getDoc(docRef);
   
@@ -75,24 +75,36 @@ export default function page() {
   }
 
   async function getData() {
-    // ! Get data logic
-    // await fetchDocumentById(userId);
-    const data = fakeTasks.find((t) => t.id === id);
-
-    if (!data) {
-      return;
+    try {
+      const data = await fetchDocumentById(userId);
+      if (data) {
+        // Assuming the tasks are stored as an array in the fetched document under a "tasks" key
+        const tasksArray: Task[] = data.tasks || []; // Ensure it's an array
+        const formattedId = id + "-";
+        const filteredData = tasksArray.filter((item: Task) =>
+          item.id.startsWith(formattedId)
+        );
+        setTask(filteredData);
+  
+        if (filteredData.length > 0) {
+          // Reset the form with the first task's data
+          const firstTask = filteredData[0];
+          form.reset({
+            name: firstTask.name,
+            deadline: new Date(firstTask.deadline),
+            time: firstTask.expectedTime,
+            details: firstTask.description,
+          });
+        }
+      } else {
+        setTask([]);
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      setTask([]);
+    } finally {
+      setLoading(false);
     }
-
-    setTask(data);
-
-    form.reset({
-      name: data.name,
-      deadline: data.deadline,
-      time: data.expectedTime,
-      details: data.description,
-    });
-
-    setLoading(false);
   }
 
   useEffect(() => {
@@ -120,18 +132,18 @@ export default function page() {
   return (
     <div className="p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto">
       <BackArrow fallback="/schedule" />
-      <h1 className="text-4xl font-semibold">{task.name}</h1>
-      {task?.isCompleted && (
+      <h1 className="text-4xl font-semibold">Task Details</h1>
+      {/* {task?.isCompleted && (
         <p className="font-semibold text-lg">
           This task has been marked as completed and can no longer be updated
         </p>
-      )}
+      )} */}
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className={cn(
             "space-y-6",
-            task.isCompleted && "pointer-events-none opacity-60"
+            // task.isCompleted && "pointer-events-none opacity-60"
           )}
         >
           <FormField
@@ -149,7 +161,10 @@ export default function page() {
           />
           <div className="flex flex-col gap-2">
             <Label className="text-lg">Schedule</Label>
-            {task && <TaskItem task={task} />}
+            {task.map((item) => (
+              <TaskItem task={item} />
+            ))}
+            {/* {task && <TaskItem task={task} />} */}
           </div>
           <FormField
             control={form.control}
@@ -249,6 +264,10 @@ export default function page() {
 }
 
 function TaskItem({ task }: { task: Task }) {
+  // Convert startTask and endTask to Date objects if they aren't already
+  const startTaskDate = new Date(task.startTask);
+  const endTaskDate = new Date(task.endTask);
+
   return (
     <div className="flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4">
       <div>
@@ -258,13 +277,13 @@ function TaskItem({ task }: { task: Task }) {
         </p>
       </div>
       <p className="text-right text-sm font-medium">
-        {task.startTask.toLocaleTimeString("en-US", {
+        {startTaskDate.toLocaleTimeString("en-US", {
           hour: "numeric",
           minute: "numeric",
           hour12: false,
         })}{" "}
         -{" "}
-        {task.endTask.toLocaleTimeString("en-US", {
+        {endTaskDate.toLocaleTimeString("en-US", {
           hour: "numeric",
           minute: "numeric",
           hour12: false,
@@ -273,3 +292,4 @@ function TaskItem({ task }: { task: Task }) {
     </div>
   );
 }
+

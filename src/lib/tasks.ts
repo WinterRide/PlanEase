@@ -14,6 +14,17 @@ export const fakeTasks: Task[] = [
     groupId: "1",
   },
   {
+    id: "1",
+    name: "Task 1",
+    description: "Description 1",
+    expectedTime: 1,
+    deadline: new Date("2024-10-06"),
+    startTask: new Date("2024-10-05 14:59:59"),
+    endTask: new Date("2024-10-05 16:59:59"),
+    isCompleted: false,
+    groupId: "1",
+  },
+  {
     id: "2",
     name: "Task 2",
     description: "Description 2",
