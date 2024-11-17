@@ -10,10 +10,17 @@ export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [tasksUpcoming, setTasksUpcoming] = useState<Task[]>([]);
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
-  const [stats, setStats] = useState<Record<string, number>>();
+  const [stats, setStats] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
 
-  // ! Get data logic
+  // Helper function to compare two dates (ignore the time)
+  const isSameDay = (date1: Date, date2: Date) => {
+    return (
+      date1.getUTCDate() === date2.getDate()
+    );
+  };
+
+  // Get data logic
   async function getData() {
     setLoading(true); // Set loading state to true
     if (!user?.uid) {
@@ -25,10 +32,13 @@ export default function Home() {
     try {
       const tasksData = await fetchTasks(user.uid); // Fetch tasks for the user
       setTasks(tasksData); // Set tasks state
+
+      // Get today's date without time
+      const today = new Date();
+
+      // Filter tasks that have a start date of today
       setTasksUpcoming(
-        tasksData.filter(
-          (task) => task.deadline.getDate() >= new Date().getDate()
-        )
+        tasksData.filter((task) => isSameDay(new Date(task.startTask), today))
       );
       console.log(tasksData);
     } catch (error) {
@@ -90,7 +100,7 @@ export default function Home() {
           <h2 className="text-2xl font-semibold">Upcoming Tasks</h2>
           <div className="flex flex-col gap-6">
             {tasksUpcoming.length === 0 ? (
-              <h1>No Upcoming Task Today</h1>
+              <h1>No Tasks for Today</h1>
             ) : (
               groupAndSortTasks(tasksUpcoming).map((task, i) => (
                 <TaskCard
@@ -106,6 +116,8 @@ export default function Home() {
     </div>
   );
 }
+
+
 
 import { Label, Pie, PieChart } from "recharts";
 import {
