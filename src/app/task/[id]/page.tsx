@@ -349,12 +349,13 @@ function TaskItem({ task }: { task: Task }) {
   // Convert startTask and endTask to Date objects if they aren't already
   const startTaskDate = new Date(task.startTask);
   const endTaskDate = new Date(task.endTask);
+  const localStartTask = new Date(startTaskDate.getTime() + startTaskDate.getTimezoneOffset() * 60000); // Convert to ISO string in local time
   return (
     <div className="flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4">
       <div>
         <p className="font-semibold">{task.name}</p>
         <p className="text-sm font-medium">
-          {formatDate(startTaskDate, "EEEE, dd MMMM, yyyy")}
+          {formatDate(localStartTask, "EEEE, dd MMMM, yyyy")}
         </p>
       </div>
       <p className="text-right text-sm font-medium">
