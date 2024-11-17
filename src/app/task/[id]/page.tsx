@@ -62,9 +62,9 @@ export default function page() {
   });
 
   async function fetchDocumentById(docId: any) {
-    const docRef = doc(db, "tasks", docId);  // Replace "collectionName" with your collection
+    const docRef = doc(db, "tasks", docId); // Replace "collectionName" with your collection
     const docSnap = await getDoc(docRef);
-  
+
     if (docSnap.exists()) {
       console.log("Document data:", docSnap.data());
       return docSnap.data();
@@ -85,7 +85,7 @@ export default function page() {
           item.id.startsWith(formattedId)
         );
         setTask(filteredData);
-  
+
         if (filteredData.length > 0) {
           // Reset the form with the first task's data
           const firstTask = filteredData[0];
@@ -111,15 +111,16 @@ export default function page() {
   }, []);
 
   // ! update disini
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit() {
     console.log("onSubmit executed!"); // Add this to verify
     setLoading(true);
+    const values = form.getValues();
     const taskData = {
       ...values,
       userId,
       task,
     };
-  
+
     try {
       const response = await fetch("/api/updateTask", {
         method: "PUT",
@@ -128,13 +129,13 @@ export default function page() {
         },
         body: JSON.stringify(taskData),
       });
-  
+
       const result = await response.json();
       console.log("Server response:", result); // Check this
       if (!response.ok) {
         throw new Error(result.message || "Failed to update task");
       }
-  
+
       form.reset(); // Reset form fields
       router.push("/schedule"); // Redirect to schedule page
     } catch (error) {
@@ -144,7 +145,7 @@ export default function page() {
           (error instanceof Error ? error.message : "Unexpected error occurred")
       );
     }
-  
+
     setLoading(false);
   }
 
@@ -155,7 +156,7 @@ export default function page() {
       userId,
       task,
     };
-  
+
     try {
       const response = await fetch("/api/deleteTask", {
         method: "DELETE",
@@ -164,13 +165,13 @@ export default function page() {
         },
         body: JSON.stringify(data),
       });
-  
+
       const result = await response.json();
       console.log("Server response:", result); // Check this
       if (!response.ok) {
         throw new Error(result.message || "Failed to update task");
       }
-  
+
       form.reset(); // Reset form fields
       router.push("/schedule"); // Redirect to schedule page
     } catch (error) {
@@ -180,16 +181,14 @@ export default function page() {
           (error instanceof Error ? error.message : "Unexpected error occurred")
       );
     }
-    
-  
-    setLoading(false);
 
+    setLoading(false);
   }
 
   if (loading) {
-      return null;
+    return null;
   } else if (!task) {
-      return notFound();
+    return notFound();
   }
 
   return (
@@ -202,7 +201,7 @@ export default function page() {
         </p>
       )} */}
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <FormField
             control={form.control}
             name="name"
@@ -275,14 +274,12 @@ export default function page() {
               </FormItem>
             )}
           />
-          <div className="pt-8">
-            <Button
-              type="submit"
-              className="bg-secondary hover:bg-secondary/90"
-            >
-              Save Changes
-            </Button>
-          </div>
+          <Button
+            type="submit"
+            className="mt-8 bg-secondary hover:bg-secondary/90 w-fit"
+          >
+            Save Changes
+          </Button>
         </form>
       </Form>
       <Button
@@ -305,24 +302,22 @@ function TaskItem({ task }: { task: Task }) {
     <div className="flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4">
       <div>
         <p className="font-semibold">{task.name}</p>
-        
       </div>
       <p className="text-right text-sm font-medium">
         {startTaskDate.toLocaleTimeString("en-ID", {
           hour: "numeric",
           minute: "numeric",
           hour12: false,
-          timeZone: "UTC"
+          timeZone: "UTC",
         })}{" "}
         -{" "}
         {endTaskDate.toLocaleTimeString("en-ID", {
           hour: "numeric",
           minute: "numeric",
           hour12: false,
-          timeZone: "UTC"
+          timeZone: "UTC",
         })}
       </p>
     </div>
   );
 }
-
