@@ -75,7 +75,7 @@ export default function Page({
   }
 
   return (
-    <div className="flex flex-col gap-16 justify-center items-center m-auto min-h-svh w-full sm:-mt-20 max-sm:-mb-20">
+    <div className="flex flex-col gap-16 justify-center items-center m-auto min-h-svh w-full sm:-mt-20 max-sm:-mb-20 px-9">
       <Image src="/logo.png" width={150} height={150} alt="logo" />
       <Card className="w-full max-w-sm">
         <CardContent className="grid gap-4 pt-6">
@@ -127,9 +127,9 @@ export default function Page({
                 <Button type="submit" className="w-full">
                   Log in
                 </Button>
-                {/* <Link href="/auth/register">
+                <Link href="/auth/register">
                   <Button variant="link">Don't have an account?</Button>
-                </Link> */}
+                </Link>
               </div>
             </form>
           </Form>

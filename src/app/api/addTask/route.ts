@@ -10,9 +10,6 @@ const RESTRICTED_TIMES = [
   { startHour: 19, endHour: 21 }, // 19:00 to 09:00 next day (24 + 9 = 33) [yes its jank, tp biar gampang gini aj]
 ];
 
-const currentDateTime = new Date();  // Local time
-const currentLocalTime = new Date(currentDateTime.getTime() - currentDateTime.getTimezoneOffset() * 60000); // Convert to ISO string in local time
-
 interface TimeSlot {
   start: Date;
   end: Date;
@@ -33,6 +30,7 @@ export async function POST(req: Request) {
       time,
       details = "",
       groupId,
+      dateNow
     } = await req.json();
     if (!userId || !name || !deadline || !time) {
       console.error("Missing required fields:", {
@@ -70,7 +68,8 @@ export async function POST(req: Request) {
     const timeslot: AllocationResult = allocateTimeSlots(
       new Date(deadline),
       parseInt(time) * 60,
-      existingTasks
+      existingTasks,
+      dateNow
     );
 
     if (timeslot.error) {
@@ -115,7 +114,7 @@ function allocateTimeSlots(
   deadline: Date,
   durationMinutes: number,
   existingTasks: Task[],
-  now: Date = currentLocalTime
+  now: Date
 ): AllocationResult {
   const durationMs = durationMinutes * 60 * 1000;
   const minimumSlotMs = 60 * 60 * 1000; // 1 hour minimum split

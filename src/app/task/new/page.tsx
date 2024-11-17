@@ -90,11 +90,13 @@ export default function page({
     const localDeadline = new Date(
       values.deadline.getTime() - values.deadline.getTimezoneOffset() * 60000
     );
-
+    const currentDateTime = new Date();  // Local time
+    const currentLocalTime = new Date(currentDateTime.getTime() - currentDateTime.getTimezoneOffset() * 60000); // Convert to ISO string in local time
     const taskData = {
       ...values,
       deadline: localDeadline, // Ensure deadline is stored in local time
       userId,
+      dateNow: currentLocalTime
     };
 
     try {

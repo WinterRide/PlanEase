@@ -104,7 +104,7 @@ export default function Page({
 
   if (!registrationAvailable) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
+      <div className="flex flex-col items-center justify-center min-h-screen px-9">
         <h1 className="text-2xl font-semibold text-center">Registration Temporarily Unavailable</h1>
         <p className="text-center mt-4">We are currently not accepting new registrations. Please check back later.</p>
         <Link href="/">
