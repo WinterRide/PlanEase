@@ -22,12 +22,9 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import { plans } from "@/lib/plans";
 import { auth } from "@/lib/firebase";
-import { redirect } from "next/dist/server/api-utils";
-import { RedirectType } from "next/navigation";
 import { useRouter } from "next/navigation";
 
 export default function page() {
-
   const router = useRouter();
   const languages = [
     { name: "English", code: "en" },
@@ -41,7 +38,7 @@ export default function page() {
   const { setTheme, theme: currentTheme } = useTheme();
 
   return (
-    <div className="p-8 max-sm:px-9 flex flex-col gap-12">
+    <div className="p-8 max-sm:px-4 flex flex-col gap-12">
       <h1 className="text-4xl font-semibold">Settings</h1>
       <CurrentPlanCard plan={plans[0]} />
       <Section title="Account" titleIcon={<UserIcon size={28} />}>
@@ -81,7 +78,7 @@ export default function page() {
       <Section title="Others" titleIcon={<MinusSquare size={28} />}>
         <Accordion type="single" collapsible>
           <AccordionItem value="item-1" className="border-b-0">
-            <AccordionTrigger className="group hover:text-foreground !no-underline text-lg text-muted font-medium flex items-center justify-between px-1">
+            <AccordionTrigger className="group hover:text-foreground !no-underline text-base sm:text-lg text-muted font-medium flex items-center justify-between px-1">
               Language
             </AccordionTrigger>
             <AccordionContent className="pl-4 w-full border-b">
@@ -100,7 +97,7 @@ export default function page() {
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="item-2" className="border-b-0">
-            <AccordionTrigger className="group hover:text-foreground !no-underline text-lg text-muted font-medium flex items-center justify-between px-1">
+            <AccordionTrigger className="group hover:text-foreground !no-underline text-base sm:text-lg text-muted font-medium flex items-center justify-between px-1">
               Theme
             </AccordionTrigger>
             <AccordionContent className="pl-4 w-full border-b">
@@ -122,7 +119,7 @@ export default function page() {
       </Section>
       <Button
         variant="outline"
-        className="text-destructive gap-2 text-lg py-6 w-fit border-destructive border-2 hover:bg-destructive hover:text-background"
+        className="text-destructive gap-2 text-base sm:text-lg py-6 w-fit border-destructive border-2 hover:bg-destructive hover:text-background"
         onClick={async () => {
           await auth.signOut(); // Sign out the user
           router.push("/home"); // Redirect to the home page
@@ -187,7 +184,7 @@ function Section({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="flex gap-2 items-end font-medium text-lg">
+      <h2 className="flex gap-2 items-end font-medium text-base sm:text-lg">
         {titleIcon}
         {title}
       </h2>
@@ -215,7 +212,7 @@ function CustomButton({
       <div
         {...props}
         className={cn(
-          "!no-underline text-lg text-muted font-medium flex items-center justify-between px-1 py-2",
+          "!no-underline text-base sm:text-lg text-muted font-medium flex items-center justify-between px-1 py-2",
           className
         )}
       >
@@ -230,7 +227,7 @@ function CustomButton({
       variant="link"
       onClick={onClick}
       className={cn(
-        "!no-underline text-lg text-muted font-medium flex items-center justify-between px-1",
+        "!no-underline text-base sm:text-lg text-muted font-medium flex items-center justify-between px-1",
         className
       )}
     >

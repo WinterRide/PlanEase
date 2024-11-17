@@ -15,9 +15,7 @@ export default function Home() {
 
   // Helper function to compare two dates (ignore the time)
   const isSameDay = (date1: Date, date2: Date) => {
-    return (
-      date1.getUTCDate() === date2.getDate()
-    );
+    return date1.getUTCDate() === date2.getDate();
   };
 
   // Get data logic
@@ -72,19 +70,22 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="p-8 max-sm:px-9 flex flex-col justify-center gap-12 m-auto h-full">
+      <div className="p-8 max-sm:px-4 flex flex-col justify-center gap-12 m-auto h-full">
         Loading...
       </div>
     );
   }
 
   return (
-    <div className="p-8 max-sm:px-9 flex flex-col justify-center gap-12 m-auto h-full">
+    <div className="p-8 max-sm:px-4 flex flex-col justify-center gap-12 m-auto h-full">
       <div className="flex flex-col gap-4">
         <span className="text-2xl">
           Hi, <span className="font-semibold">{userInfo?.name ?? "User"}</span>
         </span>
-        <h1 className="text-4xl font-semibold" suppressHydrationWarning>
+        <h1
+          className="text-3xl sm:text-4xl font-semibold"
+          suppressHydrationWarning
+        >
           {new Date().toLocaleDateString("en-ID", {
             weekday: "long",
             month: "long",
@@ -118,8 +119,6 @@ export default function Home() {
     </div>
   );
 }
-
-
 
 import { Label, Pie, PieChart } from "recharts";
 import {

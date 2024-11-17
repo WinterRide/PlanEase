@@ -84,15 +84,17 @@ export default function page() {
           item.id.startsWith(formattedId)
         );
         setTask(filteredData);
-  
+
         if (filteredData.length > 0) {
           // Reset the form with the first task's data
           const firstTask = filteredData[0];
-  
+
           // Convert the UTC deadline to local time correctly
           const localTime = new Date(firstTask.deadline);
-          const currentDateTime = new Date(localTime.getTime() + localTime.getTimezoneOffset() * 60000); // Convert to ISO string in local time
-          
+          const currentDateTime = new Date(
+            localTime.getTime() + localTime.getTimezoneOffset() * 60000
+          ); // Convert to ISO string in local time
+
           form.reset({
             name: firstTask.name,
             deadline: currentDateTime, // Use the adjusted local deadline
@@ -109,8 +111,6 @@ export default function page() {
       setLoading(false);
     }
   }
-  
-  
 
   useEffect(() => {
     getData();
@@ -127,7 +127,7 @@ export default function page() {
       ...values,
       userId,
       task,
-      deadline : localDeadline
+      deadline: localDeadline,
     };
     try {
       const response = await fetch("/api/updateTask", {
@@ -235,7 +235,7 @@ export default function page() {
   }
 
   return (
-    <div className="p-8 max-sm:px-9 flex flex-col gap-12 max-w-screen-md m-auto">
+    <div className="p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto">
       <BackArrow fallback="/schedule" />
       <h1 className="text-4xl font-semibold">Task Details</h1>
       {task[0]?.isCompleted && (

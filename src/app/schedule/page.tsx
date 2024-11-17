@@ -46,27 +46,29 @@ export default function Home() {
     getData();
   }, [userId]);
 
-  const currentDateTime = new Date();  // Local time
-  const currentDateTimeISO = new Date(currentDateTime.getTime() - currentDateTime.getTimezoneOffset() * 60000).toISOString(); // Convert to ISO string in local time
+  const currentDateTime = new Date(); // Local time
+  const currentDateTimeISO = new Date(
+    currentDateTime.getTime() - currentDateTime.getTimezoneOffset() * 60000
+  ).toISOString(); // Convert to ISO string in local time
 
-  const activeTasks = taskList.filter(task => {
+  const activeTasks = taskList.filter((task) => {
     const endTaskDate = new Date(task.endTask).toISOString(); // Convert endTask to ISO string (UTC)
     return endTaskDate > currentDateTimeISO && !task.isCompleted;
   });
 
-  const historyTasks = taskList.filter(task => {
+  const historyTasks = taskList.filter((task) => {
     const endTaskDate = new Date(task.endTask).toISOString(); // Convert endTask to ISO string (UTC)
     // Move to history if the task is completed or its end time has passed
     return task.isCompleted || endTaskDate <= currentDateTimeISO;
   });
 
   return (
-    <div className="p-8 max-sm:px-9 flex flex-col gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
+    <div className="p-8 max-sm:px-4 flex flex-col gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
       <div className="flex items-center justify-between">
         <h1 className="text-4xl font-semibold">Schedule</h1>
         <DropdownMenu>
           <DropdownMenuTrigger className="max-sm:bottom-20 max-sm:right-4">
-            <Button className="p-2 max-sm:py-7 max-sm:px-4">
+            <Button className="p-2 max-sm:py-6 max-sm:px-3">
               <Plus size={24} />
             </Button>
           </DropdownMenuTrigger>
@@ -104,7 +106,9 @@ export default function Home() {
                 <TaskCard
                   key={i}
                   tasks={taskGroup}
-                  taskGroup={taskGroups.find((tg) => tg.id === taskGroup[0]?.groupId)}
+                  taskGroup={taskGroups.find(
+                    (tg) => tg.id === taskGroup[0]?.groupId
+                  )}
                 />
               ))
             )}
@@ -124,7 +128,9 @@ export default function Home() {
                 <TaskCard
                   key={i}
                   tasks={taskGroup}
-                  taskGroup={taskGroups.find((tg) => tg.id === taskGroup[0]?.groupId)}
+                  taskGroup={taskGroups.find(
+                    (tg) => tg.id === taskGroup[0]?.groupId
+                  )}
                 />
               ))
             )}

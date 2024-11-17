@@ -90,13 +90,15 @@ export default function page({
     const localDeadline = new Date(
       values.deadline.getTime() - values.deadline.getTimezoneOffset() * 60000
     );
-    const currentDateTime = new Date();  // Local time
-    const currentLocalTime = new Date(currentDateTime.getTime() - currentDateTime.getTimezoneOffset() * 60000); // Convert to ISO string in local time
+    const currentDateTime = new Date(); // Local time
+    const currentLocalTime = new Date(
+      currentDateTime.getTime() - currentDateTime.getTimezoneOffset() * 60000
+    ); // Convert to ISO string in local time
     const taskData = {
       ...values,
       deadline: localDeadline, // Ensure deadline is stored in local time
       userId,
-      dateNow: currentLocalTime
+      dateNow: currentLocalTime,
     };
 
     try {
@@ -130,7 +132,7 @@ export default function page({
   return (
     <div
       className={cn(
-        "p-8 max-sm:px-9 flex flex-col gap-12 max-w-screen-md m-auto",
+        "p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto",
         loading && "opacity-50 pointer-events-none"
       )}
     >
@@ -154,88 +156,92 @@ export default function page({
               </FormItem>
             )}
           />
-         <FormField
-              control={form.control}
-              name="deadline"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel className="text-lg">Deadline</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant="outline"
-                          className={cn(
-                            "pl-3 text-left text-base font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
-                          ) : (
-                            <span>Pick a date and time</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <div className="p-4">
-                        <Calendar
-                          mode="single"
-                          selected={field.value || null} // Ensure selected is never undefined
-                          onSelect={(date) => {
-                            // Check if the date is valid
-                            if (date) {
-                              const currentDate = new Date();
-                              const newDate = new Date(date);
-                              newDate.setHours(currentDate.getHours());
-                              newDate.setMinutes(currentDate.getMinutes());
-                              field.onChange(newDate); // Update the deadline
+          <FormField
+            control={form.control}
+            name="deadline"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel className="text-lg">Deadline</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "pl-3 text-left text-base font-normal",
+                          !field.value && "text-muted-foreground"
+                        )}
+                      >
+                        {field.value ? (
+                          format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
+                        ) : (
+                          <span>Pick a date and time</span>
+                        )}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <div className="p-4">
+                      <Calendar
+                        mode="single"
+                        selected={field.value || null} // Ensure selected is never undefined
+                        onSelect={(date) => {
+                          // Check if the date is valid
+                          if (date) {
+                            const currentDate = new Date();
+                            const newDate = new Date(date);
+                            newDate.setHours(currentDate.getHours());
+                            newDate.setMinutes(currentDate.getMinutes());
+                            field.onChange(newDate); // Update the deadline
+                          }
+                        }}
+                        disabled={(date) =>
+                          date < new Date(new Date().setHours(0, 0, 0, 0))
+                        }
+                        initialFocus
+                      />
+                      <div className="flex space-x-2 mt-4">
+                        <Input
+                          type="number"
+                          placeholder="HH"
+                          min={0}
+                          max={23}
+                          className="w-16"
+                          onChange={(e) => {
+                            const value = Number(e.target.value);
+                            if (!isNaN(value) && field.value) {
+                              // Ensure field.value is defined
+                              const newDate = new Date(field.value);
+                              newDate.setHours(value);
+                              field.onChange(newDate);
                             }
                           }}
-                          disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                          initialFocus
                         />
-                        <div className="flex space-x-2 mt-4">
-                          <Input
-                            type="number"
-                            placeholder="HH"
-                            min={0}
-                            max={23}
-                            className="w-16"
-                            onChange={(e) => {
-                              const value = Number(e.target.value);
-                              if (!isNaN(value) && field.value) { // Ensure field.value is defined
-                                const newDate = new Date(field.value);
-                                newDate.setHours(value);
-                                field.onChange(newDate);
-                              }
-                            }}
-                          />
-                          <Input
-                            type="number"
-                            placeholder="MM"
-                            min={0}
-                            max={59}
-                            className="w-16"
-                            onChange={(e) => {
-                              const value = Number(e.target.value);
-                              if (!isNaN(value) && field.value) { // Ensure field.value is defined
-                                const newDate = new Date(field.value);
-                                newDate.setMinutes(value);
-                                field.onChange(newDate);
-                              }
-                            }}
-                          />
-                        </div>
+                        <Input
+                          type="number"
+                          placeholder="MM"
+                          min={0}
+                          max={59}
+                          className="w-16"
+                          onChange={(e) => {
+                            const value = Number(e.target.value);
+                            if (!isNaN(value) && field.value) {
+                              // Ensure field.value is defined
+                              const newDate = new Date(field.value);
+                              newDate.setMinutes(value);
+                              field.onChange(newDate);
+                            }
+                          }}
+                        />
                       </div>
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    </div>
+                  </PopoverContent>
+                </Popover>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="time"
