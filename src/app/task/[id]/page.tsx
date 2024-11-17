@@ -92,7 +92,6 @@ export default function page() {
           form.reset({
             name: firstTask.name,
             deadline: new Date(firstTask.deadline),
-            time: firstTask.expectedTime,
             details: firstTask.description,
           });
         }
@@ -113,24 +112,88 @@ export default function page() {
 
   // ! update disini
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    console.log("onSubmit executed!"); // Add this to verify
+    setLoading(true);
+    const taskData = {
+      ...values,
+      userId,
+      task,
+    };
+  
+    try {
+      const response = await fetch("/api/updateTask", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(taskData),
+      });
+  
+      const result = await response.json();
+      console.log("Server response:", result); // Check this
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to update task");
+      }
+  
+      form.reset(); // Reset form fields
+      router.push("/schedule"); // Redirect to schedule page
+    } catch (error) {
+      console.error("Error updating task:", error);
+      alert(
+        "Error updating task: " +
+          (error instanceof Error ? error.message : "Unexpected error occurred")
+      );
+    }
+  
+    setLoading(false);
   }
 
   // ! delete disini
   async function onDelete() {
-    // ! delete logic
+    setLoading(true);
+    const data = {
+      userId,
+      task,
+    };
+  
+    try {
+      const response = await fetch("/api/deleteTask", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+  
+      const result = await response.json();
+      console.log("Server response:", result); // Check this
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to update task");
+      }
+  
+      form.reset(); // Reset form fields
+      router.push("/schedule"); // Redirect to schedule page
+    } catch (error) {
+      console.error("Error updating task:", error);
+      alert(
+        "Error updating task: " +
+          (error instanceof Error ? error.message : "Unexpected error occurred")
+      );
+    }
+    
+  
+    setLoading(false);
 
-    router.push("/schedule");
   }
 
   if (loading) {
-    return null;
+      return null;
   } else if (!task) {
-    return notFound();
+      return notFound();
   }
 
   return (
-    <div className="p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto">
+    <div className="p-8 max-sm:px-9 flex flex-col gap-12 max-w-screen-md m-auto">
       <BackArrow fallback="/schedule" />
       <h1 className="text-4xl font-semibold">Task Details</h1>
       {/* {task?.isCompleted && (
@@ -139,13 +202,7 @@ export default function page() {
         </p>
       )} */}
       <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className={cn(
-            "space-y-6",
-            // task.isCompleted && "pointer-events-none opacity-60"
-          )}
-        >
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <FormField
             control={form.control}
             name="name"
@@ -161,8 +218,8 @@ export default function page() {
           />
           <div className="flex flex-col gap-2">
             <Label className="text-lg">Schedule</Label>
-            {task.map((item) => (
-              <TaskItem task={item} />
+            {task.map((item, index) => (
+              <TaskItem key={item.id || index} task={item} />
             ))}
             {/* {task && <TaskItem task={task} />} */}
           </div>
@@ -207,29 +264,6 @@ export default function page() {
           />
           <FormField
             control={form.control}
-            name="time"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Expected Time Taken</FormLabel>
-                <FormControl>
-                  <div className="relative w-full">
-                    <Input
-                      className="text-base"
-                      placeholder="0"
-                      inputMode="numeric"
-                      {...field}
-                    />
-                    <span className="absolute right-4 top-2 text-muted">
-                      hours
-                    </span>
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
             name="details"
             render={({ field }) => (
               <FormItem>
@@ -267,26 +301,25 @@ function TaskItem({ task }: { task: Task }) {
   // Convert startTask and endTask to Date objects if they aren't already
   const startTaskDate = new Date(task.startTask);
   const endTaskDate = new Date(task.endTask);
-
   return (
     <div className="flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4">
       <div>
         <p className="font-semibold">{task.name}</p>
-        <p className="text-sm font-medium">
-          {formatDate(task.deadline, "EEEE, dd MMMM, yyyy")}
-        </p>
+        
       </div>
       <p className="text-right text-sm font-medium">
-        {startTaskDate.toLocaleTimeString("en-US", {
+        {startTaskDate.toLocaleTimeString("en-ID", {
           hour: "numeric",
           minute: "numeric",
           hour12: false,
+          timeZone: "UTC"
         })}{" "}
         -{" "}
-        {endTaskDate.toLocaleTimeString("en-US", {
+        {endTaskDate.toLocaleTimeString("en-ID", {
           hour: "numeric",
           minute: "numeric",
           hour12: false,
+          timeZone: "UTC"
         })}
       </p>
     </div>

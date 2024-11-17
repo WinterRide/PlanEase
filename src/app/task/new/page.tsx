@@ -128,7 +128,7 @@ export default function page({
   return (
     <div
       className={cn(
-        "p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto",
+        "p-8 max-sm:px-9 flex flex-col gap-12 max-w-screen-md m-auto",
         loading && "opacity-50 pointer-events-none"
       )}
     >
