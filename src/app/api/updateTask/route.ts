@@ -14,6 +14,13 @@ export async function PUT(req: Request) {
                 { status: 400 }
             );
         }
+        const lastTask = task[task.length - 1];
+        if (new Date(deadline).getTime() < new Date(lastTask?.endTask).getTime()) {
+            return NextResponse.json(
+                { message: "Deadline exceeds the end time of the last task" },
+                { status: 400 }
+            );
+        }
 
         // Get the reference to the user document
         const userDocRef = doc(db, "tasks", userId);
