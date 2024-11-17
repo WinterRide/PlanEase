@@ -43,7 +43,7 @@ export default function PricingPage() {
   }, []);
 
   return (
-    <div className="m-auto relative p-8 gap-12 flex flex-col">
+    <div className="m-auto relative max-md:px-4 p-8 gap-12 flex flex-col">
       <BackArrow fallback="/settings" />
       <h1 className="text-4xl font-semibold sm:text-center text-secondary-foreground relative z-10">
         Upgrade your plan

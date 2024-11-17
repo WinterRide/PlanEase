@@ -172,7 +172,7 @@ export function MobileNavbar() {
             variant="link"
           >
             <Home size={24} absoluteStrokeWidth />
-            <span className="max-2xs:hidden">Home</span>
+            {/* <span className="text-xs max-2xs:hidden">Home</span> */}
           </Button>
         </Link>
         <Link href="/task/new">
@@ -184,7 +184,7 @@ export function MobileNavbar() {
             variant="link"
           >
             <Plus size={24} absoluteStrokeWidth />
-            <span className="max-2xs:hidden">New Task</span>
+            {/* <span className="text-xs max-2xs:hidden">New Task</span> */}
           </Button>
         </Link>
         <Link href="/schedule">
@@ -196,7 +196,7 @@ export function MobileNavbar() {
             variant="link"
           >
             <CalendarDays size={24} absoluteStrokeWidth />
-            <span className="max-2xs:hidden">Schedule</span>
+            {/* <span className="text-xs max-2xs:hidden">Schedule</span> */}
           </Button>
         </Link>
         <Link href="/settings">
@@ -208,7 +208,7 @@ export function MobileNavbar() {
             variant="link"
           >
             <Settings size={24} absoluteStrokeWidth />
-            <span className="max-2xs:hidden">Settings</span>
+            {/* <span className="text-xs max-2xs:hidden">Settings</span> */}
           </Button>
         </Link>
       </nav>
