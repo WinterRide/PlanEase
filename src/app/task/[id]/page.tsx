@@ -193,6 +193,41 @@ export default function page() {
     setLoading(false);
   }
 
+  async function onComplete() {
+    setLoading(true);
+    const taskData = {
+      userId,
+      task,
+    };
+
+    try {
+      const response = await fetch("/api/completeTask", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(taskData),
+      });
+
+      const result = await response.json();
+      console.log("Server response:", result); // Check this
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to mark task as complete");
+      }
+
+      form.reset(); // Reset form fields
+      router.push("/schedule"); // Redirect to schedule page
+    } catch (error) {
+      console.error("Error updating task:", error);
+      alert(
+        "Error updating task: " +
+          (error instanceof Error ? error.message : "Unexpected error occurred")
+      );
+    }
+
+    setLoading(false);
+  }
+
   if (loading) {
     return null;
   } else if (!task) {
@@ -203,11 +238,11 @@ export default function page() {
     <div className="p-8 max-sm:px-9 flex flex-col gap-12 max-w-screen-md m-auto">
       <BackArrow fallback="/schedule" />
       <h1 className="text-4xl font-semibold">Task Details</h1>
-      {/* {task?.isCompleted && (
+      {task[0]?.isCompleted && (
         <p className="font-semibold text-lg">
           This task has been marked as completed and can no longer be updated
         </p>
-      )} */}
+      )}
       <Form {...form}>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <FormField
@@ -217,7 +252,7 @@ export default function page() {
               <FormItem>
                 <FormLabel className="text-lg">Task Name</FormLabel>
                 <FormControl>
-                  <Input className="text-base" placeholder="Name" {...field} />
+                  <Input className="text-base" placeholder="Name" {...field} readOnly={task[0]?.isCompleted} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -228,7 +263,6 @@ export default function page() {
             {task.map((item, index) => (
               <TaskItem key={item.id || index} task={item} />
             ))}
-            {/* {task && <TaskItem task={task} />} */}
           </div>
           <FormField
               control={form.control}
@@ -241,6 +275,7 @@ export default function page() {
                       <FormControl>
                         <Button
                           variant="outline"
+                          disabled={task[0]?.isCompleted}
                           className={cn(
                             "pl-3 text-left text-base font-normal",
                             !field.value && "text-muted-foreground"
@@ -319,25 +354,37 @@ export default function page() {
               <FormItem>
                 <FormLabel className="text-lg">Task Details</FormLabel>
                 <FormControl>
-                  <Textarea rows={4} className="text-base" {...field} />
+                  <Textarea rows={4} className="text-base" {...field} readOnly={task[0]?.isCompleted} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <Button
-            type="submit"
-            className="mt-8 bg-secondary hover:bg-secondary/90 w-fit"
-          >
-            Save Changes
-          </Button>
+          {!task[0].isCompleted && (
+            <Button
+              type="submit"
+              className="mt-8 bg-secondary hover:bg-secondary/90 w-fit"
+            >
+              Save Changes
+            </Button>
+          )}
         </form>
       </Form>
+      
+      
+      <Button
+        type="button"
+        onClick={onComplete}
+        className={task[0].isCompleted ? "bg-primary w-fit" : "bg-green-600 w-fit"}
+      >
+        {!task[0].isCompleted ? "Mark as Completed" : "Mark as Incomplete"}
+      </Button>
+
       <Button
         type="button"
         variant="destructive"
         onClick={onDelete}
-        className="w-fit"
+        className="w-fit"      
       >
         Delete Task
       </Button>

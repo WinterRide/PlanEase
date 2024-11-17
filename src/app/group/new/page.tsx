@@ -166,6 +166,7 @@ export default function page() {
               <Plus size={20} />
               Create
             </Button>
+            <p className="text-red-600 mt-3">This function temporary not available right now</p>
           </div>
         </form>
       </Form>

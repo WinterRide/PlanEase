@@ -56,8 +56,8 @@ export default function Home() {
 
   const historyTasks = taskList.filter(task => {
     const endTaskDate = new Date(task.endTask).toISOString(); // Convert endTask to ISO string (UTC)
-    // Move to history if the task is past due or is completed
-    return endTaskDate <= currentDateTimeISO || task.isCompleted;
+    // Move to history if the task is completed or its end time has passed
+    return task.isCompleted || endTaskDate <= currentDateTimeISO;
   });
 
   return (

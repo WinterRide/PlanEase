@@ -9,7 +9,6 @@ export function cn(...inputs: ClassValue[]) {
 export function groupAndSortTasks(tasks: Task[]) {
   const groupedTasks = Object.values(
     tasks
-      .filter((task) => !task.isCompleted)
       // Group tasks by groupId, "ungrouped" if no groupId
       .reduce((acc, task) => {
         const key = task.groupId || "ungrouped";
@@ -34,3 +33,4 @@ export function groupAndSortTasks(tasks: Task[]) {
 
   return groupedTasks;
 }
+

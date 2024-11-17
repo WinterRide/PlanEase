@@ -38,7 +38,9 @@ export default function Home() {
 
       // Filter tasks that have a start date of today
       setTasksUpcoming(
-        tasksData.filter((task) => isSameDay(new Date(task.startTask), today))
+        tasksData.filter(
+          (task) => isSameDay(new Date(task.startTask), today) && !task.isCompleted
+        )
       );
       console.log(tasksData);
     } catch (error) {
