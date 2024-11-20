@@ -46,6 +46,13 @@ export async function POST(req: Request) {
       );
     }
 
+    if (time > 8){
+      return NextResponse.json(
+        { message: "Tasks with an expected time of more than 8 hours cannot be assigned at once." },
+        { status: 400 }
+      );
+    }
+
     const userDocRef = doc(db, "tasks", userId);
     const userDocSnapshot = await getDoc(userDocRef);
 
