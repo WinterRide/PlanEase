@@ -13,10 +13,10 @@ export default function page() {
             <Image src="/logo.png" width={48} height={48} alt="logo" />
             <span className="text-3xl font-bold">PlanEase</span>
           </div>
-          <h1 className="text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-secondary to-accent">
+          <h1 className="text-5xl max-sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-secondary to-accent">
             Intelligent Task Scheduling for Peak Productivity
           </h1>
-          <p className="text-xl text-muted max-w-2xl mx-auto py-4">
+          <p className="text-xl max-sm:text-md text-muted max-w-2xl mx-auto py-4">
             PlanEase optimizes your workload with advanced scheduling
             algorithms. Boost productivity, reduce stress, and achieve more with
             our intelligent task management system.
