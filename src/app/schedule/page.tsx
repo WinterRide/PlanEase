@@ -8,12 +8,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
 import fetchTasks from "@/lib/fetchTasks";
 import { groupAndSortTasks } from "@/lib/utils";
 import { Task } from "@/types/task";
 import { TaskGroup } from "@/types/task-group";
 import { useUser } from "@/UserProvider";
-import { Group, ListTodo, Plus } from "lucide-react";
+import { Group, InfoIcon, ListTodo, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -97,7 +102,25 @@ export default function Home() {
       {/* Active Tasks Section */}
       <div className="grid md:grid-cols-2 gap-8">
         <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Your Tasks</h2>
+          <div className="flex gap-2 items-center">
+            <h2 className="text-2xl font-semibold">Your Tasks</h2>
+            <HoverCard openDelay={150}>
+              <HoverCardTrigger>
+                <InfoIcon size={20} strokeWidth={2} absoluteStrokeWidth />
+              </HoverCardTrigger>
+              <HoverCardContent className="p-4 rounded-lg gap-2 flex flex-col">
+                <p className="text-sm">
+                  These time frames are not available for scheduling due to
+                  considerations of the user's health and well-being.
+                </p>
+                <ul className="list-disc pl-4 text-[0.925rem] font-medium flex flex-col gap-1">
+                  <li>12:00 AM - 9:00 AM</li>
+                  <li>11:00 PM - 1:00 PM</li>
+                  <li>7:00 PM - 9:00 PM</li>
+                </ul>
+              </HoverCardContent>
+            </HoverCard>
+          </div>
           <div className="flex flex-col gap-6">
             {activeTasks.length === 0 ? (
               <p>No tasks available.</p>
