@@ -112,7 +112,7 @@ export default function Home() {
                   considerations of the user's health and well-being.
                 </p>
                 <ul className="list-disc pl-4 text-[0.925rem] font-medium flex flex-col gap-1">
-                  <li>12:00 AM - 9:00 AM</li>
+                  <li>00:00 AM - 9:00 AM</li>
                   <li>11:00 PM - 1:00 PM</li>
                   <li>7:00 PM - 9:00 PM</li>
                 </ul>
