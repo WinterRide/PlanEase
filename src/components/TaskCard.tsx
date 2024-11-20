@@ -136,7 +136,7 @@ function TaskItem({ task }: { task: Task }) {
     <Link href={`/task/${numericId}`}>
       <div
         className={cn(
-          "flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4 hover:bg-secondary/25 transition-colors",
+          "flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4 hover:bg-secondary/25 transition-colors gap-2",
           task.isCompleted
             ? "opacity-50 pointer-events-none bg-muted/25"
             : isUrgent &&

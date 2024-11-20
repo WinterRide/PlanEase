@@ -70,7 +70,7 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="p-8 max-sm:px-4 flex flex-col justify-center gap-12 m-auto h-full">
+      <div className="p-8 max-sm:px-6 flex flex-col justify-center gap-12 m-auto h-full">
         Loading...
       </div>
     );

@@ -82,7 +82,7 @@ export default function page() {
   }, [userInfo]);
 
   return (
-    <div className="p-8 max-sm:px-4 flex flex-col gap-12">
+    <div className="p-8 max-sm:px-6 flex flex-col gap-12">
       <BackArrow fallback="/settings" />
       <h1 className="text-4xl font-semibold">Edit Profile</h1>
       <Form {...form}>

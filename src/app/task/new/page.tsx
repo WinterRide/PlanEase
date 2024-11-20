@@ -15,18 +15,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon, CircleHelp, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -37,11 +25,8 @@ import BackArrow from "@/components/BackArrow";
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { TaskGroup } from "@/types/task-group";
 import { format } from "date-fns";
 import { useUser } from "@/UserProvider";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 
 const formSchema = z
@@ -132,7 +117,7 @@ export default function page({
   return (
     <div
       className={cn(
-        "p-8 max-sm:px-4 flex flex-col gap-12 max-w-screen-md m-auto",
+        "p-8 max-sm:px-6 flex flex-col gap-12 max-w-screen-md m-auto",
         loading && "opacity-50 pointer-events-none"
       )}
     >

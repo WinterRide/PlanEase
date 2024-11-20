@@ -8,11 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover-card";
 import fetchTasks from "@/lib/fetchTasks";
 import { groupAndSortTasks } from "@/lib/utils";
 import { Task } from "@/types/task";
@@ -68,7 +64,7 @@ export default function Home() {
   });
 
   return (
-    <div className="p-8 max-sm:px-4 flex flex-col gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
+    <div className="p-8 max-sm:px-6 flex flex-col gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
       <div className="flex items-center justify-between">
         <h1 className="text-4xl font-semibold">Schedule</h1>
         <DropdownMenu>
@@ -104,11 +100,13 @@ export default function Home() {
         <div className="flex flex-col gap-4">
           <div className="flex gap-2 items-center">
             <h2 className="text-2xl font-semibold">Your Tasks</h2>
-            <HoverCard openDelay={150}>
-              <HoverCardTrigger>
-                <InfoIcon size={20} strokeWidth={2} absoluteStrokeWidth />
-              </HoverCardTrigger>
-              <HoverCardContent className="p-4 rounded-lg gap-2 flex flex-col">
+            <Popover>
+              <PopoverTrigger asChild>
+                <button className="flex items-center gap-2">
+                  <InfoIcon size={20} strokeWidth={2} absoluteStrokeWidth />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="p-4 rounded-lg gap-2 flex flex-col">
                 <p className="text-sm">
                   These time frames are not available for scheduling due to
                   considerations of the user's health and well-being.
@@ -118,8 +116,8 @@ export default function Home() {
                   <li>11:00 PM - 1:00 PM</li>
                   <li>7:00 PM - 9:00 PM</li>
                 </ul>
-              </HoverCardContent>
-            </HoverCard>
+              </PopoverContent>
+            </Popover>
           </div>
           <div className="flex flex-col gap-6">
             {activeTasks.length === 0 ? (
