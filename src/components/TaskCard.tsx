@@ -123,8 +123,6 @@ function TaskItem({ task }: { task: Task }) {
   const localDeadline = new Date(
     task.deadline.getTime() + task.deadline.getTimezoneOffset() * 60000
   );
-  console.log(task.name, localDeadline)
-  // console.log(Date.now())
   const isUrgent = useMemo(() => {
     return (
      localDeadline.valueOf() - Date.now().valueOf() < urgentTolerance &&
