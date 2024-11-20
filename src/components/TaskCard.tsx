@@ -120,9 +120,14 @@ export function TaskCard({
 
 function TaskItem({ task }: { task: Task }) {
   const urgentTolerance = 1000 * 60 * 60 * 24; // 24 hours
+  const localDeadline = new Date(
+    task.deadline.getTime() + task.deadline.getTimezoneOffset() * 60000
+  );
+  console.log(task.name, localDeadline)
+  // console.log(Date.now())
   const isUrgent = useMemo(() => {
     return (
-      task.deadline.valueOf() - Date.now().valueOf() < urgentTolerance &&
+     localDeadline.valueOf() - Date.now().valueOf() < urgentTolerance &&
       !task.isCompleted
     );
   }, [task]);
