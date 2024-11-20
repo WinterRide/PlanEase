@@ -123,7 +123,7 @@ export default function Home() {
           </div>
           <div className="flex flex-col gap-6">
             {activeTasks.length === 0 ? (
-              <p>No tasks available.</p>
+              <p>No tasks available</p>
             ) : (
               groupAndSortTasks(activeTasks).map((taskGroup, i) => (
                 <TaskCard
