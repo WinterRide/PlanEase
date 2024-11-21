@@ -77,8 +77,9 @@ export default function page({
     );
     const currentDateTime = new Date(); // Local time
     const currentLocalTime = new Date(
-      currentDateTime.getTime() - currentDateTime.getTimezoneOffset() * 60000
+      currentDateTime.getTime() - (currentDateTime.getTimezoneOffset() * 60000)
     ); // Convert to ISO string in local time
+    currentLocalTime.setHours(currentLocalTime.getHours() + 1);
     const taskData = {
       ...values,
       deadline: localDeadline, // Ensure deadline is stored in local time
