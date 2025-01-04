@@ -332,7 +332,7 @@ function WalletMethod({ user, plan }: { user: User; plan: Plan }) {
 }
 
 function QRISMethod({ user, plan }: { user: User; plan: Plan }) {
-  return <div>PAYING USING QRIS (idk ini tampilannya gmn)</div>;
+  return <div>Unavailable at the moment</div>;
 }
 
 function SummaryText({ title, value }: { title: string; value: string }) {
