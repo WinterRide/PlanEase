@@ -92,7 +92,7 @@ export default function Page({
         photoUrl: "",
       };
       await setDoc(doc(db, "users", uid), userData);
-      router.replace("/auth/register/preference");
+      router.replace("/");
     } catch (error) {
       if (error instanceof Error) {
         console.log(error.message);
@@ -100,7 +100,7 @@ export default function Page({
       }
     }
   }
-  const registrationAvailable = true;
+  const registrationAvailable = false;
 
   if (!registrationAvailable) {
     return (
