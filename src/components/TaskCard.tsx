@@ -25,16 +25,23 @@ export function TaskCard({
       timeZone: 'UTC'
     });
   }
-
+  
   const taskDays = useMemo(() => {
-    const days = tasks.map((task) => formatDate(task.startTask));
-    // const testData = tasks.map((task)=> formatDate(task.startTask))
-    // console.log(testData)
-    return Array.from(new Set(days)).sort();
+    const normalizedDays = tasks.map((task) =>
+      new Date(task.startTask).toISOString().split('T')[0] // Normalize to 'YYYY-MM-DD'
+    );
+    const uniqueDays = Array.from(new Set(normalizedDays));
+    // Sort in descending order based on timestamp
+    const sortedDaysDescending = uniqueDays.sort((a, b) => {
+      return new Date(a).getTime() - new Date(b).getTime();
+    });
+    const formattedSortedDays = sortedDaysDescending.map((day) =>
+      formatDate(new Date(day))
+    );
+    return formattedSortedDays;
   }, [tasks]);
 
-  const containerClass =
-    "flex flex-col gap-6 p-6 rounded-2xl border border-2 w-full";
+  const containerClass = "flex flex-col gap-6 p-6 rounded-2xl border-2 w-full";
 
   if (taskGroup) {
     return (

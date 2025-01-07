@@ -1,6 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+
 import {
   Form,
   FormControl,
@@ -28,11 +30,13 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { useUser } from "@/UserProvider";
 import { useRouter } from "next/navigation";
+import { CustomButton } from "@/components/CustomButton";
 
 const formSchema = z
   .object({
     name: z.string().trim().min(3).max(255),
     deadline: z.date(),
+    startTime: z.date(),
     time: z.coerce.number().min(1).max(24),
     details: z.string().optional(),
     groupId: z.number().optional().default(0), // Updated to include groupId
@@ -48,26 +52,19 @@ export default function page({
   const { user } = useUser();
   const userId = user?.uid;
   const [loading, setLoading] = useState(false);
+  const [showStartTime, setShowStartTime] = useState(false); // Track toggle state
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       deadline: new Date(),
+      startTime : new Date(),
       time: 1,
       details: "",
       groupId: 0, // Make sure this is included in default values
     },
   });
-
-  async function getData() {
-    // Fetch your task groups and update state
-    // setTaskGroups(fakeGroups); // Uncomment when you're ready to use it
-  }
-
-  useEffect(() => {
-    getData();
-  }, []);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
@@ -82,7 +79,8 @@ export default function page({
     currentLocalTime.setHours(currentLocalTime.getHours() + 1);
     const taskData = {
       ...values,
-      deadline: localDeadline, // Ensure deadline is stored in local time
+      startTime : showStartTime ? values.startTime : currentLocalTime,
+      deadline: localDeadline,
       userId,
       dateNow: currentLocalTime,
     };
@@ -97,7 +95,7 @@ export default function page({
       });
 
       const result = await response.json();
-      console.log("Server response:", result); // Handle the response here
+      console.log("Server response:", result);
       if (!response.ok) {
         throw new Error(result.message || "Failed to create task");
       }
@@ -228,6 +226,106 @@ export default function page({
               </FormItem>
             )}
           />
+          <div className="flex flex-col">          
+              <FormField
+                control={form.control}
+                name="startTime"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <div className="flex items-center">
+                      {!showStartTime && (
+                        <label className="text-md">I have my own preferred start time</label>
+                      )}
+                       {showStartTime && (
+                        <FormLabel className="text-lg">Preferred Start Time</FormLabel>
+                      )}
+                      <CustomButton onClick={() => setShowStartTime(!showStartTime)}>
+                        <Switch />
+                      </CustomButton>
+                    </div>
+                    { showStartTime && (
+
+
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "pl-3 text-left text-base font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
+                            ) : (
+                              <span>Pick a date and time</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <div className="p-4">
+                          <Calendar
+                            mode="single"
+                            selected={field.value || null}
+                            onSelect={(date) => {
+                              if (date) {
+                                const currentDate = new Date();
+                                const newDate = new Date(date);
+                                newDate.setHours(currentDate.getHours());
+                                newDate.setMinutes(currentDate.getMinutes());
+                                field.onChange(newDate);
+                              }
+                            }}
+                            disabled={(date) =>
+                              date < new Date(new Date().setHours(0, 0, 0, 0))
+                            }
+                            initialFocus
+                          />
+                          <div className="flex space-x-2 mt-4">
+                            <Input
+                              type="number"
+                              placeholder="HH"
+                              min={0}
+                              max={23}
+                              className="w-16"
+                              onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (!isNaN(value) && field.value) {
+                                  const newDate = new Date(field.value);
+                                  newDate.setHours(value);
+                                  field.onChange(newDate);
+                                }
+                              }}
+                            />
+                            <Input
+                              type="number"
+                              placeholder="MM"
+                              min={0}
+                              max={59}
+                              className="w-16"
+                              onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (!isNaN(value) && field.value) {
+                                  const newDate = new Date(field.value);
+                                  newDate.setMinutes(value);
+                                  field.onChange(newDate);
+                                }
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </div>
+
           <FormField
             control={form.control}
             name="time"

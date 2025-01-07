@@ -30,9 +30,9 @@ export async function POST(req: Request) {
       time,
       details = "",
       groupId,
-      dateNow
+      startTime
     } = await req.json();
-    if (!userId || !name || !deadline || !time) {
+    if (!userId || !name || !deadline || !time || !startTime) {
       console.error("Missing required fields:", {
         userId,
         name,
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
       new Date(deadline),
       parseInt(time) * 60,
       existingTasks,
-      dateNow
+      startTime
     );
 
     if (timeslot.error) {
