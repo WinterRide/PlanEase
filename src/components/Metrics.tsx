@@ -107,7 +107,7 @@ export function CompletionChart({
           config={{
             timely: {
               label: "Timely",
-              color: getColor(stats.deviation),
+              color: getColor(stats.completion),
             },
             late: {
               label: "Late",
@@ -117,16 +117,16 @@ export function CompletionChart({
           data={[
             {
               name: "Timely",
-              value: stats.deviation,
+              value: stats.completion,
               fill: "var(--color-timely)",
             },
             {
               name: "Late",
-              value: 100 - stats.deviation,
+              value: 100 - stats.completion,
               fill: "var(--color-late)",
             },
           ]}
-          label={"Start Deviation"}
+          label={"Completion Accuracy"}
         />
         <StatChart
           config={{

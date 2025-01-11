@@ -59,7 +59,7 @@ export default function Home() {
     }
 
     setStats({
-      deviation: 100,
+      completion: 100,
       efficiency: 25,
       productivity: 50,
     });
