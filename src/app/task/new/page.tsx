@@ -423,8 +423,8 @@ export default function page({
                        {showStartTime && (
                         <FormLabel className="text-lg">Preferred Start Time</FormLabel>
                       )}
-                      <CustomButton onClick={() => setShowStartTime(!showStartTime)}>
-                        <Switch />
+                      <CustomButton>
+                        <Switch onClick={() => setShowStartTime(!showStartTime)} />
                       </CustomButton>
                     </div>
                     { showStartTime && (
@@ -535,8 +535,8 @@ export default function page({
             )}          
             <div className="flex items-center">
                 <label className="text-md">Automate Task Estimation Time</label>
-                <CustomButton onClick={() => setShowExpectedTime(!showExpectedTime)}>
-                  <Switch />
+                <CustomButton>
+                  <Switch onClick={() => setShowExpectedTime(!showExpectedTime)} />
                 </CustomButton>
             </div>
           </div>
