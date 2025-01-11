@@ -52,11 +52,6 @@ export default function Home() {
     return !task.isCompleted;
   });
 
-  const viewHistoryPage = () => {
-    router.replace("/schedule/history");
-    return;
-  }
-
   return (
     <div className="p-8 max-sm:px-6 flex flex-col gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
       <div className="flex items-center justify-between">
@@ -67,7 +62,6 @@ export default function Home() {
               <Plus size={24} />
             </Button>
           </DropdownMenuTrigger>
-
           <DropdownMenuContent
             align="end"
             side="bottom"

@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-
 import {
   Form,
   FormControl,
@@ -22,15 +21,15 @@ import { CalendarIcon, CircleHelp, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-
+import Image from "next/image";
 import BackArrow from "@/components/BackArrow";
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { useUser } from "@/UserProvider";
-import { useRouter } from "next/navigation";
 import { CustomButton } from "@/components/CustomButton";
+import { useRouter } from "next/navigation";
 
 const formSchema = z
   .object({
@@ -52,8 +51,13 @@ export default function page({
   const { user } = useUser();
   const userId = user?.uid;
   const [loading, setLoading] = useState(false);
-  const [showStartTime, setShowStartTime] = useState(false); // Track toggle state
-
+  const [analyzeLoading, setAnalyzeLoading] = useState(false);
+  const [showStartTime, setShowStartTime] = useState(false);
+  const [showExpectedTime, setShowExpectedTime] = useState(true);
+  const [showDialog, setShowDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [dialogPromiseResolve, setDialogPromiseResolve] = useState<((value: number) => void) | null>(null);
+  const [generatedTime, setGeneratedTime] = useState(1);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -66,8 +70,45 @@ export default function page({
     },
   });
 
+  let localGeneratedTime = 2;
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
+
+    if (!showExpectedTime) {
+      if (values.details == ""){
+        alert("You need to fill the task details to use the 'Automate Task Time Feature'")
+        setLoading(false);
+        return;
+      }
+      // try {
+      //   const response = await fetch("/api/getRestrictedTimeAI", {
+      //     method: "POST",
+      //     body: JSON.stringify({ prompt: "What is 2 + 2" }),
+      //   });
+    
+      //   if (!response.ok) {
+      //     throw new Error('Failed to fetch from the server');
+      //   }
+    
+      //   const result = await response.json();
+      //   console.log("Server response:", result);
+      // } catch (error) {
+      //   console.error("Error submitting task:", error);
+      //   alert("Error submitting task: " + (error instanceof Error ? error.message : "Unexpected error occurred"));
+      // }
+
+      setGeneratedTime(localGeneratedTime) // For user confirmation
+      setLoading(false)
+      const userConfirmed = await showDialogAndWaitForConfirmation();
+      if (userConfirmed == 0) {
+        setLoading(false);
+        return;
+      } else if (userConfirmed != 0){
+        localGeneratedTime = userConfirmed;
+      }
+    }
+    
     // Convert the deadline to local time string
     const localDeadline = new Date(
       values.deadline.getTime() - values.deadline.getTimezoneOffset() * 60000
@@ -83,8 +124,12 @@ export default function page({
       deadline: localDeadline,
       userId,
       dateNow: currentLocalTime,
+      time: showExpectedTime == false ? localGeneratedTime : values.time,
     };
 
+    console.log("Task added with expected time ", taskData.time)
+
+    // Add Task Api
     try {
       const response = await fetch("/api/addTask", {
         method: "POST",
@@ -112,6 +157,143 @@ export default function page({
 
     setLoading(false);
   }
+  
+  const handleDialogConfirm = () => {
+    const checkTime = generatedTime == 0 ? false : true;
+    if (!checkTime) {
+      alert("Task expected time cant be 0!");
+    } else if (generatedTime > 8) {
+      alert("Tasks with an expected time of more than 8 hours cannot be assigned at once.");
+    } else {
+      const userConfirmed = window.confirm(`Task expected time will be estimated in ${generatedTime} hours. Are you sure you want to proceed?`);
+      if (userConfirmed) {
+        setShowDialog(false); // Hide the dialog
+        setShowEditDialog(false);
+        if (dialogPromiseResolve) {
+          dialogPromiseResolve(generatedTime); // Resolve the promise with `true`
+          setDialogPromiseResolve(null);
+        } 
+      }
+    }
+  };
+
+  const handleDialogEdit = () => {
+    setShowDialog(false); // Hide the dialog
+    setShowEditDialog(true);
+  };
+  
+  const handleDialogCancel = () => {
+    setShowDialog(false); // Hide the dialog
+    if (dialogPromiseResolve) {
+      dialogPromiseResolve(0); // Resolve the promise with `false`
+      setDialogPromiseResolve(null);
+    }
+  };
+
+  const handleDialogEditCancel = () => {
+    setShowEditDialog(false); // Hide the dialog
+    if (dialogPromiseResolve) {
+      dialogPromiseResolve(0); // Resolve the promise with `false`
+      setDialogPromiseResolve(null);
+    }
+  };
+  
+  const showDialogAndWaitForConfirmation = (): Promise<number> => {
+    setShowDialog(true); // Show the dialog
+    return new Promise((resolve) => {
+      setDialogPromiseResolve(() => resolve);
+    });
+  };
+
+  const renderDialog = () => {
+    if (!showDialog) return null; // If dialog is not visible, return null
+  
+    return (
+      <>
+        {/* Backdrop */}
+        <div className="fixed flex items-center justify-center inset-0 bg-black bg-opacity-50 z-40">
+          {/* Dialog */}
+            <div className="bg-white rounded-lg shadow-lg p-5 max-w-md w-full mx-10">
+              <div className="flex flex-col text-gray-800 text-center mb-4">
+                <span>Time expected to finish your task is estimated</span>
+                <span className="text-2xl font-bold">{generatedTime}</span>
+                <span>hours</span>
+              </div>
+              <div className="flex flex-col justify-center gap-2">
+                <button
+                  onClick={handleDialogConfirm}
+                  className="flex w-full items-center justify-center px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none"
+                >
+                  Yes it's quite accurate
+                </button>
+                <button
+                  onClick={handleDialogEdit}
+                  className="flex w-full items-center justify-center px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400 focus:outline-none"
+                >
+                  No, it's not accurate
+                </button>
+                <button
+                  onClick={handleDialogCancel}
+                  className="flex w-full items-center justify-center"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+        </div>
+      </>
+    );
+  };
+
+  const renderEditDialog = () => {
+    if (!showEditDialog) return null; // If dialog is not visible, return null
+  
+    return (
+      <>
+        {/* Backdrop */}
+        <div className="fixed flex items-center justify-center inset-0 bg-black bg-opacity-50 z-40">
+          {/* Dialog */}
+            <div className="bg-white rounded-lg shadow-lg p-5 max-w-md w-full mx-10">
+              <div className="flex flex-col items-center justify-center  text-gray-800 text-center mb-4 gap-2">
+                <span>What's your designed time for this task</span>
+                <div className="flex w-[50%]">
+                <Input
+                  className="text-base"
+                  placeholder="0"
+                  inputMode="numeric"
+                  value={generatedTime} // Bind the state value here
+                  onChange={(e) => {
+                    const value = e.target.value;
+
+                    // Only update the state if the input is a valid number
+                    if (isNaN(Number(value)) || value.trim() === "") {
+                      setGeneratedTime(0); // Reset to default value if invalid input
+                    } else {
+                      setGeneratedTime(Number(value)); // Update state with valid numeric value
+                    }
+                  }}
+                />
+                </div>
+              </div>
+              <div className="flex flex-col justify-center gap-2">
+                <button
+                  onClick={handleDialogConfirm}
+                  className="flex w-full items-center justify-center px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none"
+                >
+                  Confirm
+                </button>
+                <button
+                  onClick={handleDialogEditCancel}
+                  className="flex w-full items-center justify-center"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+        </div>
+      </>
+    );
+  };
 
   return (
     <div
@@ -120,6 +302,8 @@ export default function page({
         loading && "opacity-50 pointer-events-none"
       )}
     >
+      {renderDialog()}
+      {renderEditDialog()}
       <BackArrow fallback="/schedule" />
       <h1 className="text-4xl font-semibold">Add New Task</h1>
       <Form {...form}>
@@ -244,111 +428,118 @@ export default function page({
                       </CustomButton>
                     </div>
                     { showStartTime && (
-
-
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant="outline"
-                            className={cn(
-                              "pl-3 text-left text-base font-normal",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            {field.value ? (
-                              format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
-                            ) : (
-                              <span>Pick a date and time</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <div className="p-4">
-                          <Calendar
-                            mode="single"
-                            selected={field.value || null}
-                            onSelect={(date) => {
-                              if (date) {
-                                const currentDate = new Date();
-                                const newDate = new Date(date);
-                                newDate.setHours(currentDate.getHours());
-                                newDate.setMinutes(currentDate.getMinutes());
-                                field.onChange(newDate);
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "pl-3 text-left text-base font-normal",
+                                !field.value && "text-muted-foreground"
+                              )}
+                            >
+                              {field.value ? (
+                                format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
+                              ) : (
+                                <span>Pick a date and time</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <div className="p-4">
+                            <Calendar
+                              mode="single"
+                              selected={field.value || null}
+                              onSelect={(date) => {
+                                if (date) {
+                                  const currentDate = new Date();
+                                  const newDate = new Date(date);
+                                  newDate.setHours(currentDate.getHours());
+                                  newDate.setMinutes(currentDate.getMinutes());
+                                  field.onChange(newDate);
+                                }
+                              }}
+                              disabled={(date) =>
+                                date < new Date(new Date().setHours(0, 0, 0, 0))
                               }
-                            }}
-                            disabled={(date) =>
-                              date < new Date(new Date().setHours(0, 0, 0, 0))
-                            }
-                            initialFocus
-                          />
-                          <div className="flex space-x-2 mt-4">
-                            <Input
-                              type="number"
-                              placeholder="HH"
-                              min={0}
-                              max={23}
-                              className="w-16"
-                              onChange={(e) => {
-                                const value = Number(e.target.value);
-                                if (!isNaN(value) && field.value) {
-                                  const newDate = new Date(field.value);
-                                  newDate.setHours(value);
-                                  field.onChange(newDate);
-                                }
-                              }}
+                              initialFocus
                             />
-                            <Input
-                              type="number"
-                              placeholder="MM"
-                              min={0}
-                              max={59}
-                              className="w-16"
-                              onChange={(e) => {
-                                const value = Number(e.target.value);
-                                if (!isNaN(value) && field.value) {
-                                  const newDate = new Date(field.value);
-                                  newDate.setMinutes(value);
-                                  field.onChange(newDate);
-                                }
-                              }}
-                            />
+                            <div className="flex space-x-2 mt-4">
+                              <Input
+                                type="number"
+                                placeholder="HH"
+                                min={0}
+                                max={23}
+                                className="w-16"
+                                onChange={(e) => {
+                                  const value = Number(e.target.value);
+                                  if (!isNaN(value) && field.value) {
+                                    const newDate = new Date(field.value);
+                                    newDate.setHours(value);
+                                    field.onChange(newDate);
+                                  }
+                                }}
+                              />
+                              <Input
+                                type="number"
+                                placeholder="MM"
+                                min={0}
+                                max={59}
+                                className="w-16"
+                                onChange={(e) => {
+                                  const value = Number(e.target.value);
+                                  if (!isNaN(value) && field.value) {
+                                    const newDate = new Date(field.value);
+                                    newDate.setMinutes(value);
+                                    field.onChange(newDate);
+                                  }
+                                }}
+                              />
+                            </div>
                           </div>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
+                        </PopoverContent>
+                      </Popover>
                     )}
                     <FormMessage />
                   </FormItem>
                 )}
               />
           </div>
-
-          <FormField
-            control={form.control}
-            name="time"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Expected Time Taken</FormLabel>
-                <FormControl>
-                  <div className="relative w-full">
-                    <Input
-                      className="text-base"
-                      placeholder="0"
-                      inputMode="numeric"
-                      {...field}
-                    />
-                    <span className="absolute right-4 top-2 text-muted">
-                      hours
-                    </span>
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="flex flex-col">
+            {showExpectedTime && (
+              <FormField
+                control={form.control}
+                name="time"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-lg">Expected Time Taken</FormLabel>
+                    <FormControl>
+                      <div className="relative w-full">
+                        <Input
+                          className="text-base"
+                          placeholder="0"
+                          inputMode="numeric"
+                          {...field}
+                        />
+                        <span className="absolute right-4 top-2 text-muted">
+                          hours
+                        </span>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}          
+            <div className="flex items-center">
+                <label className="text-md">Automate Task Estimation Time</label>
+                <CustomButton onClick={() => setShowExpectedTime(!showExpectedTime)}>
+                  <Switch />
+                </CustomButton>
+            </div>
+          </div>
           <FormField
             control={form.control}
             name="details"
