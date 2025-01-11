@@ -1,5 +1,6 @@
 "use client";
 
+import BackArrow from "@/components/BackArrow";
 import { TaskCard } from "@/components/TaskCard";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,6 +57,7 @@ export default function Home() {
       {/* History Section */}
       <div className="grid md:grid-cols-2 gap-8">
         <div className="flex flex-col gap-4">
+          <BackArrow fallback="/schedule" />
           <h2 className="text-2xl font-semibold">Task History</h2>
           <div className="flex flex-col gap-6">
             {historyTasks.length === 0 ? (
