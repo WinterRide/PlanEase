@@ -113,7 +113,7 @@ export default function Home() {
           {stats ? <CompletionChart stats={stats} tasks={tasks} /> : null}
         </div>
         <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Upcoming Tasks</h2>
+          <h2 className="text-2xl font-semibold">Upcoming Tasks ({tasksUpcoming.length})</h2>
           <div className="flex flex-col gap-6">
             {tasksUpcoming.length === 0 ? (
               <h1>No Tasks for Today</h1>
