@@ -150,8 +150,8 @@ function TaskItem({ task }: { task: Task }) {
               "bg-destructive/25 border-destructive hover:bg-destructive/50"
         )}
       >
-        <p className="text-lg font-medium">{task.name}</p>
-        <p className="text-right font-medium">
+        <p className="text-md font-medium w-full">{task.name}</p>
+        <p className="text-md text-right font-medium w-full">
           {/* Format startTask to local time */}
           {new Date(new Date(task.startTask).getTime() + new Date(task.startTask).getTimezoneOffset() * 60000).toLocaleTimeString("id-ID", {
             hour: "2-digit",

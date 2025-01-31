@@ -87,9 +87,7 @@ export default function page({
         return;
       }
       const userMessage: Message = { role: "user", content: `Task Name: ${values.name}, Task Details: ${values.details}` };
-      console.log(userMessage)
       const updatedMessages = [userMessage];
-      console.log(updatedMessages)
 
       try {
         const response = await fetch("/api/getRestrictedTimeAI", {
@@ -104,7 +102,7 @@ export default function page({
         const result = await response.json();
         const time: Message = result.choices[0].message.content;
         if (!isNaN(Number(time))) {
-          localGeneratedTime = Number(time);
+          localGeneratedTime = Math.ceil(Number(time));
         } else {
             console.error("Task details aren't analyzable, please modify your task details or manually input the task expected time");
         }

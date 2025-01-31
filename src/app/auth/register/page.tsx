@@ -100,7 +100,7 @@ export default function Page({
       }
     }
   }
-  const registrationAvailable = true;
+  const registrationAvailable = false;
 
   if (!registrationAvailable) {
     return (
