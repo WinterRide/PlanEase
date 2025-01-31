@@ -30,6 +30,8 @@ import { format } from "date-fns";
 import { useUser } from "@/UserProvider";
 import { CustomButton } from "@/components/CustomButton";
 import { useRouter } from "next/navigation";
+import LoadingScreen from "@/components/LoadingScreen";
+import AnalyzeLoadingScreen from "@/components/AnalyzeLoadingScreen";
 
 const formSchema = z
   .object({
@@ -86,6 +88,8 @@ export default function page({
         setLoading(false);
         return;
       }
+      setLoading(false)
+      setAnalyzeLoading(true)
       const userMessage: Message = { role: "user", content: `Task Name: ${values.name}, Task Details: ${values.details}` };
       const updatedMessages = [userMessage];
 
@@ -111,7 +115,7 @@ export default function page({
         console.error("Error submitting task:", error);
         alert("Error submitting task: " + (error instanceof Error ? error.message : "Unexpected error occurred"));
       }
-      
+      setAnalyzeLoading(false)
       setGeneratedTime(localGeneratedTime) // For user confirmation
       setLoading(false)
       const userConfirmed = await showDialogAndWaitForConfirmation();
@@ -181,6 +185,7 @@ export default function page({
     } else {
       const userConfirmed = window.confirm(`Task expected time will be estimated in ${generatedTime} hours. Are you sure you want to proceed?`);
       if (userConfirmed) {
+        setLoading(true)
         setShowDialog(false); // Hide the dialog
         setShowEditDialog(false);
         if (dialogPromiseResolve) {
@@ -311,11 +316,9 @@ export default function page({
 
   return (
     <div
-      className={cn(
-        "p-8 max-sm:px-6 flex flex-col gap-12 max-w-screen-md m-auto",
-        loading && "opacity-50 pointer-events-none"
-      )}
-    >
+      className={cn("p-8 max-sm:px-6 flex flex-col gap-12 max-w-screen-md m-auto")}>
+      {loading && <LoadingScreen />}
+      {analyzeLoading && <AnalyzeLoadingScreen />}
       {renderDialog()}
       {renderEditDialog()}
       <BackArrow fallback="/schedule" />
@@ -530,7 +533,7 @@ export default function page({
                   <FormItem>
                     <FormLabel className="text-lg">Expected Time Taken</FormLabel>
                     <FormControl>
-                      <div className="relative w-full">
+                      <div className="w-full">
                         <Input
                           className="text-base"
                           placeholder="0"
@@ -563,6 +566,9 @@ export default function page({
                 <FormControl>
                   <Textarea rows={4} className="text-base" {...field} />
                 </FormControl>
+                {!showExpectedTime && (
+                    <p className="text-gray-500"><strong>Note</strong>: If you're using automatic task time prediction, please avoid including sensitive information in your task details, as they will be analyzed to estimate the time required for completion.</p>
+                )}
                 <FormMessage />
               </FormItem>
             )}

@@ -32,6 +32,7 @@ import BackArrow from "@/components/BackArrow";
 import { db } from "@/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { useUser } from "@/UserProvider";
+import LoadingScreen from "@/components/LoadingScreen";
 
 const formSchema = z
   .object({
@@ -229,7 +230,7 @@ export default function page() {
   }
 
   if (loading) {
-    return null;
+    return <LoadingScreen />;
   } else if (!task) {
     return notFound();
   }
