@@ -72,6 +72,11 @@ export default function page({
 
   let localGeneratedTime = 2;
 
+  type Message = {
+    role: "user" | "assistant";
+    content: string;
+  };
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
 
@@ -81,23 +86,34 @@ export default function page({
         setLoading(false);
         return;
       }
-      // try {
-      //   const response = await fetch("/api/getRestrictedTimeAI", {
-      //     method: "POST",
-      //     body: JSON.stringify({ prompt: "What is 2 + 2" }),
-      //   });
-    
-      //   if (!response.ok) {
-      //     throw new Error('Failed to fetch from the server');
-      //   }
-    
-      //   const result = await response.json();
-      //   console.log("Server response:", result);
-      // } catch (error) {
-      //   console.error("Error submitting task:", error);
-      //   alert("Error submitting task: " + (error instanceof Error ? error.message : "Unexpected error occurred"));
-      // }
+      const userMessage: Message = { role: "user", content: `Task Name: ${values.name}, Task Details: ${values.details}` };
+      console.log(userMessage)
+      const updatedMessages = [userMessage];
+      console.log(updatedMessages)
 
+      try {
+        const response = await fetch("/api/getRestrictedTimeAI", {
+          method: "POST",
+          body: JSON.stringify({ messages: updatedMessages}),
+        });
+    
+        if (!response.ok) {
+          throw new Error('Failed to fetch from the server');
+        }
+    
+        const result = await response.json();
+        const time: Message = result.choices[0].message.content;
+        if (!isNaN(Number(time))) {
+          localGeneratedTime = Number(time);
+        } else {
+            console.error("Task details aren't analyzable, please modify your task details or manually input the task expected time");
+        }
+        
+      } catch (error) {
+        console.error("Error submitting task:", error);
+        alert("Error submitting task: " + (error instanceof Error ? error.message : "Unexpected error occurred"));
+      }
+      
       setGeneratedTime(localGeneratedTime) // For user confirmation
       setLoading(false)
       const userConfirmed = await showDialogAndWaitForConfirmation();

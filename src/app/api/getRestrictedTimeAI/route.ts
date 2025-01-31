@@ -1,25 +1,28 @@
-import { OpenAI } from 'openai';
+import OpenAI from "openai";
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || '',
-});
+  apiKey: process.env.OPEN_AI_API_KEY});
 
-export async function POST(req: Request, res: Response) {
+export async function POST(req: Request) {
+  const { messages } = await req.json();
+  console.log('messages', messages);
 
-  const { prompt } = await req.json();
-  try {
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      store: true,
-      messages: [
-          {"role": "user", "content": "write a haiku about ai"}
-      ]
-    });
-    console.log(response.choices[0].message)
-    return Response.json({john: 'John Doe'}) 
-  } catch (error) {
-     return Response.json(
-      { message: "OpenAi Problem" },
-      { status: 500 })
-  }
+  const response = await openai.chat.completions.create({
+    model: 'gpt-4o-mini',
+    messages: [
+      {
+        role: "system",
+        content: "Basically you are a robot that helps with user's daily task, so you have to be friendly. From the input below predict how long will it take to finish the task in hours. Just give the numbers dont add any words on it.",
+      },
+      ...messages,
+    ],
+  });
+
+  const responseBody = JSON.stringify(response);
+
+  return new Response(responseBody, {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
 }
