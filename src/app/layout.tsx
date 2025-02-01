@@ -28,10 +28,10 @@ export default function RootLayout({
       >
         <UserProvider>
           <ThemeProvider attribute="class" defaultTheme="light">
-            <div className="max-sm:hidden fixed top-0 w-full z-50">
+            <div className="max-sm:hidden fixed top-0 w-full z-0">
               <DesktopNavbar />
             </div>
-            <div className="sm:hidden fixed bottom-0 w-full z-50">
+            <div className="sm:hidden fixed bottom-0 w-full z-0">
               <MobileNavbar />
             </div>
             <PageTransition>

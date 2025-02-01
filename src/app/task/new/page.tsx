@@ -386,7 +386,7 @@ export default function page({
                         }
                         initialFocus
                       />
-                      <div className="flex space-x-2 mt-4">
+                      <div className="flex px-2 mt-4">
                         <Input
                           type="number"
                           placeholder="HH"
@@ -533,17 +533,17 @@ export default function page({
                   <FormItem>
                     <FormLabel className="text-lg">Expected Time Taken</FormLabel>
                     <FormControl>
-                      <div className="w-full">
-                        <Input
-                          className="text-base"
-                          placeholder="0"
-                          inputMode="numeric"
-                          {...field}
-                        />
-                        <span className="absolute right-4 top-2 text-muted">
-                          hours
-                        </span>
-                      </div>
+                    <div className="relative flex w-full">
+                      <Input
+                        className="text-base pr-10" // Add right padding to avoid overlap with span
+                        placeholder="0"
+                        inputMode="numeric"
+                        {...field}
+                      />
+                      <span className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-muted">
+                        hours
+                      </span>
+                    </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
