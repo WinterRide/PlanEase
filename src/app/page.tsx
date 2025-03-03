@@ -35,7 +35,6 @@ export default function Home() {
   async function getData() {
     setLoading(true); // Set loading state to true
     if (!user?.uid) {
-      console.warn("User ID is not available.");
       setLoading(false); // Set loading state to false
       return; // Exit if user?.uid is not defined
     }
