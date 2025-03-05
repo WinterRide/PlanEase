@@ -317,7 +317,7 @@ export default function page({
   return (
     <div className={cn("p-8 max-sm:px-6 flex flex-col gap-12 max-w-screen-md m-auto") }>
       {loading && <LoadingScreen />}
-      {!analyzeLoading && <AnalyzeLoadingScreen />}
+      {analyzeLoading && <AnalyzeLoadingScreen />}
       {renderDialog()}
       {renderEditDialog()}
       <BackArrow fallback="/schedule" />
