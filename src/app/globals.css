@@ -2,9 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
+/* body {
   font-family: Arial Helvetica sans-serif;
-}
+} */
 
 @layer utilities {
   .text-balance {
@@ -14,10 +14,11 @@ body {
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: linear-gradient(to bottom, hsl(0, 0%, 100%), hsl(0, 0%, 95%));
     --foreground: 219 56% 17%;
     --card: 0 0% 100%;
-    --card-foreground: 219 56% 17%;
+    --div-foreground: hsl(0, 0%, 100%);
+    --card-foreground: hsl(0, 0%, 100%);
     --popover: 0 0% 100%;
     --popover-foreground: 219 56% 17%;
     --primary: 219 56% 17%;
@@ -41,10 +42,11 @@ body {
     --radius: 0.5rem;
   }
   .dark {
-    --background: 219 26% 10%;
-    --foreground: 0 0% 100%;
+    --background: linear-gradient(to bottom, hsl(219, 26%, 10%), hsl(0, 0%, 0%));
+    --foreground: 0 0% 90%;
     --card: 219 26% 10%;
-    --card-foreground: 0 0% 100%;
+    --div-background: hsl(218, 24%, 13%);
+    --card-foreground: hsl(218, 24%, 13%);
     --popover: 219 26% 10%;
     --popover-foreground: 0 0% 100%;
     --primary: 0 0% 100%;
@@ -73,6 +75,16 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    background: var(--background);
+    color: hsl(var(--foreground));
+  }
+  .card-background {
+    background: var(--card-foreground);
+  }
+  .div-background {
+    background: var(--div-background);
+  }
+  .layout {
+    @apply px-10 pt-10 sm:pt-24 flex flex-col gap-12 w-full h-screen overflow-y-auto;
   }
 }

@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 export default function page() {
+  
   return (
-    <div className="min-h-screen px-6 md:px-8 py-16 md:py-24">
-      <div className="-z-10 absolute inset-0 bg-gradient-to-r from-secondary/75 to-accent/50 opacity-20"></div>
-      <main className="max-w-5xl mx-auto space-y-24 min-h-screen bg-transparent">
+    <div className="layout">
+      <main className="max-w-5xl mx-auto space-y-24 bg-transparent">
         <section className="text-center flex flex-col gap-8">
           <div className="flex items-center justify-center gap-4">
             <Image src="/logo.png" width={48} height={48} alt="logo" />

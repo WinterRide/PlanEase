@@ -1,9 +1,19 @@
-import React from "react";
+"use client";
+import React, { useEffect } from "react";
 
 export function LoadingScreen() {
+  // Prevent background scrolling while loading
+  useEffect(() => {
+    const originalStyle = window.getComputedStyle(document.body).overflow;
+    // document.body.style.overflow = "hidden"; // disable scroll
+
+    return () => {
+      document.body.style.overflow = originalStyle; // restore scroll when unmounted
+    };
+  }, []);
 
   return (
-    <div className="absolute left-0 top-0 flex w-full h-svh text-white items-center justify-center z-50 bg-black bg-opacity-70">
+    <div className="absolute w-full h-screen flex items-center justify-center bg-black bg-opacity-75 text-white z-[9999]">
       <div className="relative flex flex-col items-center">
         <div className="relative w-32 h-32">
           <img

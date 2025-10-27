@@ -13,7 +13,7 @@ export default function BackArrow({fallback}:{fallback?: string}) {
         if (window.history.length > 1) router.back();
         router.push(fallback || "/");
       }}
-      className="w-fit aspect-square p-0 sm:hidden"
+      className="w-fit aspect-square p-0"
     >
       <ArrowLeft size={24} absoluteStrokeWidth />
     </Button>

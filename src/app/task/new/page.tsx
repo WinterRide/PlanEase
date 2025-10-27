@@ -315,7 +315,7 @@ export default function page({
   };
 
   return (
-    <div className={cn("p-8 max-sm:px-6 flex flex-col gap-12 max-w-screen-md m-auto") }>
+    <div className="p-8 max-sm:px-6 flex flex-col gap-12 w-[75%] h-full">
       {loading && <LoadingScreen />}
       {analyzeLoading && <AnalyzeLoadingScreen />}
       {renderDialog()}

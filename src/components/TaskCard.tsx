@@ -41,7 +41,7 @@ export function TaskCard({
     return formattedSortedDays;
   }, [tasks]);
 
-  const containerClass = "flex flex-col gap-6 p-6 rounded-2xl border-2 w-full";
+  const containerClass = "flex flex-col gap-6 p-6 rounded-2xl border-2 w-full card-background";
 
   if (taskGroup) {
     return (

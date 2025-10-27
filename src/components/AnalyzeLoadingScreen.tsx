@@ -12,7 +12,7 @@ export function AnalyzeLoadingScreen() {
   }, []);
 
   return (
-    <div className="fixed left-0 top-0 flex w-full h-full text-white items-center justify-center z-50 bg-black bg-opacity-70">
+    <div className="absolute left-0 top-0 flex w-full h-full text-white items-center justify-center z-50 bg-black bg-opacity-70">
       <div className="relative flex flex-col items-center">
         <div className="relative w-32 h-32">
           <img

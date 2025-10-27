@@ -89,7 +89,7 @@ export default function page() {
   >("card");
 
   return (
-    <div className="p-8 max-sm:px-6 flex flex-col gap-12">
+    <div className="layout">
       <BackArrow fallback="/settings" />
       <div className="grid md:grid-cols-2 gap-8">
         <div className="flex flex-col gap-4 w-full">

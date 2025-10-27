@@ -34,9 +34,7 @@ import { useUser } from "@/UserProvider";
 
 export function DesktopNavbar() {
   const pathname = usePathname();
-
   const user = useUser();
-
   const router = useRouter();
 
   if (!user?.user) {
@@ -70,11 +68,11 @@ export function DesktopNavbar() {
   return (
     <div
       className={cn(
-        "p-6 backdrop-blur flex items-center justify-between",
+        "h-20 px-9 backdrop-blur flex items-center justify-between",
         pathname.startsWith("/auth") && "hidden"
       )}
     >
-      <div className="flex items-center gap-8">
+      <div className="flex gap-8">
         <Image src="/logo.png" width={48} height={48} alt="logo" />
         <nav className="flex items-center gap-4">
           <Link href="/">
@@ -90,12 +88,6 @@ export function DesktopNavbar() {
         </nav>
       </div>
       <div className="flex items-center justify-end gap-6">
-        {/* <Link href="/task/new">
-          <Button className="flex items-center gap-2">
-            <Plus size={20} />
-            New Task
-          </Button>
-        </Link> */}
         <DropdownMenu>
           <DropdownMenuTrigger className="rounded-full">
             <Avatar className="w-12 h-12 border">

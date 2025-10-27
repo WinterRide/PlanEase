@@ -43,7 +43,7 @@ export default function page() {
   }
 
   return (
-    <div className="p-8 max-sm:px-6 flex flex-col gap-12">
+    <div className="layout">
       <BackArrow fallback="/settings" />
       <h1 className="text-4xl font-semibold">Change Password</h1>
       <Form {...form}>

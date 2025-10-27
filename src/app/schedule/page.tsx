@@ -2,6 +2,7 @@
 
 import { TaskCard } from "@/components/TaskCard";
 import { Button } from "@/components/ui/button";
+import { SelectionButton } from "@/components/ui/selectionButton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,9 +19,12 @@ import { Group, InfoIcon, ListTodo, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import LoadingScreen from "@/components/LoadingScreen";
 
 export default function Home() {
   const router = useRouter();
+  const taskOptions = ["All tasks", "Today's tasks"]
+  const [activeTasksSelection, setActiveTasksSelection] = useState(taskOptions[0])
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
   const [taskList, setTaskList] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,12 +52,28 @@ export default function Home() {
     getData();
   }, [userId]);
 
+  
   const activeTasks = taskList.filter((task) => {
-    return !task.isCompleted;
-  });
+    if (activeTasksSelection === "Today's tasks") {
+      const today = new Date()
+      return (
+        !task.isCompleted &&
+        task.startTask.getFullYear() === today.getFullYear() &&
+        task.startTask.getMonth() === today.getMonth() &&
+        task.startTask.getDate() === today.getDate()
+      )
+    } else {
+      return !task.isCompleted
+    }
+  })
+
+  if (loading){
+      return <LoadingScreen />
+  }
 
   return (
-    <div className="p-8 max-sm:px-6 flex flex-col gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
+    <div className="layout">
+      {/* Main Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-4xl font-semibold">Schedule</h1>
         <DropdownMenu>
@@ -82,36 +102,60 @@ export default function Home() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-
       {/* Active Tasks Section */}
       <div className="grid md:grid-cols-2 gap-8">
         <div className="flex flex-col gap-4">
           {/* Your Task Header */}
           <div className="flex w-full items-center justify-between">
-            <div className="flex gap-2 items-center">
-              <h2 className="text-2xl font-semibold">Your Tasks</h2>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button className="flex items-center gap-2">
-                    <InfoIcon size={20} strokeWidth={2} absoluteStrokeWidth />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="p-4 rounded-lg gap-2 flex flex-col">
-                  <p className="text-sm">
-                    These time frames are not available for scheduling due to
-                    considerations of the user's health and well-being.
-                  </p>
-                  <ul className="list-disc pl-4 text-[0.925rem] font-medium flex flex-col gap-1">
-                    <li>00:00 AM - 9:00 AM</li>
-                    <li>11:00 PM - 1:00 PM</li>
-                    <li>7:00 PM - 9:00 PM</li>
-                  </ul>
-                </PopoverContent>
-              </Popover>
+            <div className="flex w-full gap-2">
+              {/* Your Task text and info button */}
+              <div className="flex gap-2 items-center">
+                <h2 className="text-2xl font-semibold">Your Tasks</h2>
+                {/* <Popover>
+                  <PopoverTrigger asChild>
+                    <button className="flex items-center gap-2">
+                      <InfoIcon size={20} strokeWidth={2} absoluteStrokeWidth />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="p-4 rounded-lg gap-2 flex flex-col">
+                    <p className="text-sm">
+                      These time frames are not available for scheduling due to
+                      considerations of the user's health and well-being.
+                    </p>
+                    <ul className="list-disc pl-4 text-[0.925rem] font-medium flex flex-col gap-1">
+                      <li>00:00 AM - 9:00 AM</li>
+                      <li>11:00 PM - 1:00 PM</li>
+                      <li>7:00 PM - 9:00 PM</li>
+                    </ul>
+                  </PopoverContent>
+                </Popover> */}
+              </div>
+              {/* Item selection dropdown */}
+              <div className="flex div-background">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <SelectionButton className="font-medium text-sm">
+                      {activeTasksSelection}
+                    </SelectionButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    {taskOptions.map((option) => (
+                      <DropdownMenuItem
+                        key={option}
+                        onClick={() => setActiveTasksSelection(option)}
+                        className="flex items-center gap-2 p-3 font-medium text-sm"
+                      >
+                        {option}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
+            {/* View Task History button */}
             <Link href="/schedule/history">
               <Button className="text-sm hover:underline m-0 p-0" variant="link">
-                View Task History
+                View History
               </Button>
             </Link>
           </div>

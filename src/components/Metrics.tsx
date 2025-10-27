@@ -29,7 +29,7 @@ export function CompletionChart({
   }
 
   return (
-    <div className=" @container flex flex-col items-center justify-center gap-6 py-6 px-2 rounded-2xl border-2 w-full">
+    <div className="flex flex-col items-center justify-center gap-6 py-6 px-2 rounded-2xl border-2 w-full card-background">
       <div className="w-full max-h-[200px]">
         <h2 className="text-xl md:text-xl font-semibold text-center">You Completed</h2>
         <ChartContainer

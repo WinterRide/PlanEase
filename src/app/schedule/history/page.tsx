@@ -53,7 +53,7 @@ export default function Home() {
   });
 
   return (
-    <div className="p-8 max-sm:px-6 flex flex-col gap-12 m-auto h-full min-h-[calc(100svh-4rem)]">
+    <div className="layout">
       {/* History Section */}
       <div className="grid md:grid-cols-2 gap-8">
         <div className="flex flex-col gap-4">

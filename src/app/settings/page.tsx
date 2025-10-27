@@ -38,7 +38,7 @@ export default function page() {
   const { setTheme, theme: currentTheme } = useTheme();
 
   return (
-    <div className="p-8 max-sm:px-6 flex flex-col gap-12">
+    <div className="layout">
       <h1 className="text-4xl font-semibold">Settings</h1>
       <CurrentPlanCard plan={plans[0]} />
       <Section title="Account" titleIcon={<UserIcon size={28} />}>

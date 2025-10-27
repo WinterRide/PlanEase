@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@/UserProvider";
 import { redirect } from "next/navigation";
 import fetchTasks from "@/lib/fetchTasks";
+import LoadingScreen from "@/components/LoadingScreen";
 
 export default function Home() {
   const { user, userInfo, isLoaded } = useUser();
@@ -67,29 +68,15 @@ export default function Home() {
   }
 
   useEffect(() => {
-    if (user === null && isLoaded) {
-      redirect("/home");
-    }
-  }, [user, isLoaded]);
-
-  useEffect(() => {
     getData();
   }, [user?.uid]);
 
-  if (user === null) {
-    return null;
-  }
-
-  if (loading) {
-    return (
-      <div className="p-8 max-sm:px-6 flex flex-col justify-center gap-12 m-auto h-full">
-        Loading...
-      </div>
-    );
+  if (loading){
+    return <LoadingScreen />
   }
 
   return (
-    <div className="p-8 max-sm:px-6 flex flex-col justify-center gap-12 m-auto h-full">
+    <div className="layout">
       <div className="flex flex-col gap-4">
         <span className="text-2xl">
           Hi, <span className="font-semibold">{userInfo?.name ?? "User"}</span>

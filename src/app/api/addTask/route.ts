@@ -3,11 +3,11 @@ import { Task } from "@/types/task";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { NextResponse } from "next/server";
 
-// You can leave the allocateTimeSlots function as a helper function outside of the exported route handler
+// Restricted Time Slots
 const RESTRICTED_TIMES = [
-  { startHour: 0, endHour: 9 }, // 00:00 to 09:00
-  { startHour: 11, endHour: 13 }, // 11:00 to 13:00
-  { startHour: 19, endHour: 21 }, // 19:00 to 09:00 next day (24 + 9 = 33) [yes its jank, tp biar gampang gini aj]
+  { startHour: 0, endHour: 9 },
+  { startHour: 11, endHour: 13 },
+  { startHour: 19, endHour: 21 },
 ];
 
 interface TimeSlot {
@@ -194,8 +194,6 @@ function allocateTimeSlots(
 }
 
 // Helper functions remain the same (findNextAvailableStart, findNextConflict, getNextRestriction)
-
-
 function findNextAvailableStart(date: Date, existingTasks: Task[]): Date {
   let nextStart = new Date(date);
 
