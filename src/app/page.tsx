@@ -76,42 +76,44 @@ export default function Home() {
   }
 
   return (
-    <div className="layout">
-      <div className="flex flex-col gap-4">
-        <span className="text-2xl">
-          Hi, <span className="font-semibold">{userInfo?.name ?? "User"}</span>
-        </span>
-        <h1
-          className="text-3xl sm:text-4xl font-semibold"
-          suppressHydrationWarning
-        >
-          {new Date().toLocaleDateString("en-ID", {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </h1>
-      </div>
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Task Completion</h2>
-          {stats ? <CompletionChart stats={stats} tasks={tasks} /> : null}
+    <div className="outer-layout">
+      <div className="inner-layout">
+         <div className="flex flex-col gap-4">
+          <span className="text-2xl">
+            Hi, <span className="font-semibold">{userInfo?.name ?? "User"}</span>
+          </span>
+          <h1
+            className="text-3xl sm:text-4xl font-semibold"
+            suppressHydrationWarning
+          >
+            {new Date().toLocaleDateString("en-ID", {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </h1>
         </div>
-        <div className="flex flex-col gap-4">
-          <h2 className="text-2xl font-semibold">Upcoming Tasks ({tasksUpcoming.length})</h2>
-          <div className="flex flex-col gap-6">
-            {tasksUpcoming.length === 0 ? (
-              <h1>No Tasks for Today</h1>
-            ) : (
-              groupAndSortTasks(tasksUpcoming).map((task, i) => (
-                <TaskCard
-                  key={i}
-                  tasks={task}
-                  taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
-                />
-              ))
-            )}
+        <div className="grid md:grid-cols-2 gap-8">
+          <div className="flex flex-col gap-4">
+            <h2 className="text-2xl font-semibold">Task Completion</h2>
+            {stats ? <CompletionChart stats={stats} tasks={tasks} /> : null}
+          </div>
+          <div className="flex flex-col gap-4">
+            <h2 className="text-2xl font-semibold">Upcoming Tasks ({tasksUpcoming.length})</h2>
+            <div className="flex flex-col gap-6">
+              {tasksUpcoming.length === 0 ? (
+                <h1>No Tasks for Today</h1>
+              ) : (
+                groupAndSortTasks(tasksUpcoming).map((task, i) => (
+                  <TaskCard
+                    key={i}
+                    tasks={task}
+                    taskGroup={taskGroups.find((tg) => tg.id === task[0].groupId)}
+                  />
+                ))
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -17,7 +17,7 @@
     --background: linear-gradient(to bottom, hsl(0, 0%, 100%), hsl(0, 0%, 95%));
     --foreground: 219 56% 17%;
     --card: 0 0% 100%;
-    --div-foreground: hsl(0, 0%, 100%);
+    --div-background: hsl(0, 0%, 100%);
     --card-foreground: hsl(0, 0%, 100%);
     --popover: 0 0% 100%;
     --popover-foreground: 219 56% 17%;
@@ -84,7 +84,10 @@
   .div-background {
     background: var(--div-background);
   }
-  .layout {
-    @apply px-10 pt-10 sm:pt-24 flex flex-col gap-12 w-full h-screen overflow-y-auto;
+  .outer-layout {
+    @apply flex flex-col gap-12 w-full h-screen overflow-y-auto;
+  }
+  .inner-layout {
+    @apply flex flex-col px-10 pt-10 sm:pt-24 gap-8
   }
 }

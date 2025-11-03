@@ -82,111 +82,113 @@ export default function page() {
   }, [userInfo]);
 
   return (
-    <div className="layout">
-      <BackArrow fallback="/settings" />
-      <h1 className="text-4xl font-semibold">Edit Profile</h1>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <FormField
-            control={form.control}
-            name="avatar"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Profile Picture</FormLabel>
-                <FormControl className="relative">
-                  <div className="w-fit group rounded-full overflow-clip group-hover:filter group-hover:brightness-50">
-                    <Avatar className="w-48 h-48 border-2">
-                      {/* <AvatarImage
-                        src={
-                          field.value instanceof FileList
-                            ? field.value.item(0)?.webkitRelativePath
-                            : (field.value as string)
-                        }
-                      /> */}
-                      <AvatarFallback className="bg-transparent">
-                        <UserIcon size="60%" absoluteStrokeWidth />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="absolute inset-0 w-full h-full bg-black/25 backdrop-blur grid place-items-center opacity-0 group-hover:opacity-100 transition-all">
-                      <Edit2 size="40%" absoluteStrokeWidth />
+    <div className="outer-layout">
+      <div className="inner-layout">
+        <BackArrow fallback="/settings" />
+        <h1 className="text-4xl font-semibold">Edit Profile</h1>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="avatar"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Profile Picture</FormLabel>
+                  <FormControl className="relative">
+                    <div className="w-fit group rounded-full overflow-clip group-hover:filter group-hover:brightness-50">
+                      <Avatar className="w-48 h-48 border-2">
+                        {/* <AvatarImage
+                          src={
+                            field.value instanceof FileList
+                              ? field.value.item(0)?.webkitRelativePath
+                              : (field.value as string)
+                          }
+                        /> */}
+                        <AvatarFallback className="bg-transparent">
+                          <UserIcon size="60%" absoluteStrokeWidth />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="absolute inset-0 w-full h-full bg-black/25 backdrop-blur grid place-items-center opacity-0 group-hover:opacity-100 transition-all">
+                        <Edit2 size="40%" absoluteStrokeWidth />
+                      </div>
+                      <Input
+                        className="rounded-full absolute inset-0 w-full h-full opacity-0"
+                        type="file"
+                        accept="image/*"
+                        {...avatarRef}
+                      />
                     </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Name</FormLabel>
+                  <FormControl>
+                    <Input className="text-base" placeholder="Name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Email</FormLabel>
+                  <FormControl>
                     <Input
-                      className="rounded-full absolute inset-0 w-full h-full opacity-0"
-                      type="file"
-                      accept="image/*"
-                      {...avatarRef}
+                      className="text-gray-500"
+                      placeholder="mail@example.com"
+                      {...field}
+                      readOnly
                     />
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Phone</FormLabel>
+                  <FormControl>
+                    <Input
+                      className="text-base"
+                      placeholder="+628123456789"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {updateLoading ? (
+              <Button className="bg-gray-500">Loading</Button>
+            ) : (
+              <Button type="submit">Save Changes</Button>
             )}
-          />
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Name</FormLabel>
-                <FormControl>
-                  <Input className="text-base" placeholder="Name" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Email</FormLabel>
-                <FormControl>
-                  <Input
-                    className="text-gray-500"
-                    placeholder="mail@example.com"
-                    {...field}
-                    readOnly
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Phone</FormLabel>
-                <FormControl>
-                  <Input
-                    className="text-base"
-                    placeholder="+628123456789"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {updateLoading ? (
-            <Button className="bg-gray-500">Loading</Button>
-          ) : (
-            <Button type="submit">Save Changes</Button>
-          )}
-          <br />
-          <span
-            className={
-              errorMsg === "Profile updated successfully"
-                ? "text-green-600"
-                : "text-red-600"
-            }
-          >
-            {errorMsg}
-          </span>
-        </form>
-      </Form>
+            <br />
+            <span
+              className={
+                errorMsg === "Profile updated successfully"
+                  ? "text-green-600"
+                  : "text-red-600"
+              }
+            >
+              {errorMsg}
+            </span>
+          </form>
+        </Form>
+      </div>
     </div>
   );
 }

@@ -43,68 +43,70 @@ export default function page() {
   }
 
   return (
-    <div className="layout">
-      <BackArrow fallback="/settings" />
-      <h1 className="text-4xl font-semibold">Change Password</h1>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <FormField
-            control={form.control}
-            name="oldPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Old Password</FormLabel>
-                <FormControl>
-                  <Input
-                    type="password"
-                    className="text-base"
-                    placeholder="Name"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="newPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">New Password</FormLabel>
-                <FormControl>
-                  <Input
-                    type="password"
-                    className="text-base"
-                    placeholder="Name"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="confirmPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Confrim New Password</FormLabel>
-                <FormControl>
-                  <Input
-                    type="password"
-                    className="text-base"
-                    placeholder="Name"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit">Change Password</Button>
-        </form>
-      </Form>
+    <div className="outer-layout">
+      <div className="inner-layout">
+        <BackArrow fallback="/settings" />
+        <h1 className="text-4xl font-semibold">Change Password</h1>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="oldPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Old Password</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="password"
+                      className="text-base"
+                      placeholder="Name"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="newPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">New Password</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="password"
+                      className="text-base"
+                      placeholder="Name"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="confirmPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Confirm New Password</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="password"
+                      className="text-base"
+                      placeholder="Name"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit">Change Password</Button>
+          </form>
+        </Form>
+      </div>
     </div>
   );
 }

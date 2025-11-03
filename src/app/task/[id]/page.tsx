@@ -236,159 +236,151 @@ export default function page() {
   }
 
   return (
-    <div className="layout">
-      <BackArrow fallback="/schedule" />
-      <h1 className="text-4xl font-semibold">Task Details</h1>
-      {task[0]?.isCompleted && (
-        <p className="font-semibold text-lg">
-          This task has been marked as completed and can no longer be updated
-        </p>
-      )}
-      <Form {...form}>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Task Name</FormLabel>
-                <FormControl>
-                  <Input className="text-base" placeholder="Name" {...field} readOnly={task[0]?.isCompleted} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <div className="flex flex-col gap-2">
-            <Label className="text-lg">Schedule</Label>
-            {task.map((item, index) => (
-              <TaskItem key={item.id || index} task={item} />
-            ))}
-          </div>
-          <FormField
+    <div className="outer-layout">
+      <div className="inner-layout">
+        <BackArrow fallback="/schedule" />
+        <h1 className="text-4xl font-semibold">Task Details</h1>
+        {task[0]?.isCompleted && (
+          <p className="font-semibold text-lg">
+            This task has been marked as completed and can no longer be updated
+          </p>
+        )}
+        <Form {...form}>
+          <form onSubmit={onSubmit} className="flex flex-col gap-4">
+            <FormField
               control={form.control}
-              name="deadline"
+              name="name"
               render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel className="text-lg">Deadline</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant="outline"
-                          disabled={task[0]?.isCompleted}
-                          className={cn(
-                            "pl-3 text-left text-base font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
-                          ) : (
-                            <span>Pick a date and time</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <div className="p-4">
-                        <Calendar
-                          mode="single"
-                          selected={field.value || null} // Ensure selected is never undefined
-                          onSelect={(date) => {
-                            // Check if the date is valid
-                            if (date) {
-                              const currentDate = new Date();
-                              const newDate = new Date(date);
-                              newDate.setHours(currentDate.getHours());
-                              newDate.setMinutes(currentDate.getMinutes());
-                              field.onChange(newDate); // Update the deadline
-                            }
-                          }}
-                          disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                          initialFocus
-                        />
-                        <div className="flex space-x-2 mt-4">
-                          <Input
-                            type="number"
-                            placeholder="HH"
-                            min={0}
-                            max={23}
-                            className="w-16"
-                            onChange={(e) => {
-                              const value = Number(e.target.value);
-                              if (!isNaN(value) && field.value) { // Ensure field.value is defined
-                                const newDate = new Date(field.value);
-                                newDate.setHours(value);
-                                field.onChange(newDate);
-                              }
-                            }}
-                          />
-                          <Input
-                            type="number"
-                            placeholder="MM"
-                            min={0}
-                            max={59}
-                            className="w-16"
-                            onChange={(e) => {
-                              const value = Number(e.target.value);
-                              if (!isNaN(value) && field.value) { // Ensure field.value is defined
-                                const newDate = new Date(field.value);
-                                newDate.setMinutes(value);
-                                field.onChange(newDate);
-                              }
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
+                <FormItem>
+                  <FormLabel className="text-lg">Task Name</FormLabel>
+                  <FormControl>
+                    <Input className="text-base" placeholder="Name" {...field} readOnly={task[0]?.isCompleted} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-          <FormField
-            control={form.control}
-            name="details"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Task Details</FormLabel>
-                <FormControl>
-                  <Textarea rows={4} className="text-base" {...field} readOnly={task[0]?.isCompleted} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            <div className="flex flex-col gap-2">
+              <Label className="text-lg">Schedule</Label>
+              {task.map((item, index) => (
+                <TaskItem key={item.id || index} task={item} />
+              ))}
+            </div>
+            <FormField
+                control={form.control}
+                name="deadline"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel className="text-lg">Deadline</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            disabled={task[0]?.isCompleted}
+                            className={cn(
+                              "pl-3 text-left text-base font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
+                            ) : (
+                              <span>Pick a date and time</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <div className="p-4">
+                          <Calendar
+                            mode="single"
+                            selected={field.value || null} // Ensure selected is never undefined
+                            onSelect={(date) => {
+                              // Check if the date is valid
+                              if (date) {
+                                const currentDate = new Date();
+                                const newDate = new Date(date);
+                                newDate.setHours(currentDate.getHours());
+                                newDate.setMinutes(currentDate.getMinutes());
+                                field.onChange(newDate); // Update the deadline
+                              }
+                            }}
+                            disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                            initialFocus
+                          />
+                          <div className="flex space-x-2 mt-4">
+                            <Input
+                              type="number"
+                              placeholder="HH"
+                              min={0}
+                              max={23}
+                              className="w-16"
+                              onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (!isNaN(value) && field.value) { // Ensure field.value is defined
+                                  const newDate = new Date(field.value);
+                                  newDate.setHours(value);
+                                  field.onChange(newDate);
+                                }
+                              }}
+                            />
+                            <Input
+                              type="number"
+                              placeholder="MM"
+                              min={0}
+                              max={59}
+                              className="w-16"
+                              onChange={(e) => {
+                                const value = Number(e.target.value);
+                                if (!isNaN(value) && field.value) { // Ensure field.value is defined
+                                  const newDate = new Date(field.value);
+                                  newDate.setMinutes(value);
+                                  field.onChange(newDate);
+                                }
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            <FormField
+              control={form.control}
+              name="details"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Task Details</FormLabel>
+                  <FormControl>
+                    <Textarea rows={4} className="text-base" {...field} readOnly={task[0]?.isCompleted} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {!task[0].isCompleted && (
+              <Button type="submit" className="mt-8 bg-secondary hover:bg-secondary/90 w-fit">
+                Save Changes
+              </Button>
             )}
-          />
-          {!task[0].isCompleted && (
-            <Button
-              type="submit"
-              className="mt-8 bg-secondary hover:bg-secondary/90 w-fit"
-            >
-              Save Changes
-            </Button>
-          )}
-        </form>
-      </Form>
-      
-      
-      <Button
-        type="button"
-        onClick={onComplete}
-        className={task[0].isCompleted ? "bg-primary w-fit" : "bg-green-600 w-fit"}
-      >
-        {!task[0].isCompleted ? "Mark as Completed" : "Mark as Incomplete"}
-      </Button>
+          </form>
+        </Form>
+        
+        <div className="flex flex-col gap-8">
+          <Button type="button" onClick={onComplete} className={task[0].isCompleted ? "bg-primary w-fit" : "bg-green-600 w-fit"}>
+            {!task[0].isCompleted ? "Mark as Completed" : "Mark as Incomplete"}
+          </Button>
 
-      <Button
-        type="button"
-        variant="destructive"
-        onClick={onDelete}
-        className="w-fit"      
-      >
-        Delete Task
-      </Button>
+          <Button type="button" variant="destructive" onClick={onDelete} className="w-fit"      >
+            Delete Task
+          </Button>
+        </div>
+
+      </div>
     </div>
   );
 }

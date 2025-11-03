@@ -125,14 +125,38 @@ export function TaskCard({
   );
 }
 
+function getTaskItemClass(task: Task, isUrgent: boolean, isClose: boolean) {
+  const baseClass =
+    "flex items-center justify-between text-foreground border-2 rounded-lg p-4 transition-colors gap-2";
+
+  if (task.isCompleted)
+    return cn(baseClass, "opacity-50 pointer-events-none bg-muted/25 border-muted");
+
+  if (isUrgent)
+    return cn(baseClass, "bg-destructive/25 border-destructive hover:bg-destructive/50");
+
+  if (isClose)
+    return cn(baseClass, "bg-[#F5CF27]/25 border-[#F5CF27] hover:bg-[#F5CF27]/50");
+
+  return cn(baseClass, "bg-background border-muted hover:bg-secondary/25");
+}
+
 function TaskItem({ task }: { task: Task }) {
   const urgentTolerance = 1000 * 60 * 60 * 24; // 24 hours
   const localDeadline = new Date(
     task.deadline.getTime() + task.deadline.getTimezoneOffset() * 60000
   );
+
   const isUrgent = useMemo(() => {
     return (
      localDeadline.valueOf() - Date.now().valueOf() < urgentTolerance &&
+      !task.isCompleted
+    );
+  }, [task]);
+
+  const isClose = useMemo(() => {
+    return (
+     localDeadline.valueOf() - Date.now().valueOf() < urgentTolerance * 3 &&
       !task.isCompleted
     );
   }, [task]);
@@ -141,15 +165,7 @@ function TaskItem({ task }: { task: Task }) {
 
   return (
     <Link href={`/task/${numericId}`}>
-      <div
-        className={cn(
-          "flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4 hover:bg-secondary/25 transition-colors gap-2",
-          task.isCompleted
-            ? "opacity-50 pointer-events-none bg-muted/25"
-            : isUrgent &&
-              "bg-destructive/25 border-destructive hover:bg-destructive/50"
-        )}
-      >
+      <div className={getTaskItemClass(task, isUrgent, isClose)}>
         <p className="text-md font-medium w-full">{task.name}</p>
         <p className="text-md text-right font-medium w-full">
           {/* Format startTask to local time */}
