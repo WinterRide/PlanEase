@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.className} antialiased w-full min-h-screen`}>
-        <UserProvider>
+        <UserProvider>  
           <ThemeProvider attribute="class" defaultTheme="light">
             <AuthGuard>
               <div className="max-sm:hidden fixed top-0 w-full z-50">
