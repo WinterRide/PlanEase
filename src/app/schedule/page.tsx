@@ -21,10 +21,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import LoadingScreen from "@/components/LoadingScreen";
 import { OverDeadlineTaskModal } from "@/components/OverDeadlineTaskModal";
+import { fetchTaskGroups } from "@/lib/fetchTaskGroups";
 
 export default function Home() {
   const router = useRouter();
-  const taskOptions = ["All tasks", "Today's tasks"]
+  const taskOptions = ["All tasks", "Today's tasks", "This week", "This month", "This year"]
   const [activeTasksSelection, setActiveTasksSelection] = useState(taskOptions[0])
   const [taskGroups, setTaskGroups] = useState<TaskGroup[]>([]);
   const [taskList, setTaskList] = useState<Task[]>([]);
@@ -32,7 +33,7 @@ export default function Home() {
   const { user } = useUser();
   const userId = user?.uid;
 
-  async function getData() {
+  async function getTaskData() {
     setLoading(true);
     if (!userId) {
       console.warn("User ID is not available.");
@@ -49,31 +50,34 @@ export default function Home() {
     setLoading(false);
   }
 
+  async function getTaskGroupData() {
+    setLoading(true);
+    if (!userId) {
+      console.warn("User ID is not available.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const tasksGroupsData = await fetchTaskGroups(userId);
+      setTaskGroups(tasksGroupsData);
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+    }
+    setLoading(false);
+  }
+
   async function deleteOverdueTasks(remainingTasks: Task[]) {
     const tasksToDelete = overdueTasks.filter(
       task => !remainingTasks.includes(task)
     );
     setShowOverdueModal(false);
     sessionStorage.setItem("overdueTasksHandled", "true");
-    // try {
-    //   await Promise.all(
-    //     tasksToDelete.map(task =>
-    //       fetch(`/api/tasks/${task.id}`, { method: "DELETE" })
-    //     )
-    //   );
-
-    //   setTaskList(prev => prev.filter(task => !tasksToDelete.includes(task)));
-    // } catch (err) {
-    //   console.error("Failed to delete tasks", err);
-    // } finally {
-    //   // Close modal and remember user made a choice
-    //   setShowOverdueModal(false);
-    //   sessionStorage.setItem("overdueTasksHandled", "true");
-    // }
   }
 
   useEffect(() => {
-    getData();
+    getTaskData();
+    getTaskGroupData();
   }, [userId]);
   
   // Active tasks fetching
@@ -86,9 +90,47 @@ export default function Home() {
         task.startTask.getMonth() === today.getMonth() &&
         task.startTask.getDate() === today.getDate()
       )
-    } else {
-      return !task.isCompleted
     }
+    if (activeTasksSelection === "This week") {
+      const today = new Date();
+
+      // Get start (Monday) and end (Sunday) of this week
+      const firstDayOfWeek = new Date(today);
+      firstDayOfWeek.setDate(today.getDate() - today.getDay() + 1); // Monday
+      firstDayOfWeek.setHours(0, 0, 0, 0);
+
+      const lastDayOfWeek = new Date(firstDayOfWeek);
+      lastDayOfWeek.setDate(firstDayOfWeek.getDate() + 6); // Sunday
+      lastDayOfWeek.setHours(23, 59, 59, 999);
+
+      return (
+        !task.isCompleted &&
+        task.startTask >= firstDayOfWeek &&
+        task.startTask <= lastDayOfWeek
+      );
+    }
+    if (activeTasksSelection === "This month") {
+      const today = new Date();
+
+      // Get the first and last day of the current month
+      const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+      return (
+        !task.isCompleted &&
+        task.startTask >= firstDayOfMonth &&
+        task.startTask <= lastDayOfMonth
+      );
+    }
+    if (activeTasksSelection === "This year") {
+      const today = new Date()
+      return (
+        !task.isCompleted &&
+        task.startTask.getFullYear() === today.getFullYear()
+      )
+    }
+
+    return !task.isCompleted
   })
 
   // Overdue modal
@@ -119,7 +161,7 @@ export default function Home() {
         <OverDeadlineTaskModal tasks={overdueTasks} onClose={deleteOverdueTasks} />
       )}
       <div className="inner-layout">
-         {/* Main Header */}
+        {/* Main Header */}
         <div className="flex items-center justify-between">
           <h1 className="text-4xl font-semibold">Schedule</h1>
           <DropdownMenu>
@@ -157,7 +199,7 @@ export default function Home() {
                 {/* Your Task text and info button */}
                 <div className="flex gap-2 items-center">
                   <h2 className="text-2xl font-semibold">Your Tasks</h2>
-                  {/* <Popover>
+                  <Popover>
                     <PopoverTrigger asChild>
                       <button className="flex items-center gap-2">
                         <InfoIcon size={20} strokeWidth={2} absoluteStrokeWidth />
@@ -174,7 +216,7 @@ export default function Home() {
                         <li>7:00 PM - 9:00 PM</li>
                       </ul>
                     </PopoverContent>
-                  </Popover> */}
+                  </Popover>
                 </div>
                 {/* Item selection dropdown */}
                 <div className="flex div-background">
@@ -209,15 +251,16 @@ export default function Home() {
               {activeTasks.length === 0 ? (
                 <p>No tasks available</p>
               ) : (
-                groupAndSortTasks(activeTasks).map((taskGroup, i) => (
-                  <TaskCard
-                    key={i}
-                    tasks={taskGroup}
-                    taskGroup={taskGroups.find(
-                      (tg) => tg.id === taskGroup[0]?.groupId
-                    )}
-                  />
-                ))
+                groupAndSortTasks(activeTasks).map((taskGroup, i) => {
+                  const groupId = taskGroup[0]?.groupId || "ungrouped";
+                  const groupInfo = taskGroups.find(tg => tg.id === groupId);
+                  return (
+                    <TaskCard
+                      tasks={taskGroup}
+                      taskGroup={groupInfo}
+                    />
+                  )
+                })
               )}
             </div>
           </div>

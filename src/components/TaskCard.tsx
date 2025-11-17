@@ -4,27 +4,10 @@ import { TaskGroup } from "@/types/task-group";
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { Button } from "./ui/button";
-import { ChevronsRight, Plus } from "lucide-react";
+import { ChevronsRight, Edit, Plus } from "lucide-react";
+import { formatDate } from "@/Controller/DateController";
 
-export function TaskCard({
-  tasks,
-  taskGroup,
-  minimal = false,
-}: {
-  tasks: Task[];
-  taskGroup?: TaskGroup;
-  minimal?: boolean;
-}) {
-  function formatDate(date: Date) {
-    const currentDateTime = new Date(date);  // Local time
-    return currentDateTime.toLocaleDateString("en-ID", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-      timeZone: 'UTC'
-    });
-  }
+export function TaskCard({tasks,taskGroup,minimal = false}: {tasks: Task[]; taskGroup?: TaskGroup; minimal?: boolean;}) {
   
   const taskDays = useMemo(() => {
     const normalizedDays = tasks.map((task) =>
@@ -48,18 +31,12 @@ export function TaskCard({
       <div className={cn(containerClass)}>
         {minimal ? null : (
           <div className="flex max-sm:flex-col sm:items-center sm:justify-between">
-            <h2 className="line-clamp-2 text-3xl font-semibold">
-              {taskGroup.name}
-            </h2>
-            <p className="sm:text-right font-medium">
-              Deadline:
-              <br />
-              {taskGroup.deadline.toLocaleDateString("en-US", {
-                month: "numeric",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </p>
+            <h2 className="line-clamp-2 text-3xl font-semibold">{taskGroup.name}</h2>
+            <Link href={`/group/${taskGroup.id}`}>
+              <Button variant="link" className={cn("gap-1 text-base pr-0")}>
+                <Edit size={30} />
+              </Button>
+            </Link>
           </div>
         )}
         <div className="flex flex-col gap-4">
@@ -74,22 +51,6 @@ export function TaskCard({
             </div>
           ))}
         </div>
-        {minimal ? null : (
-          <div className="flex items-center justify-between">
-            <Link href={`/task/new?group=${taskGroup.id}`}>
-              <Button variant="link" className={cn("gap-1 text-base pl-0")}>
-                <Plus size={24} />
-                <span className="max-sm:hidden">Add New Task</span>
-              </Button>
-            </Link>
-            <Link href={`/group/${taskGroup.id}`}>
-              <Button variant="link" className={cn("gap-1 text-base pr-0")}>
-                View Details
-                <ChevronsRight size={20} />
-              </Button>
-            </Link>
-          </div>
-        )}
       </div>
     );
   }

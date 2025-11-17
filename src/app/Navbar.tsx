@@ -149,7 +149,7 @@ export function MobileNavbar() {
   return (
     <div
       className={cn(
-        "border-t-2 bg-background px-2",
+        "border-t-2 bg-background bg-white px-2 py-2 z-50",
         (pathname.startsWith("/settings/") || pathname.startsWith("/auth")) &&
           "hidden"
       )}
@@ -163,7 +163,7 @@ export function MobileNavbar() {
             )}
             variant="link"
           >
-            <Home size={24} absoluteStrokeWidth />
+            <Home size={30} absoluteStrokeWidth />
             {/* <span className="text-xs max-2xs:hidden">Home</span> */}
           </Button>
         </Link>
@@ -175,7 +175,7 @@ export function MobileNavbar() {
             )}
             variant="link"
           >
-            <Plus size={24} absoluteStrokeWidth />
+            <Plus size={30} absoluteStrokeWidth />
             {/* <span className="text-xs max-2xs:hidden">New Task</span> */}
           </Button>
         </Link>
@@ -187,7 +187,7 @@ export function MobileNavbar() {
             )}
             variant="link"
           >
-            <CalendarDays size={24} absoluteStrokeWidth />
+            <CalendarDays size={30} absoluteStrokeWidth />
             {/* <span className="text-xs max-2xs:hidden">Schedule</span> */}
           </Button>
         </Link>
@@ -199,7 +199,7 @@ export function MobileNavbar() {
             )}
             variant="link"
           >
-            <Settings size={24} absoluteStrokeWidth />
+            <Settings size={30} absoluteStrokeWidth />
             {/* <span className="text-xs max-2xs:hidden">Settings</span> */}
           </Button>
         </Link>

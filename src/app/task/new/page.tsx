@@ -226,7 +226,7 @@ export default function page({
 
   const renderDialog = () => {
     if (!showDialog) return null; // If dialog is not visible, return null
-  
+
     return (
       <>
         {/* Backdrop */}
@@ -314,272 +314,277 @@ export default function page({
     );
   };
 
+  if (loading){
+    return <LoadingScreen />
+  }
+
   return (
-    <div className="p-8 max-sm:px-6 flex flex-col gap-12 w-[75%] h-full">
-      {loading && <LoadingScreen />}
-      {analyzeLoading && <AnalyzeLoadingScreen />}
-      {renderDialog()}
-      {renderEditDialog()}
-      <BackArrow fallback="/schedule" />
-      <h1 className="text-4xl font-semibold">Add New Task</h1>
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className={cn("space-y-6")}
-        >
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Task Name</FormLabel>
-                <FormControl>
-                  <Input className="text-base" placeholder="Name" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="deadline"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel className="text-lg">Deadline</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "pl-3 text-left text-base font-normal",
-                          !field.value && "text-muted-foreground"
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
-                        ) : (
-                          <span>Pick a date and time</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <div className="p-4">
-                      <Calendar
-                        mode="single"
-                        selected={field.value || null} // Ensure selected is never undefined
-                        onSelect={(date) => {
-                          // Check if the date is valid
-                          if (date) {
-                            const currentDate = new Date();
-                            const newDate = new Date(date);
-                            newDate.setHours(currentDate.getHours());
-                            newDate.setMinutes(currentDate.getMinutes());
-                            field.onChange(newDate); // Update the deadline
+    <div className="outer-layout">
+      <div className="inner-layout">
+        {analyzeLoading && <AnalyzeLoadingScreen />}
+        {renderDialog()}
+        {renderEditDialog()}
+        <BackArrow fallback="/schedule" />
+        <h1 className="text-4xl font-semibold">Add New Task</h1>
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className={cn("space-y-6")}
+          >
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Task Name</FormLabel>
+                  <FormControl>
+                    <Input className="text-base" placeholder="Name" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="deadline"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel className="text-lg">Deadline</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant="outline"
+                          className={cn(
+                            "pl-3 text-left text-base font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
+                          ) : (
+                            <span>Pick a date and time</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <div className="p-4">
+                        <Calendar
+                          mode="single"
+                          selected={field.value || null} // Ensure selected is never undefined
+                          onSelect={(date) => {
+                            // Check if the date is valid
+                            if (date) {
+                              const currentDate = new Date();
+                              const newDate = new Date(date);
+                              newDate.setHours(currentDate.getHours());
+                              newDate.setMinutes(currentDate.getMinutes());
+                              field.onChange(newDate); // Update the deadline
+                            }
+                          }}
+                          disabled={(date) =>
+                            date < new Date(new Date().setHours(0, 0, 0, 0))
                           }
-                        }}
-                        disabled={(date) =>
-                          date < new Date(new Date().setHours(0, 0, 0, 0))
-                        }
-                        initialFocus
-                      />
-                      <div className="flex px-2 mt-4">
-                        <Input
-                          type="number"
-                          placeholder="HH"
-                          min={0}
-                          max={23}
-                          className="w-16"
-                          onChange={(e) => {
-                            const value = Number(e.target.value);
-                            if (!isNaN(value) && field.value) {
-                              // Ensure field.value is defined
-                              const newDate = new Date(field.value);
-                              newDate.setHours(value);
-                              field.onChange(newDate);
-                            }
-                          }}
+                          initialFocus
                         />
-                        <Input
-                          type="number"
-                          placeholder="MM"
-                          min={0}
-                          max={59}
-                          className="w-16"
-                          onChange={(e) => {
-                            const value = Number(e.target.value);
-                            if (!isNaN(value) && field.value) {
-                              // Ensure field.value is defined
-                              const newDate = new Date(field.value);
-                              newDate.setMinutes(value);
-                              field.onChange(newDate);
-                            }
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <div className="flex flex-col">          
-              <FormField
-                control={form.control}
-                name="startTime"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <div className="flex items-center">
-                      {!showStartTime && (
-                        <label className="text-md">I have my own preferred start time</label>
-                      )}
-                       {showStartTime && (
-                        <FormLabel className="text-lg">Preferred Start Time</FormLabel>
-                      )}
-                      <CustomButton>
-                        <Switch onClick={() => setShowStartTime(!showStartTime)} />
-                      </CustomButton>
-                    </div>
-                    { showStartTime && (
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              className={cn(
-                                "pl-3 text-left text-base font-normal",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              {field.value ? (
-                                format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
-                              ) : (
-                                <span>Pick a date and time</span>
-                              )}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <div className="p-4">
-                            <Calendar
-                              mode="single"
-                              selected={field.value || null}
-                              onSelect={(date) => {
-                                if (date) {
-                                  const currentDate = new Date();
-                                  const newDate = new Date(date);
-                                  newDate.setHours(currentDate.getHours());
-                                  newDate.setMinutes(currentDate.getMinutes());
-                                  field.onChange(newDate);
-                                }
-                              }}
-                              disabled={(date) =>
-                                date < new Date(new Date().setHours(0, 0, 0, 0))
+                        <div className="flex px-2 mt-4">
+                          <Input
+                            type="number"
+                            placeholder="HH"
+                            min={0}
+                            max={23}
+                            className="w-16"
+                            onChange={(e) => {
+                              const value = Number(e.target.value);
+                              if (!isNaN(value) && field.value) {
+                                // Ensure field.value is defined
+                                const newDate = new Date(field.value);
+                                newDate.setHours(value);
+                                field.onChange(newDate);
                               }
-                              initialFocus
-                            />
-                            <div className="flex space-x-2 mt-4">
-                              <Input
-                                type="number"
-                                placeholder="HH"
-                                min={0}
-                                max={23}
-                                className="w-16"
-                                onChange={(e) => {
-                                  const value = Number(e.target.value);
-                                  if (!isNaN(value) && field.value) {
-                                    const newDate = new Date(field.value);
-                                    newDate.setHours(value);
+                            }}
+                          />
+                          <Input
+                            type="number"
+                            placeholder="MM"
+                            min={0}
+                            max={59}
+                            className="w-16"
+                            onChange={(e) => {
+                              const value = Number(e.target.value);
+                              if (!isNaN(value) && field.value) {
+                                // Ensure field.value is defined
+                                const newDate = new Date(field.value);
+                                newDate.setMinutes(value);
+                                field.onChange(newDate);
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="flex flex-col">          
+                <FormField
+                  control={form.control}
+                  name="startTime"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <div className="flex items-center">
+                        {!showStartTime && (
+                          <label className="text-md">I have my own preferred start time</label>
+                        )}
+                        {showStartTime && (
+                          <FormLabel className="text-lg">Preferred Start Time</FormLabel>
+                        )}
+                        <CustomButton>
+                          <Switch onClick={() => setShowStartTime(!showStartTime)} />
+                        </CustomButton>
+                      </div>
+                      { showStartTime && (
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "pl-3 text-left text-base font-normal",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                {field.value ? (
+                                  format(field.value, "EEEE, dd MMMM, yyyy HH:mm")
+                                ) : (
+                                  <span>Pick a date and time</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <div className="p-4">
+                              <Calendar
+                                mode="single"
+                                selected={field.value || null}
+                                onSelect={(date) => {
+                                  if (date) {
+                                    const currentDate = new Date();
+                                    const newDate = new Date(date);
+                                    newDate.setHours(currentDate.getHours());
+                                    newDate.setMinutes(currentDate.getMinutes());
                                     field.onChange(newDate);
                                   }
                                 }}
+                                disabled={(date) =>
+                                  date < new Date(new Date().setHours(0, 0, 0, 0))
+                                }
+                                initialFocus
                               />
-                              <Input
-                                type="number"
-                                placeholder="MM"
-                                min={0}
-                                max={59}
-                                className="w-16"
-                                onChange={(e) => {
-                                  const value = Number(e.target.value);
-                                  if (!isNaN(value) && field.value) {
-                                    const newDate = new Date(field.value);
-                                    newDate.setMinutes(value);
-                                    field.onChange(newDate);
-                                  }
-                                }}
-                              />
+                              <div className="flex space-x-2 mt-4">
+                                <Input
+                                  type="number"
+                                  placeholder="HH"
+                                  min={0}
+                                  max={23}
+                                  className="w-16"
+                                  onChange={(e) => {
+                                    const value = Number(e.target.value);
+                                    if (!isNaN(value) && field.value) {
+                                      const newDate = new Date(field.value);
+                                      newDate.setHours(value);
+                                      field.onChange(newDate);
+                                    }
+                                  }}
+                                />
+                                <Input
+                                  type="number"
+                                  placeholder="MM"
+                                  min={0}
+                                  max={59}
+                                  className="w-16"
+                                  onChange={(e) => {
+                                    const value = Number(e.target.value);
+                                    if (!isNaN(value) && field.value) {
+                                      const newDate = new Date(field.value);
+                                      newDate.setMinutes(value);
+                                      field.onChange(newDate);
+                                    }
+                                  }}
+                                />
+                              </div>
                             </div>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-          </div>
-          <div className="flex flex-col">
-            {showExpectedTime && (
-              <FormField
-                control={form.control}
-                name="time"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-lg">Expected Time Taken</FormLabel>
-                    <FormControl>
-                    <div className="relative flex w-full">
-                      <Input
-                        className="text-base pr-10" // Add right padding to avoid overlap with span
-                        placeholder="0"
-                        inputMode="numeric"
-                        {...field}
-                      />
-                      <span className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-muted">
-                        hours
-                      </span>
-                    </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}          
-            <div className="flex items-center">
-                <label className="text-md">Automate Task Estimation Time</label>
-                <CustomButton>
-                  <Switch onClick={() => setShowExpectedTime(!showExpectedTime)} />
-                </CustomButton>
+                          </PopoverContent>
+                        </Popover>
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
             </div>
-          </div>
-          <FormField
-            control={form.control}
-            name="details"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Task Details</FormLabel>
-                <FormControl>
-                  <Textarea rows={4} className="text-base" {...field} />
-                </FormControl>
-                {!showExpectedTime && (
-                    <p className="text-gray-500"><strong>Note</strong>: If you're using automatic task time prediction, please avoid including sensitive information in your task details, as they will be analyzed to estimate the time required for completion.</p>
-                )}
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <div className="pt-8">
-            <Button type="submit" className="gap-2">
-              <Plus size={20} />
-              Add
-            </Button>
-          </div>
-        </form>
-      </Form>
+            <div className="flex flex-col">
+              {showExpectedTime && (
+                <FormField
+                  control={form.control}
+                  name="time"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-lg">Expected Time Taken</FormLabel>
+                      <FormControl>
+                      <div className="relative flex w-full">
+                        <Input
+                          className="text-base pr-10" // Add right padding to avoid overlap with span
+                          placeholder="0"
+                          inputMode="numeric"
+                          {...field}
+                        />
+                        <span className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-muted">
+                          hours
+                        </span>
+                      </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}          
+              <div className="flex items-center">
+                  <label className="text-md">Automate Task Estimation Time</label>
+                  <CustomButton>
+                    <Switch onClick={() => setShowExpectedTime(!showExpectedTime)} />
+                  </CustomButton>
+              </div>
+            </div>
+            <FormField
+              control={form.control}
+              name="details"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Task Details</FormLabel>
+                  <FormControl>
+                    <Textarea rows={4} className="text-base" {...field} />
+                  </FormControl>
+                  {!showExpectedTime && (
+                      <p className="text-gray-500"><strong>Note</strong>: If you're using automatic task time prediction, please avoid including sensitive information in your task details, as they will be analyzed to estimate the time required for completion.</p>
+                  )}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="pt-8">
+              <Button type="submit" className="gap-2">
+                <Plus size={20} />
+                Add
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, CalendarIcon } from "lucide-react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -16,64 +15,79 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { format, formatDate } from "date-fns";
-import { Calendar } from "@/components/ui/calendar";
-import { Task } from "@/types/task";
 import { Label } from "@/components/ui/label";
-import { fakeGroups, fakeTasks } from "@/lib/tasks";
 import { Textarea } from "@/components/ui/textarea";
 import BackArrow from "@/components/BackArrow";
 import { TaskGroup } from "@/types/task-group";
 import { TaskCard } from "@/components/TaskCard";
+import fetchTasks from "@/lib/fetchTasks";
+import { useUser } from "@/UserProvider";
+import { fetchTaskGroup } from "@/lib/fetchTaskGroups";
+import LoadingScreen from "@/components/LoadingScreen";
 
-const formSchema = z
-  .object({
-    name: z.string().trim().min(3).max(255),
-    deadline: z.date(),
-    details: z.string().optional(),
-  })
-  .strict();
+// ---------- Form Schema ----------
+const formSchema = z.object({
+  name: z.string().trim().min(3).max(255),
+  details: z.string().optional(),
+});
 
-export default function page() {
+export default function Page() {
   const router = useRouter();
   const { id } = useParams();
+  const { user } = useUser();
+  const userId = user?.uid;
 
   const [loading, setLoading] = useState(true);
-  const [group, setGroup] = useState<TaskGroup>();
+  const [groupData, setGroupData] = useState<TaskGroup | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      deadline: new Date(),
       details: "",
     },
   });
 
+  // ---------- Fetch Data ----------
   async function getData() {
-    // ! Get data logic
-    const groupData = fakeGroups.find((t) => t.id === id);
-    if (!groupData) {
+    setLoading(true);
+
+    if (!userId) {
+      console.warn("User ID is not available.");
+      setLoading(false);
       return;
     }
 
-    const data: TaskGroup = {
-      ...groupData,
-      tasks: fakeTasks.filter((t) => t.groupId === id),
+    const groupId = Array.isArray(id) ? id[0] : id;
+
+    let groupInfo;
+    try {
+      groupInfo = await fetchTaskGroup(userId, groupId);
+      if (!groupInfo) return setLoading(false);
+    } catch (err) {
+      console.error("Error fetching group info:", err);
+      return setLoading(false);
+    }
+
+    let tasksData;
+    try {
+      tasksData = await fetchTasks(userId);
+    } catch (err) {
+      console.error("Error fetching tasks:", err);
+      return setLoading(false);
+    }
+
+    const group: TaskGroup = {
+      ...groupInfo,
+      tasks: tasksData.filter((t) => t.groupId === groupId),
     };
 
-    setGroup(data);
+    setGroupData(group);
 
     form.reset({
-      name: data.name,
-      deadline: data.deadline,
-      details: data.description,
+      name: group.name,
+      details: group.description ?? "",
     });
 
     setLoading(false);
@@ -83,122 +97,99 @@ export default function page() {
     getData();
   }, []);
 
-  // ! update disini
+  // ---------- Submit ----------
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    console.log("Saving group:", values);
+    // TODO: update group in Firestore
   }
 
-  // ! delete disini
+  // ---------- Delete ----------
   async function onDelete() {
-    // ! delete logic
-
+    // TODO: delete group + unlink tasks OR delete tasks
     router.push("/schedule");
   }
 
-  if (loading) {
-    return null;
-  } else if (!group) {
-    return notFound();
-  }
+  // ---------- Loading / Error ----------
+  if (loading) return <LoadingScreen />;
+  if (!groupData) return notFound();
 
+  // ---------- UI ----------
   return (
-    <div className="p-8 max-sm:px-6 flex flex-col gap-12 max-w-screen-md m-auto">
-      <BackArrow fallback="/schedule" />
-      <h1 className="text-4xl font-semibold">{group.name}</h1>
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className={cn("space-y-6")}
-        >
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Task Name</FormLabel>
-                <FormControl>
-                  <Input className="text-base" placeholder="Name" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <div className="flex flex-col gap-2">
-            <Label className="text-lg">Schedule</Label>
-            {group && group.tasks && (
-              <TaskCard tasks={group.tasks} taskGroup={group} minimal />
-            )}
-          </div>
-          <FormField
-            control={form.control}
-            name="deadline"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel className="text-lg">Deadline</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "pl-3 text-left text-base font-normal",
-                          !field.value && "text-muted-foreground"
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "EEEE, dd MMMM, yyyy")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
-                      disabled={(date) => date < new Date()}
-                      initialFocus
+    <div className="outer-layout">
+      <div className="inner-layout">
+        <BackArrow fallback="/schedule" />
+
+        <h1 className="text-4xl font-semibold">{groupData.name}</h1>
+
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className={cn("space-y-6")}
+          >
+            {/* Group Name */}
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Group Name</FormLabel>
+                  <FormControl>
+                    <Input className="text-base" placeholder="Study Plan" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* SCHEDULE (tasks inside this group) */}
+            <div className="flex flex-col gap-2">
+              <Label className="text-lg">Schedule</Label>
+              <TaskCard
+                tasks={groupData.tasks || []}
+                taskGroup={groupData}
+                minimal
+              />
+            </div>
+
+            {/* Details */}
+            <FormField
+              control={form.control}
+              name="details"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg">Group Details</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      rows={4}
+                      className="text-base"
+                      placeholder="Description or notes..."
+                      {...field}
                     />
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="details"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Task Group Details</FormLabel>
-                <FormControl>
-                  <Textarea rows={4} className="text-base" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <div className="pt-8">
-            <Button
-              type="submit"
-              className="bg-secondary hover:bg-secondary/90"
-            >
-              Save Changes
-            </Button>
-          </div>
-        </form>
-      </Form>
-      <Button
-        type="button"
-        variant="destructive"
-        onClick={onDelete}
-        className="w-fit"
-      >
-        Delete Task
-      </Button>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Save */}
+            <div className="pt-8">
+              <Button type="submit" className="bg-secondary hover:bg-secondary/90">
+                Save Changes
+              </Button>
+            </div>
+          </form>
+        </Form>
+
+        {/* Delete Group */}
+        <Button
+          type="button"
+          variant="destructive"
+          onClick={onDelete}
+          className="w-fit mt-4"
+        >
+          Delete Task Group
+        </Button>
+      </div>
     </div>
   );
 }

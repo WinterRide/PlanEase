@@ -66,6 +66,7 @@ export const fakeTasks: Task[] = [
     startTask: new Date("2024-10-04 20:00:00"),
     endTask: new Date("2024-10-04 22:30:00"),
     isCompleted: false,
+    groupId: "2",
   },
   {
     id: "6",
@@ -76,6 +77,7 @@ export const fakeTasks: Task[] = [
     startTask: new Date("2024-10-04 18:00:00"),
     endTask: new Date("2024-10-04 19:00:00"),
     isCompleted: true,
+    groupId: "2",
   },
   {
     id: "7",
@@ -86,6 +88,7 @@ export const fakeTasks: Task[] = [
     startTask: new Date("2024-10-04 16:00:00"),
     endTask: new Date("2024-10-04 18:00:00"),
     isCompleted: true,
+    groupId: "2",
   },
 ];
 
@@ -94,12 +97,10 @@ export const fakeGroups: TaskGroup[] = [
     id: "1",
     name: "Group 1",
     description: "Description 1",
-    deadline: new Date("2024-10-06"),
   },
   {
     id: "2",
     name: "Group 2",
     description: "Description 2",
-    deadline: new Date("2024-10-10"),
   },
 ];

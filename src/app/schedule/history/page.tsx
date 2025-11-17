@@ -53,26 +53,28 @@ export default function Home() {
   });
 
   return (
-    <div className="layout">
-      {/* History Section */}
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="flex flex-col gap-4">
-          <BackArrow fallback="/schedule" />
-          <h2 className="text-2xl font-semibold">Task History</h2>
-          <div className="flex flex-col gap-6">
-            {historyTasks.length === 0 ? (
-              <p>No historical tasks available.</p>
-            ) : (
-              groupAndSortTasks(historyTasks).map((taskGroup, i) => (
-                <TaskCard
-                  key={i}
-                  tasks={taskGroup}
-                  taskGroup={taskGroups.find(
-                    (tg) => tg.id === taskGroup[0]?.groupId
-                  )}
-                />
-              ))
-            )}
+    <div className="outer-layout">
+      <div className="inner-layout">
+        {/* History Section */}
+        <div className="grid md:grid-cols-2 gap-8">
+          <div className="flex flex-col gap-4">
+            <BackArrow fallback="/schedule" />
+            <h2 className="text-2xl font-semibold">Task History</h2>
+            <div className="flex flex-col gap-6">
+              {historyTasks.length === 0 ? (
+                <p>No historical tasks available.</p>
+              ) : (
+                groupAndSortTasks(historyTasks).map((taskGroup, i) => (
+                  <TaskCard
+                    key={i}
+                    tasks={taskGroup}
+                    taskGroup={taskGroups.find(
+                      (tg) => tg.id === taskGroup[0]?.groupId
+                    )}
+                  />
+                ))
+              )}
+            </div>
           </div>
         </div>
       </div>

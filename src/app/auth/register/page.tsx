@@ -114,7 +114,6 @@ export default function Page({
     );
   }
 
-
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <div className="flex flex-col gap-16 justify-center items-center m-auto min-h-svh w-full sm:-mt-20 max-sm:-mb-20">
