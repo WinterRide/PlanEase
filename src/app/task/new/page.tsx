@@ -32,6 +32,7 @@ import { CustomButton } from "@/components/CustomButton";
 import { useRouter } from "next/navigation";
 import LoadingScreen from "@/components/LoadingScreen";
 import AnalyzeLoadingScreen from "@/components/AnalyzeLoadingScreen";
+import InfoPopupWithProgress from "@/components/InfoPopupWithProgress";
 
 const formSchema = z
   .object({
@@ -44,11 +45,7 @@ const formSchema = z
   })
   .strict();
 
-export default function page({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | undefined };
-}) {
+export default function page() {
   const router = useRouter();
   const { user } = useUser();
   const userId = user?.uid;
@@ -60,6 +57,16 @@ export default function page({
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [dialogPromiseResolve, setDialogPromiseResolve] = useState<((value: number) => void) | null>(null);
   const [generatedTime, setGeneratedTime] = useState(1);
+  const [showRestoreModal, setShowRestoreModal] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("add-task-form");
+    if (saved) {
+      form.reset(JSON.parse(saved));
+      setShowRestoreModal(true);
+    }
+  }, []);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -71,6 +78,13 @@ export default function page({
       groupId: 0, // Make sure this is included in default values
     },
   });
+
+  useEffect(() => {
+    const subscription = form.watch((value) => {
+      localStorage.setItem("add-task-form", JSON.stringify(value));
+    });
+    return () => subscription.unsubscribe();
+  }, [form.watch]);
 
   let localGeneratedTime = 2;
 
@@ -110,7 +124,6 @@ export default function page({
         } else {
             console.error("Task details aren't analyzable, please modify your task details or manually input the task expected time");
         }
-        
       } catch (error) {
         console.error("Error submitting task:", error);
         alert("Error submitting task: " + (error instanceof Error ? error.message : "Unexpected error occurred"));
@@ -128,13 +141,9 @@ export default function page({
     }
     
     // Convert the deadline to local time string
-    const localDeadline = new Date(
-      values.deadline.getTime() - values.deadline.getTimezoneOffset() * 60000
-    );
+    const localDeadline = new Date(values.deadline.getTime() - values.deadline.getTimezoneOffset() * 60000);
     const currentDateTime = new Date(); // Local time
-    const currentLocalTime = new Date(
-      currentDateTime.getTime() - (currentDateTime.getTimezoneOffset() * 60000)
-    ); // Convert to ISO string in local time
+    const currentLocalTime = new Date(currentDateTime.getTime() - (currentDateTime.getTimezoneOffset() * 60000)); // Convert to ISO string in local time
     currentLocalTime.setHours(currentLocalTime.getHours() + 1);
     const taskData = {
       ...values,
@@ -162,7 +171,7 @@ export default function page({
       if (!response.ok) {
         throw new Error(result.message || "Failed to create task");
       }
-
+      localStorage.removeItem("add-task-form");
       form.reset(); // Reset form fields
       router.push("/schedule"); // Redirect to schedule page
     } catch (error) {
@@ -324,6 +333,7 @@ export default function page({
         {analyzeLoading && <AnalyzeLoadingScreen />}
         {renderDialog()}
         {renderEditDialog()}
+        <InfoPopupWithProgress show={showRestoreModal} duration={3500} message="Previous form entry restored automatically." onClose={() => setShowRestoreModal(false)} />
         <BackArrow fallback="/schedule" />
         <h1 className="text-4xl font-semibold">Add New Task</h1>
         <Form {...form}>

@@ -14,7 +14,9 @@
 
 @layer base {
   :root {
-    --background: linear-gradient(to bottom, hsl(0, 0%, 100%), hsl(0, 0%, 95%));
+    --primary-background: #FFFFFF;
+    --primary-foreground: #e0e0e0;
+    --background: linear-gradient(to bottom, #FFFFFF, #e0e0e0);
     --foreground: 219 56% 17%;
     --card: 0 0% 100%;
     --div-background: hsl(0, 0%, 100%);
@@ -42,6 +44,8 @@
     --radius: 0.5rem;
   }
   .dark {
+    --primary-background: #191F29;
+    --primary-foreground: #000000;
     --background: linear-gradient(to bottom, hsl(219, 26%, 10%), hsl(0, 0%, 0%));
     --foreground: 0 0% 90%;
     --card: 219 26% 10%;
@@ -79,10 +83,10 @@
     color: hsl(var(--foreground));
   }
   .card-background {
-    background: var(--card-foreground);
+    background: var(--primary-background);
   }
   .div-background {
-    background: var(--div-background);
+    background: var(--primary-foreground);
   }
   .outer-layout {
     @apply flex flex-col gap-12 w-full h-screen overflow-y-auto;

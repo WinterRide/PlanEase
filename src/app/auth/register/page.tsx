@@ -20,7 +20,7 @@ import { z } from "zod";
 import { useEffect, useState, Suspense } from "react";
 import { useUser } from "@/UserProvider";
 import { auth, db } from "@/lib/firebase";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 
 const formSchema = z
@@ -52,7 +52,6 @@ export default function Page({
 
   // Use searchParams to get the redirect path
   const redirectPath = searchParams.redirect || "/";
-
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -64,7 +63,10 @@ export default function Page({
   });
 
   useEffect(() => {
-    if (user !== null && isLoaded) {
+    if (!isLoaded) return;
+    if (user && !user.emailVerified) return;
+
+    if (user) {
       router.push(redirectPath);
     }
   }, [user, isLoaded, router, redirectPath]);
@@ -83,16 +85,23 @@ export default function Page({
         email,
         password
       );
-      const uid = userCredentials.user.uid;
+
+      const user = userCredentials.user;
+
+      // 1️⃣ Save user document
       const userData = {
-        email: userCredentials.user.email,
+        email: user.email,
         name,
         phoneNumber: "",
         plan: "free",
         photoUrl: "",
+        emailVerified: false,
       };
-      await setDoc(doc(db, "users", uid), userData);
-      router.replace("/");
+
+      await setDoc(doc(db, "users", user.uid), userData);
+      await sendEmailVerification(user);
+      router.replace("/auth/verify-email");
+
     } catch (error) {
       if (error instanceof Error) {
         console.log(error.message);
@@ -100,6 +109,7 @@ export default function Page({
       }
     }
   }
+
   const registrationAvailable = true;
 
   if (!registrationAvailable) {

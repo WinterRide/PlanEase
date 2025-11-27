@@ -17,8 +17,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation"; // Updated import
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -48,13 +48,7 @@ export default function Page({
     },
   });
 
-  // Redirect the user if already logged in
-  useEffect(() => {
-    if (user !== null && isLoaded) {
-      const redirectPath = searchParams.redirect || "/"; // Accessing `redirect` directly
-      router.push(redirectPath);
-    }
-  }, [user, isLoaded]);
+  // REMOVED: The useEffect that was redirecting authenticated users away
 
   // Handle form submission and authentication
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -64,7 +58,8 @@ export default function Page({
       const response = await signInWithEmailAndPassword(auth, email, password);
       if (response) {
         console.log("Login successful!", response);
-        router.replace("/");
+        const redirectPath = searchParams.redirect || "/";
+        router.replace(redirectPath);
       }
     } catch (error) {
       if (error instanceof Error) {

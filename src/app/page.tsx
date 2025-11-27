@@ -82,7 +82,6 @@ useEffect(() => {
   setTasksUpcoming(
     tasks.filter((task) => {
       const taskDate = toLocalDate(new Date(task.startTask))
-      console.log(taskDate)
       return (
         (isSameDay(taskDate, today) && !task.isCompleted) ||
         (isDateEarlier(taskDate, today) && !task.isCompleted)
