@@ -26,15 +26,7 @@ import { useRouter } from "next/navigation";
 
 export default function page() {
   const router = useRouter();
-  const languages = [
-    { name: "English", code: "en" },
-    { name: "Bahasa Indonesia", code: "id" },
-  ];
-
-  const [currentLanguage, setCurrentLanguage] = useState(languages[0]);
-
   const themes = ["light", "dark", "system"];
-
   const { setTheme, theme: currentTheme } = useTheme();
 
   return (
@@ -67,36 +59,9 @@ export default function page() {
             Daily Notifications
             <Switch />
           </CustomButton>
-          <CustomButton noAction>
-            Deadline Notifications
-            <Switch />
-          </CustomButton>
-          <CustomButton noAction>
-            Other Notifications
-            <Switch />
-          </CustomButton>
         </Section>
         <Section title="Others" titleIcon={<MinusSquare size={28} />}>
           <Accordion type="single" collapsible>
-            <AccordionItem value="item-1" className="border-b-0">
-              <AccordionTrigger className="group hover:text-foreground !no-underline text-base sm:text-lg text-muted font-medium flex items-center justify-between px-1">
-                Language
-              </AccordionTrigger>
-              <AccordionContent className="pl-4 w-full border-b">
-                {languages.map((lang) => (
-                  <CustomButton
-                    key={lang.code}
-                    onClick={() => setCurrentLanguage(lang)}
-                    className={cn(
-                      "w-full hover:text-foreground",
-                      currentLanguage.code === lang.code && "text-foreground"
-                    )}
-                  >
-                    {lang.name}
-                  </CustomButton>
-                ))}
-              </AccordionContent>
-            </AccordionItem>
             <AccordionItem value="item-2" className="border-b-0">
               <AccordionTrigger className="group hover:text-foreground !no-underline text-base sm:text-lg text-muted font-medium flex items-center justify-between px-1">
                 Theme

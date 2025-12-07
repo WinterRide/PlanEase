@@ -30,7 +30,7 @@ export function OverDeadlineTaskModal({ tasks, onClose }: Props) {
 
   return (
     <div className="absolute outer-layout justify-center items-center bg-black/50 backdrop-blur">
-      <div className="flex flex-col lg:w-[760px] md:w-[600px] w-[400px] h-[500px] rounded-lg div-background p-8 gap-4">
+      <div className="flex flex-col lg:w-[760px] md:w-[600px] w-[400px] h-[500px] rounded-lg bg-[var(--primary-background)] p-8 gap-4">
         <h2 className="text-4xl font-bold">Time to Tidy Up!</h2>
         <p>Some tasks have been overdue for more than 7 days. Select the ones you want to keep.</p>
         <div className="w-full h-full border-2 rounded-lg p-4">
@@ -41,7 +41,6 @@ export function OverDeadlineTaskModal({ tasks, onClose }: Props) {
                 </label>
             ))}
         </div>
-        
 
         <button onClick={handleConfirm} className="mt-auto bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
           Confirm

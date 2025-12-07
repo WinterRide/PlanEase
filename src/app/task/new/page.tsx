@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/popover";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon, CircleHelp, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import Image from "next/image";
@@ -33,40 +33,53 @@ import { useRouter } from "next/navigation";
 import LoadingScreen from "@/components/LoadingScreen";
 import AnalyzeLoadingScreen from "@/components/AnalyzeLoadingScreen";
 import InfoPopupWithProgress from "@/components/InfoPopupWithProgress";
+import { roundToNextHour, toLocalDate } from "@/Controller/DateController";
+import { requestNotificationPermission } from "@/lib/firebase";
 
-const formSchema = z
-  .object({
+const formSchema = z.object({
     name: z.string().trim().min(3).max(255),
     deadline: z.date(),
     startTime: z.date(),
     time: z.coerce.number().min(1).max(24),
     details: z.string().optional(),
     groupId: z.number().optional().default(0), // Updated to include groupId
-  })
-  .strict();
+  }).strict();
 
 export default function page() {
   const router = useRouter();
   const { user } = useUser();
   const userId = user?.uid;
+
+  // General use states
   const [loading, setLoading] = useState(false);
   const [analyzeLoading, setAnalyzeLoading] = useState(false);
   const [showStartTime, setShowStartTime] = useState(false);
   const [showExpectedTime, setShowExpectedTime] = useState(true);
+
+  // AI generated time use states
   const [showDialog, setShowDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [dialogPromiseResolve, setDialogPromiseResolve] = useState<((value: number) => void) | null>(null);
   const [generatedTime, setGeneratedTime] = useState(1);
+
+  // Autosaves feature use states
   const [showRestoreModal, setShowRestoreModal] = useState(false);
+  const allowAutoSave = useRef(true)
+
+  const [fcmToken, setFcmToken] = useState<string | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("add-task-form");
-    if (saved) {
-      form.reset(JSON.parse(saved));
-      setShowRestoreModal(true);
-    }
+    // Request notification permission on mount
+    requestNotificationPermission().then((token) => {
+      if (token) {
+        setFcmToken(token);
+      } else {
+        console.warn("Could not get FCM token");
+      }
+    });
   }, []);
-  
+
+  // Form default entry
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -75,116 +88,131 @@ export default function page() {
       startTime : new Date(),
       time: 1,
       details: "",
-      groupId: 0, // Make sure this is included in default values
+      groupId: 0, // Initiate groupID to 0 in assumption the task doesn't belong to any task grouping
     },
   });
 
+  // Attempt to checks for any saved data input
+  useEffect(() => {
+    const saved = localStorage.getItem("add-task-form");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const fixedValues = {
+        ...parsed,
+        deadline: parsed.deadline ? new Date(parsed.deadline) : new Date(),
+        startTime: parsed.startTime ? new Date(parsed.startTime) : new Date(),
+      };
+      form.reset(fixedValues);
+      setShowRestoreModal(true);
+    }
+  }, []);
+
+  // Form watcher for autosave feature
   useEffect(() => {
     const subscription = form.watch((value) => {
-      localStorage.setItem("add-task-form", JSON.stringify(value));
+      if (allowAutoSave.current) {
+        localStorage.setItem("add-task-form", JSON.stringify(value));
+      }
     });
     return () => subscription.unsubscribe();
   }, [form.watch]);
 
-  let localGeneratedTime = 2;
-
-  type Message = {
-    role: "user" | "assistant";
-    content: string;
-  };
-
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    setLoading(true);
-
-    if (!showExpectedTime) {
-      if (values.details == ""){
-        alert("You need to fill the task details to use the 'Automate Task Time Feature'")
-        setLoading(false);
-        return;
-      }
-      setLoading(false)
-      setAnalyzeLoading(true)
-      const userMessage: Message = { role: "user", content: `Task Name: ${values.name}, Task Details: ${values.details}` };
-      const updatedMessages = [userMessage];
-
-      try {
-        const response = await fetch("/api/getRestrictedTimeAI", {
-          method: "POST",
-          body: JSON.stringify({ messages: updatedMessages}),
-        });
-    
-        if (!response.ok) {
-          throw new Error('Failed to fetch from the server');
-        }
-    
-        const result = await response.json();
-        const time: Message = result.choices[0].message.content;
-        if (!isNaN(Number(time))) {
-          localGeneratedTime = Math.ceil(Number(time));
-        } else {
-            console.error("Task details aren't analyzable, please modify your task details or manually input the task expected time");
-        }
-      } catch (error) {
-        console.error("Error submitting task:", error);
-        alert("Error submitting task: " + (error instanceof Error ? error.message : "Unexpected error occurred"));
-      }
-      setAnalyzeLoading(false)
-      setGeneratedTime(localGeneratedTime) // For user confirmation
-      setLoading(false)
-      const userConfirmed = await showDialogAndWaitForConfirmation();
-      if (userConfirmed == 0) {
-        setLoading(false);
-        return;
-      } else if (userConfirmed != 0){
-        localGeneratedTime = userConfirmed;
-      }
+  // Automatically generates expected time by AI
+  type Message = {role: "user" | "assistant", content: string};
+  async function generateAIExpectedTime(taskName: string, taskDetails: string | undefined) {
+    //  Check if the description is empty or not
+    if (taskDetails === "") {
+      alert("You need to fill the task details to use the 'Automate Task Time Feature'");
+      return null; 
     }
-    
+    // Ask AI to analyze
+    setAnalyzeLoading(true);
+    const userMessage: Message = { role: "user", content: `Task Name: ${taskName}, Task Details: ${taskDetails}` };
+    try {
+      // Check response
+      const response = await fetch("/api/getRestrictedTimeAI", {method: "POST", body: JSON.stringify({ messages: [userMessage] })});
+      if (!response.ok) {
+        throw new Error("Failed to fetch from the server");
+      }
+
+      // Normalize results
+      const result = await response.json();
+      const timeContent = result.choices[0].message.content;
+      let localGeneratedTime = Number(timeContent);
+      if (isNaN(localGeneratedTime) || localGeneratedTime == 0) {
+        alert("Task details aren't analyzable. Modify details or input manually.");
+        return null;
+      }
+      localGeneratedTime = Math.ceil(localGeneratedTime);
+      setAnalyzeLoading(false);
+      setGeneratedTime(localGeneratedTime); // For confirmation dialog
+
+      // Ask user to confirm/edit the generated time
+      const userConfirmed = await showDialogAndWaitForConfirmation();
+      if (userConfirmed === 0) {
+        return null; // User cancelled
+      }
+      return userConfirmed !== 0 ? userConfirmed : localGeneratedTime;
+
+    } catch (error) {
+      console.error("Error submitting task:", error);
+      alert("Error submitting task: " + (error instanceof Error ? error.message : "Unexpected error"));
+      return null;
+    }
+  }
+
+  // Add task function
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    // If users decided to use "Automate Task Estimation Time", then attempt to automatically generate the expectedtime based on task details
+    let generatedTime = 1
+    if (!showExpectedTime) {
+      const aiTime = await generateAIExpectedTime(values.name, values.details);
+      if (aiTime === null) {
+          setLoading(false);
+          setAnalyzeLoading(false);
+          return;
+        }
+        generatedTime = aiTime
+    }
+
+    setLoading(true);
     // Convert the deadline to local time string
-    const localDeadline = new Date(values.deadline.getTime() - values.deadline.getTimezoneOffset() * 60000);
-    const currentDateTime = new Date(); // Local time
-    const currentLocalTime = new Date(currentDateTime.getTime() - (currentDateTime.getTimezoneOffset() * 60000)); // Convert to ISO string in local time
-    currentLocalTime.setHours(currentLocalTime.getHours() + 1);
     const taskData = {
       ...values,
-      startTime : showStartTime ? values.startTime : currentLocalTime,
-      deadline: localDeadline,
+      startTime : showStartTime ? roundToNextHour(toLocalDate(values.startTime)) : roundToNextHour(toLocalDate(new Date())),
+      deadline: toLocalDate(values.deadline),
       userId,
-      dateNow: currentLocalTime,
-      time: showExpectedTime == false ? localGeneratedTime : values.time,
+      time: showExpectedTime == false ? generatedTime : values.time,
+      fcmToken: fcmToken || undefined
     };
-
-    console.log("Task added with expected time ", taskData.time)
-
-    // Add Task Api
+    // Forward the entry into the API
     try {
+      // Send response
       const response = await fetch("/api/addTask", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: {"Content-Type": "application/json"},
         body: JSON.stringify(taskData),
       });
-
+      // Check response
       const result = await response.json();
       console.log("Server response:", result);
       if (!response.ok) {
         throw new Error(result.message || "Failed to create task");
       }
-      localStorage.removeItem("add-task-form");
+      // Final action
+      allowAutoSave.current = false // Temporary disables the form watcher
+      localStorage.removeItem("add-task-form"); // Delete all saved entry
       form.reset(); // Reset form fields
+      allowAutoSave.current = true // Enable back the form watcher
       router.push("/schedule"); // Redirect to schedule page
     } catch (error) {
       console.error("Error submitting task:", error);
-      alert(
-        "Error submitting task: " +
-          (error instanceof Error ? error.message : "Unexpected error occurred")
-      ); // Show error message
+      alert("Error submitting task: " + (error instanceof Error ? error.message : "Unexpected error occurred"));
     }
-
     setLoading(false);
   }
   
+  // Handles the ai generated time confirmation by user
   const handleDialogConfirm = () => {
     const checkTime = generatedTime == 0 ? false : true;
     if (!checkTime) {
@@ -205,11 +233,13 @@ export default function page() {
     }
   };
 
+  // Handles the custom time after ai generated time
   const handleDialogEdit = () => {
     setShowDialog(false); // Hide the dialog
     setShowEditDialog(true);
   };
   
+  // Cancel out the ai generated time insertion
   const handleDialogCancel = () => {
     setShowDialog(false); // Hide the dialog
     if (dialogPromiseResolve) {
@@ -218,6 +248,7 @@ export default function page() {
     }
   };
 
+  // Cancel out the custom time insertion after ai generated time
   const handleDialogEditCancel = () => {
     setShowEditDialog(false); // Hide the dialog
     if (dialogPromiseResolve) {
@@ -226,6 +257,7 @@ export default function page() {
     }
   };
   
+  // Master ai generated time dialog
   const showDialogAndWaitForConfirmation = (): Promise<number> => {
     setShowDialog(true); // Show the dialog
     return new Promise((resolve) => {
@@ -233,9 +265,9 @@ export default function page() {
     });
   };
 
+  // Master dialog
   const renderDialog = () => {
     if (!showDialog) return null; // If dialog is not visible, return null
-
     return (
       <>
         {/* Backdrop */}
@@ -273,6 +305,7 @@ export default function page() {
     );
   };
 
+  // Custom time dialog
   const renderEditDialog = () => {
     if (!showEditDialog) return null; // If dialog is not visible, return null
   
@@ -406,10 +439,10 @@ export default function page() {
                             min={0}
                             max={23}
                             className="w-16"
+                            value={field.value ? field.value.getHours() : ""}
                             onChange={(e) => {
                               const value = Number(e.target.value);
                               if (!isNaN(value) && field.value) {
-                                // Ensure field.value is defined
                                 const newDate = new Date(field.value);
                                 newDate.setHours(value);
                                 field.onChange(newDate);
@@ -422,6 +455,7 @@ export default function page() {
                             min={0}
                             max={59}
                             className="w-16"
+                            value={field.value ? field.value.getMinutes() : ""}
                             onChange={(e) => {
                               const value = Number(e.target.value);
                               if (!isNaN(value) && field.value) {
@@ -503,6 +537,7 @@ export default function page() {
                                   min={0}
                                   max={23}
                                   className="w-16"
+                                  value={field.value ? field.value.getHours() : ""}
                                   onChange={(e) => {
                                     const value = Number(e.target.value);
                                     if (!isNaN(value) && field.value) {
@@ -518,6 +553,7 @@ export default function page() {
                                   min={0}
                                   max={59}
                                   className="w-16"
+                                  value={field.value ? field.value.getMinutes() : ""}
                                   onChange={(e) => {
                                     const value = Number(e.target.value);
                                     if (!isNaN(value) && field.value) {

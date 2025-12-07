@@ -16,6 +16,8 @@ import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { getAuth, reauthenticateWithCredential, EmailAuthProvider, updatePassword } from "firebase/auth";
+
 
 const formSchema = z
   .object({
@@ -40,6 +42,50 @@ export default function page() {
   // ! firebase update disini
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const { oldPassword, newPassword, confirmPassword } = values;
+
+    // Check matching
+    if (newPassword !== confirmPassword) {
+      form.setError("confirmPassword", {
+        message: "New password and confirmation do not match",
+      });
+      return;
+    }
+
+    const auth = getAuth();
+    const user = auth.currentUser;
+
+    if (!user || !user.email) {
+      alert("User is not logged in.");
+      return;
+    }
+
+    try {
+      // Reauthenticate
+      const credential = EmailAuthProvider.credential(user.email, oldPassword);
+      await reauthenticateWithCredential(user, credential);
+
+      // Update password
+      await updatePassword(user, newPassword);
+
+      alert("Password updated successfully!");
+
+    } catch (error: any) {
+      console.error("Error updating password:", error);
+
+      if (error.code === "auth/invalid-credential") {
+        form.setError("oldPassword", {
+          message: "Old password is incorrect",
+        });
+      } else if (error.code === "auth/weak-password") {
+        form.setError("newPassword", {
+          message: "Password is too weak",
+        });
+      } else if (error.code === "auth/requires-recent-login") {
+        alert("Your session is too old. Please log in again.");
+      } else {
+        alert("Failed to update password. Please try again.");
+      }
+    }
   }
 
   return (

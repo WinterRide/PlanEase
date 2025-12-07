@@ -92,9 +92,7 @@ export default function Page({
       const userData = {
         email: user.email,
         name,
-        phoneNumber: "",
         plan: "free",
-        photoUrl: "",
         emailVerified: false,
       };
 

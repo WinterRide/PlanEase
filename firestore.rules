@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tasks/{userId} {
+      allow read, write: if true; // Temporarily open
+    }
+    
+    match /taskNotifications/{notificationId} {
+      allow read, write: if true; // Temporarily open
+    }
+
+    match /taskGroups/{groupId} {
+      allow read, write: if true; // Temporarily open
+    }
+
+    match /users/{groupId} {
+      allow read, write: if true; // Temporarily open
+    }
+
+    match /userNotificationSettings/{userNotificationSettingsID} {
+      allow read, write: if true; // Temporarily open
+    }
+  }
+}

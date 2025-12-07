@@ -13,3 +13,15 @@ export function toLocalDate(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000);
 }
 
+export function roundToNextHour(date: Date) {
+  const d = new Date(date);
+
+  d.setMinutes(0);
+  d.setSeconds(0);
+  d.setMilliseconds(0);
+
+  // Add 1 hour
+  d.setHours(d.getHours() + 1);
+
+  return d;
+}

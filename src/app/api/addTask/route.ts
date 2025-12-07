@@ -1,6 +1,6 @@
 import { db } from "@/lib/firebase";
 import { Task } from "@/types/task";
-import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { arrayUnion, doc, getDoc, setDoc, updateDoc, collection, addDoc, Timestamp } from "firebase/firestore";
 import { NextResponse } from "next/server";
 
 // Restricted Time Slots
@@ -23,7 +23,8 @@ interface AllocationResult {
 
 export async function POST(req: Request) {
   try {
-    const {userId, name, deadline, time, details = "", groupId, startTime} = await req.json();
+    const {userId, name, deadline, time, details = "", groupId, startTime, fcmToken} = await req.json();
+    
     if (!userId || !name || !deadline || !time || !startTime) {
       console.error("Missing required fields:", {userId, name, deadline, time, details});
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
@@ -41,15 +42,23 @@ export async function POST(req: Request) {
 
     if (userDocSnapshot.exists()) {
       existingTasks = userDocSnapshot.data().tasks || [];
-
       const maxId = existingTasks.reduce((max: number, task: Task) => {
         const taskIdAsNumber = parseInt(task.id, 10);
         return Math.max(max, taskIdAsNumber);
       }, 0);
-
       newTaskId = (maxId + 1).toString();
     } else {
       newTaskId = "1";
+    }
+
+    // Check if a task with the same name already exists
+    const duplicateTask = existingTasks.find((task: Task) => task.name === name);
+    if (duplicateTask) {
+      console.error("Task name already exists:", name);
+      return NextResponse.json(
+        { message: `A task with the name "${name}" already exists! Please use a different task name.` },
+        { status: 400 }
+      );
     }
 
     const timeslot: AllocationResult = allocateTimeSlots(
@@ -76,6 +85,7 @@ export async function POST(req: Request) {
       isCompleted: false,
     }));
 
+    // Add tasks to your existing structure
     if (userDocSnapshot.exists()) {
       await updateDoc(userDocRef, {
         tasks: arrayUnion(...tasksToAdd),
@@ -84,6 +94,24 @@ export async function POST(req: Request) {
       await setDoc(userDocRef, {
         tasks: tasksToAdd,
       });
+    }
+
+    // Create notification tasks in a separate collection for each segment
+    // This is for the Cloud Function to pick up
+    if (fcmToken) {
+      const notificationPromises = timeslot.slots.map(async (segment) => {
+        // Convert segment.start back to UTC if it was converted to local
+        const utcStartTime = new Date(segment.start.getTime() + segment.start.getTimezoneOffset() * 60000);
+        await addDoc(collection(db, "taskNotifications"), {
+          userId,
+          taskName: name,
+          startTime: Timestamp.fromDate(utcStartTime),
+          notified: false,
+          fcmToken,
+          createdAt: Timestamp.now(),
+        });
+      });
+      await Promise.all(notificationPromises);
     }
 
     return NextResponse.json({ message: "Tasks added successfully" });
