@@ -72,6 +72,7 @@ export default function page() {
     // Request notification permission on mount
     requestNotificationPermission().then((token) => {
       if (token) {
+        console.log(token)
         setFcmToken(token);
       } else {
         console.warn("Could not get FCM token");
