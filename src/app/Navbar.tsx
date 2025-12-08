@@ -14,8 +14,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import {
-  redirect,
-  RedirectType,
   usePathname,
   useRouter,
 } from "next/navigation";
@@ -76,12 +74,12 @@ export function DesktopNavbar() {
         <Image src="/logo.png" width={48} height={48} alt="logo" />
         <nav className="flex items-center gap-4">
           <Link href="/">
-            <Button className="text-base" variant="link">
+            <Button className={`text-base ${pathname === "/" ? "font-bold border-b-4 border-green-200" : ""}`} variant="link">
               Home
             </Button>
           </Link>
           <Link href="/schedule">
-            <Button className="text-base" variant="link">
+            <Button className={`text-base ${pathname === "/schedule" ? "font-bold border-b-4 border-green-200" : ""}`} variant="link">
               Schedule
             </Button>
           </Link>
