@@ -12,6 +12,7 @@ import fetchTasks from "@/lib/fetchTasks";
 import LoadingScreen from "@/components/LoadingScreen";
 import { fetchTaskGroups } from "@/lib/fetchTaskGroups";
 import { toLocalDate } from "@/Controller/DateController";
+import { calculateMetrics } from "@/Controller/TaskController";
 
 export default function Home() {
   const { user, userInfo, isLoaded } = useUser();
@@ -68,7 +69,7 @@ export default function Home() {
     setLoading(false);
   }
 
-  useEffect(() => {
+useEffect(() => {
   setStats({ completion: 100, efficiency: 25, productivity: 50 });
   getTaskData();
   getTaskGroupData();
@@ -76,18 +77,22 @@ export default function Home() {
 
 // Run WHEN tasks are loaded
 useEffect(() => {
-  if (tasks.length === 0) return;
+  if (tasks.length !== 0) {
+    const today = new Date();
+    setTasksUpcoming(
+      tasks.filter((task) => {
+        const taskDate = toLocalDate(new Date(task.startTask))
+        return (
+          (isSameDay(taskDate, today) && !task.isCompleted) ||
+          (isDateEarlier(taskDate, today) && !task.isCompleted)
+        );
+      })
+    );
+  }
 
-  const today = new Date();
-  setTasksUpcoming(
-    tasks.filter((task) => {
-      const taskDate = toLocalDate(new Date(task.startTask))
-      return (
-        (isSameDay(taskDate, today) && !task.isCompleted) ||
-        (isDateEarlier(taskDate, today) && !task.isCompleted)
-      );
-    })
-  );
+  const metrics = calculateMetrics(tasks);
+  setStats(metrics);
+
 }, [tasks]);
 
   if (loading){
