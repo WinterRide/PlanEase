@@ -12,6 +12,7 @@ export const fakeTasks: Task[] = [
     endTask: new Date("2024-10-05 16:59:59"),
     isCompleted: false,
     groupId: "1",
+    completedAt: new Date("2024-10-05 16:59:59")
   },
   {
     id: "1",
@@ -23,6 +24,7 @@ export const fakeTasks: Task[] = [
     endTask: new Date("2024-10-05 16:59:59"),
     isCompleted: false,
     groupId: "1",
+    completedAt: new Date("2024-10-05 16:59:59")
   },
   {
     id: "2",
@@ -34,6 +36,7 @@ export const fakeTasks: Task[] = [
     endTask: new Date("2024-10-06 12:00:00"),
     isCompleted: false,
     groupId: "1",
+    completedAt: new Date("2024-10-05 16:59:59")
   },
   {
     id: "3",
@@ -45,6 +48,7 @@ export const fakeTasks: Task[] = [
     endTask: new Date("2024-10-07 10:30:00"),
     isCompleted: false,
     groupId: "2",
+    completedAt: new Date("2024-10-05 16:59:59")
   },
   {
     id: "4",
@@ -56,6 +60,7 @@ export const fakeTasks: Task[] = [
     endTask: new Date("2024-10-04 23:59:00"),
     isCompleted: false,
     groupId: "2",
+    completedAt: new Date("2024-10-05 16:59:59")
   },
   {
     id: "5",
@@ -67,6 +72,7 @@ export const fakeTasks: Task[] = [
     endTask: new Date("2024-10-04 22:30:00"),
     isCompleted: false,
     groupId: "2",
+    completedAt: new Date("2024-10-05 16:59:59")
   },
   {
     id: "6",
@@ -78,6 +84,7 @@ export const fakeTasks: Task[] = [
     endTask: new Date("2024-10-04 19:00:00"),
     isCompleted: true,
     groupId: "2",
+    completedAt: new Date("2024-10-05 16:59:59")
   },
   {
     id: "7",
@@ -89,6 +96,7 @@ export const fakeTasks: Task[] = [
     endTask: new Date("2024-10-04 18:00:00"),
     isCompleted: true,
     groupId: "2",
+    completedAt: new Date("2024-10-05 16:59:59")
   },
 ];
 
