@@ -25,3 +25,11 @@ export function roundToNextHour(date: Date) {
 
   return d;
 }
+
+export function isSameDay(date1: Date, date2: Date) {
+    return date1.toDateString() === date2.toDateString();
+  };
+
+export function isDateEarlier(date1: Date, date2: Date) {
+  return date1.getTime() <= date2.getTime();
+};

@@ -83,6 +83,7 @@ export async function POST(req: Request) {
       description: details,
       groupId,
       isCompleted: false,
+      completedAt: segment.end.toISOString()
     }));
 
     // Add tasks to your existing structure

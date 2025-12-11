@@ -10,4 +10,5 @@ export type Task = {
   deadline: Date;
   groupId?: string;
   isCompleted: boolean;
+  completedAt: Date;
 };

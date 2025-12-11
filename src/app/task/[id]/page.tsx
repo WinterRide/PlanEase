@@ -33,6 +33,7 @@ import { db } from "@/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { useUser } from "@/UserProvider";
 import LoadingScreen from "@/components/LoadingScreen";
+import { toLocalDate } from "@/Controller/DateController";
 
 const formSchema = z
   .object({
@@ -199,6 +200,7 @@ export default function page() {
     const taskData = {
       userId,
       task,
+      timeCompleted: toLocalDate(new Date())
     };
 
     try {

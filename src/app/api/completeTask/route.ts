@@ -5,10 +5,10 @@ import { NextResponse } from "next/server";
 
 export async function PUT(req: Request) {
     try {
-        const { userId, task } = await req.json();
+        const { userId, task, timeCompleted } = await req.json();
 
         // Check for missing required fields
-        if (!userId || !task ) {
+        if (!userId || !task || !timeCompleted ) {
             return NextResponse.json(
                 { message: "Missing required fields" },
                 { status: 400 }
@@ -39,7 +39,8 @@ export async function PUT(req: Request) {
                 // Find the task that matches the id and update the name, details, and deadline
                 return {
                     ...existingTask,
-                   isCompleted: !existingTask.isCompleted
+                   isCompleted: !existingTask.isCompleted,
+                   completedAt: timeCompleted
                 };
             }
             return existingTask; // Leave non-matching tasks unchanged

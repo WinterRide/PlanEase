@@ -11,8 +11,9 @@ import { redirect } from "next/navigation";
 import fetchTasks from "@/lib/fetchTasks";
 import LoadingScreen from "@/components/LoadingScreen";
 import { fetchTaskGroups } from "@/lib/fetchTaskGroups";
-import { toLocalDate } from "@/Controller/DateController";
+import { isDateEarlier, toLocalDate } from "@/Controller/DateController";
 import { calculateMetrics } from "@/Controller/TaskController";
+import { isSameDay } from "date-fns";
 
 export default function Home() {
   const { user, userInfo, isLoaded } = useUser();
@@ -22,18 +23,6 @@ export default function Home() {
   const [stats, setStats] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const userId = user?.uid;
-
-  // Helper function to compare two dates (ignore the time)
-  const isSameDay = (date1: Date, date2: Date) => {
-    return date1.toDateString() === date2.toDateString();
-  };
-
-  const isDateEarlier = (date1: Date, date2: Date) => {
-    const localDate = new Date(
-      date1.getTime() + date1.getTimezoneOffset() * 60000
-    );
-    return localDate.getTime() <= date2.getTime();
-  };
 
   async function getTaskData() {
     setLoading(true);
@@ -70,18 +59,17 @@ export default function Home() {
   }
 
 useEffect(() => {
-  setStats({ completion: 100, efficiency: 25, productivity: 50 });
   getTaskData();
   getTaskGroupData();
 }, [user?.uid]);
 
 // Run WHEN tasks are loaded
 useEffect(() => {
+  const today = toLocalDate(new Date());
   if (tasks.length !== 0) {
-    const today = new Date();
     setTasksUpcoming(
       tasks.filter((task) => {
-        const taskDate = toLocalDate(new Date(task.startTask))
+        const taskDate = task.startTask
         return (
           (isSameDay(taskDate, today) && !task.isCompleted) ||
           (isDateEarlier(taskDate, today) && !task.isCompleted)
@@ -90,7 +78,7 @@ useEffect(() => {
     );
   }
 
-  const metrics = calculateMetrics(tasks);
+  const metrics = calculateMetrics(tasks, today);
   setStats(metrics);
 
 }, [tasks]);

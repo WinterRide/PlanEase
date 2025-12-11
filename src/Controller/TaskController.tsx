@@ -1,30 +1,4 @@
 import { Task } from "@/types/task";
-import { startOfDay, endOfDay, max, min } from "date-fns";
-
-function getMasterId(taskId: string) {
-  return taskId.split("-")[0];
-}
-
-export function getMasterTasks(rawTasks: Task[]) {
-  const masterMap: Record<string, string[]> = {};
-  const masterTasks: Task[] = [];
-
-  rawTasks.forEach((task) => {
-    const masterId = task.id.split("-")[0];
-
-    if (!masterMap[masterId]) {
-      masterMap[masterId] = [];
-      masterTasks.push({
-        ...task,
-        id: masterId, // override to master ID
-      });
-    }
-
-    masterMap[masterId].push(task.id);
-  });
-
-  return { masterTasks, masterMap };
-}
 
 export type Metrics = {
   completion: number;
@@ -32,109 +6,42 @@ export type Metrics = {
   productivity: number;
 };
 
-export function calculateMetrics(tasks: Task[]): Metrics {
-  const now = new Date();
-  const todayStart = startOfDay(now);
-  const todayEnd = endOfDay(now);
+export function calculateMetrics(tasks: Task[], now: Date): Metrics {
+  if (tasks.length === 0) {
+    return { completion: 0, efficiency: 0, productivity: 0 };
+  }
 
-  // ----------------------------------------------------
-  // 1. COMPLETION
-  // ----------------------------------------------------
+  // COMPLETION ACCURACY
   const totalTasks = tasks.length;
+  const completedOnTime = tasks.filter(t => t.isCompleted && t.completedAt <= t.endTask).length;
+  const completion =(completedOnTime / totalTasks) * 100;
+
+  // TIME EFFICIENCY
   const completedTasks = tasks.filter(t => t.isCompleted).length;
+  const efficiency = completedTasks === 0 ? 0 : (completedOnTime / completedTasks) * 100;
 
-  const completion =
-    totalTasks === 0 ? 100 : (completedTasks / totalTasks) * 100;
+  // DAILY PRODUCTIVITY
+  const WORK_MINUTES = 11 * 60;
+  const startOfDay = new Date(now);
+  startOfDay.setHours(0, 0, 0, 0);
+  const endOfDay = new Date(now);
+  endOfDay.setHours(23, 59, 59, 999);
 
-  // ----------------------------------------------------
-  // 2. EFFICIENCY
-  // ----------------------------------------------------
-
-  // 2A. TIME ACCURACY
-  const timeScores: number[] = [];
-
-  tasks.forEach(task => {
-    let score = 0;
-
-    const expected = task.expectedTime; // minutes or hours
-    const actual =
-      (task.endTask.getTime() - task.startTask.getTime()) / (1000 * 60);
-    const elapsed =
-      (now.getTime() - task.startTask.getTime()) / (1000 * 60);
-
-    // Missed + not completed = 0%
-    if (!task.isCompleted && task.endTask < now) {
-      score = 0;
-
-    // Completed → expected/actual
-    } else if (task.isCompleted) {
-      score = expected / actual;
-
-    // Ongoing → expected/elapsed
-    } else {
-      score = expected / elapsed;
-    }
-
-    if (score > 1) score = 1; // clamp to 100%
-    timeScores.push(score * 100);
+  let minutesAssignedToday = 0;
+  const todayTasks = tasks.filter(t => {
+    const start = new Date(t.startTask);
+    const end = new Date(t.endTask);
+    return start >= startOfDay && end <= endOfDay;
   });
 
-  const timeAccuracy =
-    timeScores.length === 0
-      ? 100
-      : timeScores.reduce((a, b) => a + b, 0) / timeScores.length;
-
-  // ----------------------------------------------------
-  // 2B. DEADLINE ACCURACY
-  // ----------------------------------------------------
-
-  const deadlineScores: number[] = tasks.map(task => {
-    // Task completed & before deadline → 100%
-    if (task.isCompleted && task.endTask <= task.deadline) return 100;
-
-    // Missed deadline & not completed → 0%
-    if (!task.isCompleted && task.endTask < now && task.endTask < task.deadline)
-      return 0;
-
-    // Completed but late → partial score
-    if (task.isCompleted && task.endTask > task.deadline) return 50;
-
-    // Ongoing item → neutral 80%
-    return 80;
+  todayTasks.forEach(t => {
+    const start = new Date(t.startTask);
+    const end = new Date(t.endTask);
+    minutesAssignedToday += (end.getTime() - start.getTime()) / 60000;
   });
 
-  const deadlineAccuracy =
-    deadlineScores.length === 0
-      ? 100
-      : deadlineScores.reduce((a, b) => a + b, 0) / deadlineScores.length;
+  const productivity = (minutesAssignedToday / WORK_MINUTES) * 100;
 
-  // Final efficiency: 50% time accuracy, 50% deadline accuracy
-  const efficiency = timeAccuracy * 0.5 + deadlineAccuracy * 0.5;
-
-  // ----------------------------------------------------
-  // 3. PRODUCTIVITY (Daily Busyness)
-  // ----------------------------------------------------
-
-  const WORKING_MINUTES = 12 * 60; // Based on your restricted time logic
-
-  let workedMinutesToday = 0;
-
-  tasks.forEach(task => {
-    const start = max([task.startTask, todayStart]);
-    const end = min([task.endTask, todayEnd]);
-
-    if (end > start) {
-      workedMinutesToday +=
-        (end.getTime() - start.getTime()) / (1000 * 60);
-    }
-  });
-
-  const productivity =
-    (workedMinutesToday / WORKING_MINUTES) * 100;
-
-  // ----------------------------------------------------
-  // FINAL METRICS
-  // ----------------------------------------------------
   return {
     completion: Math.round(completion),
     efficiency: Math.round(efficiency),
