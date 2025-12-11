@@ -151,7 +151,7 @@ export function CompletionChart({
               fill: "var(--color-inefficient)",
             },
           ]}
-          label="Time Efficiency"
+          label="On-Time Completion Rate"
         />
         <StatChart
           config={{

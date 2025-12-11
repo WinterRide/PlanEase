@@ -1,5 +1,31 @@
 import { Task } from "@/types/task";
 
+
+function getMasterId(taskId: string) {
+  return taskId.split("-")[0];
+}
+
+export function getMasterTasks(rawTasks: Task[]) {
+  const masterMap: Record<string, string[]> = {};
+  const masterTasks: Task[] = [];
+
+  rawTasks.forEach((task) => {
+    const masterId = task.id.split("-")[0];
+
+    if (!masterMap[masterId]) {
+      masterMap[masterId] = [];
+      masterTasks.push({
+        ...task,
+        id: masterId, // override to master ID
+      });
+    }
+
+    masterMap[masterId].push(task.id);
+  });
+
+  return { masterTasks, masterMap };
+}
+
 export type Metrics = {
   completion: number;
   efficiency: number;
@@ -15,6 +41,7 @@ export function calculateMetrics(tasks: Task[], now: Date): Metrics {
   const totalTasks = tasks.length;
   const completedOnTime = tasks.filter(t => t.isCompleted && t.completedAt <= t.endTask).length;
   const completion =(completedOnTime / totalTasks) * 100;
+  console.log(tasks[0].startTask)
 
   // TIME EFFICIENCY
   const completedTasks = tasks.filter(t => t.isCompleted).length;
