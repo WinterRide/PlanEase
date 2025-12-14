@@ -94,6 +94,7 @@ export default function Page({
         name,
         plan: "free",
         emailVerified: false,
+        fcmTokens: {}
       };
 
       await setDoc(doc(db, "users", user.uid), userData);

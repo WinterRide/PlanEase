@@ -47,47 +47,41 @@ if (typeof window !== "undefined") {
   })();
 }
 
-// Request notification permission and get FCM token
-export async function requestNotificationPermission(): Promise<string | null> {
-  try {
-    // Check if running in browser
-    if (typeof window === "undefined" || !messaging) {
-      console.log("Notifications not supported in this environment");
-      return null;
-    }
+export type NotificationPermissionResult =
+  | { status: "granted"; token: string }
+  | { status: "denied" }
+  | { status: "unsupported" };
 
-    // Check if messaging is supported
-    const supported = await isSupported();
-    if (!supported) {
-      console.log("Firebase Messaging is not supported in this browser");
-      return null;
-    }
-
-    // Request permission
-    const permission = await Notification.requestPermission();
-    
-    if (permission === "granted") {
-      console.log("Notification permission granted");
-      
-      // Get FCM token
-      const currentToken = await getToken(messaging, {
-        vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
-      });
-
-      if (currentToken) {
-        return currentToken;
-      } else {
-        console.log("No registration token available");
-        return null;
-      }
-    } else {
-      console.log("Notification permission denied");
-      return null;
-    }
-  } catch (error) {
-    console.error("Error getting notification permission:", error);
-    return null;
+export async function requestNotificationPermission(): Promise<NotificationPermissionResult> {
+  if (typeof window === "undefined") {
+    return { status: "unsupported" };
   }
+
+  const supported = await isSupported();
+  if (!supported) {
+    return { status: "unsupported" };
+  }
+
+  if (Notification.permission === "denied") {
+    return { status: "denied" };
+  }
+
+  const permission = await Notification.requestPermission();
+
+  if (permission !== "granted") {
+    return { status: "denied" };
+  }
+
+  const token = await getToken(messaging, {
+    vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
+  });
+
+  if (!token) {
+    return { status: "denied" };
+  }
+
+  return { status: "granted", token };
 }
+  
 
 export { app, auth, db, messaging };

@@ -2,30 +2,42 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as admin from "firebase-admin";
 
 admin.initializeApp();
+
 const db = admin.firestore();
+
+/* ----------------------------- TYPES ----------------------------- */
 
 interface TaskNotification {
   userId: string;
   taskName: string;
   startTime: admin.firestore.Timestamp;
   notified: boolean;
-  fcmToken: string;
   createdAt: admin.firestore.Timestamp;
 }
 
-// Retry helper
-async function sendNotificationWithRetry(message: admin.messaging.Message, retries = 2): Promise<string> {
+interface UserData {
+  fcmTokens: Record<string, boolean>; // token => enabled
+}
+
+/* ------------------------ RETRY HELPER --------------------------- */
+
+async function sendNotificationWithRetry(
+  message: admin.messaging.Message,
+  retries = 2
+): Promise<void> {
   for (let attempt = 1; attempt <= retries + 1; attempt++) {
     try {
-      return await admin.messaging().send(message);
+      await admin.messaging().send(message);
+      return;
     } catch (error) {
-      console.warn(`Attempt ${attempt} failed for ${message.data?.taskId}`, error);
+      console.warn(`⚠️ FCM attempt ${attempt} failed`, error);
       if (attempt > retries) throw error;
       await new Promise((res) => setTimeout(res, 1000));
     }
   }
-  return "";
 }
+
+/* ---------------------- SCHEDULED JOB ---------------------------- */
 
 export const checkUpcomingTasks = onSchedule(
   {
@@ -36,53 +48,118 @@ export const checkUpcomingTasks = onSchedule(
     timeoutSeconds: 540,
   },
   async () => {
+    console.log("🔔 checkUpcomingTasks started");
+
+    const now = admin.firestore.Timestamp.now();
+    const fiveMinutesLater = admin.firestore.Timestamp.fromMillis(
+      now.toMillis() + 5 * 60 * 1000
+    );
+
     try {
-      const now = admin.firestore.Timestamp.now();
-      const fiveMinutesLater = admin.firestore.Timestamp.fromMillis(now.toMillis() + 2400 * 60 * 1000);
-
-      console.log("Checking for upcoming and missed notifications...");
-
-      // Query all tasks where notified == false and startTime <= now + 5min
-      const tasksSnapshot = await db
+      const snapshot = await db
         .collection("taskNotifications")
         .where("notified", "==", false)
         .where("startTime", "<=", fiveMinutesLater)
         .get();
 
-      if (tasksSnapshot.empty) {
-        console.log("No upcoming or missed tasks found");
+      if (snapshot.empty) {
+        console.log("ℹ️ No tasks to notify");
         return;
       }
 
       const batch = db.batch();
 
-      await Promise.allSettled(
-        tasksSnapshot.docs.map(async (doc) => {
-          const task = doc.data() as TaskNotification;
-          const message: admin.messaging.Message = {
-            token: task.fcmToken,
-            data: {
-                title: "Task Reminder 🔔",
-                body: `${task.taskName} is starting soon`,
-            },
-          };
+      for (const doc of snapshot.docs) {
+        const task = doc.data() as TaskNotification;
 
-          try {
-            await sendNotificationWithRetry(message, 2);
-            console.log(`✅ Notification sent for task ${doc.id} (${task.taskName})`);
-          } catch (error) {
-            console.error(`❌ Failed to send notification for task ${doc.id}:`, error);
+        try {
+          /* 1️⃣ Load user */
+          const userSnap = await db
+            .collection("users")
+            .doc(task.userId)
+            .get();
+
+          if (!userSnap.exists) {
+            console.warn(`⚠️ User ${task.userId} not found`);
+            batch.update(doc.ref, { notified: true });
+            continue;
           }
 
-          // Mark task as notified
+          const user = userSnap.data() as UserData;
+
+          /* 2️⃣ Filter enabled tokens only */
+          const enabledTokens = Object.entries(user.fcmTokens || {})
+            .filter(([token, enabled]) => enabled === true)
+            .map(([token]) => token);
+
+          if (enabledTokens.length === 0) {
+            console.log(`🔕 No enabled devices for user ${task.userId}`);
+            batch.update(doc.ref, { notified: true });
+            continue;
+          }
+
+          /* 3️⃣ Send notification */
+          const invalidTokens: string[] = [];
+
+          for (const token of enabledTokens) {
+            const message: admin.messaging.Message = {
+              token,
+              data: {
+                title: "Task Reminder 🔔",
+                body: `${task.taskName} is starting soon`,
+              },
+            };
+
+            try {
+              await sendNotificationWithRetry(message, 2);
+            } catch (err: any) {
+              console.error("❌ Failed sending to token", err);
+              const errorCode = err?.errorInfo?.code;
+
+              // 🧹 Remove dead tokens
+              if (
+                errorCode === "messaging/registration-token-not-registered" ||
+                errorCode === "messaging/invalid-registration-token"
+              ) {
+                invalidTokens.push(token);
+              }
+            }
+          }
+
+          /* 4️⃣ Cleanup invalid tokens */
+          if (invalidTokens.length > 0) {
+            const updatedTokens = { ...user.fcmTokens };
+            for (const token of invalidTokens) {
+              delete updatedTokens[token];
+            }
+
+            await userSnap.ref.update({
+              fcmTokens: updatedTokens,
+            });
+
+            console.log(
+              `🧹 Removed ${invalidTokens.length} invalid token(s) for user ${task.userId}`
+            );
+          }
+
+          /* 5️⃣ Mark task as notified */
           batch.update(doc.ref, { notified: true });
-        })
-      );
+
+          console.log(
+            `✅ Notification sent to ${
+              enabledTokens.length - invalidTokens.length
+            } device(s) for task "${task.taskName}"`
+          );
+        } catch (err) {
+          console.error(`❌ Error processing task ${doc.id}`, err);
+          // DO NOT mark notified → retry next run
+        }
+      }
 
       await batch.commit();
-      console.log(`✅ Processed ${tasksSnapshot.size} task notifications`);
+      console.log(`✅ Finished processing ${snapshot.size} task(s)`);
     } catch (error) {
-      console.error("❌ Error in checkUpcomingTasks:", error);
+      console.error("🔥 Fatal error in checkUpcomingTasks", error);
     }
   }
 );

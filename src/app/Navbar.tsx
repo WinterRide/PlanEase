@@ -89,7 +89,7 @@ export function DesktopNavbar() {
         <DropdownMenu>
           <DropdownMenuTrigger className="rounded-full">
             <Avatar className="w-12 h-12 border">
-              <AvatarImage src={user.userInfo?.photoURL ?? ""} />
+              <AvatarImage />
               <AvatarFallback className="bg-transparent">
                 <UserIcon size="60%" />
               </AvatarFallback>

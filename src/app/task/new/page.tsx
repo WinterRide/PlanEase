@@ -66,19 +66,6 @@ export default function page() {
   const [showRestoreModal, setShowRestoreModal] = useState(false);
   const allowAutoSave = useRef(true)
 
-  const [fcmToken, setFcmToken] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Request notification permission on mount
-    requestNotificationPermission().then((token) => {
-      if (token) {
-        setFcmToken(token);
-      } else {
-        console.warn("Could not get FCM token");
-      }
-    });
-  }, []);
-
   // Form default entry
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -183,7 +170,6 @@ export default function page() {
       deadline: values.deadline,
       userId,
       time: showExpectedTime == false ? generatedTime : values.time,
-      fcmToken: fcmToken || undefined
     };
 
     // Forward the entry into the API

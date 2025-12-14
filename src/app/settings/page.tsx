@@ -23,6 +23,7 @@ import { useTheme } from "next-themes";
 import { plans } from "@/lib/plans";
 import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
+import { TaskNotificationSettingsButton } from "@/components/TaskNotificationSettingsButton";
 
 export default function page() {
   const router = useRouter();
@@ -57,7 +58,7 @@ export default function page() {
         <Section title="Notifications" titleIcon={<Bell size={28} />}>
           <CustomButton noAction>
             Daily Notifications
-            <Switch />
+            <TaskNotificationSettingsButton />
           </CustomButton>
         </Section>
         <Section title="Others" titleIcon={<MinusSquare size={28} />}>

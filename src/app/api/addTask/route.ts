@@ -23,7 +23,7 @@ interface AllocationResult {
 
 export async function POST(req: Request) {
   try {
-    const {userId, name, deadline, time, details = "", groupId, startTime, fcmToken} = await req.json();
+    const {userId, name, deadline, time, details = "", groupId, startTime} = await req.json();
     
     if (!userId || !name || !deadline || !time || !startTime) {
       console.error("Missing required fields:", {userId, name, deadline, time, details});
@@ -89,21 +89,19 @@ export async function POST(req: Request) {
 
     // Create notification tasks in a separate collection for each segment
     // This is for the Cloud Function to pick up
-    if (fcmToken) {
-      const notificationPromises = timeslot.slots.map(async (segment) => {
-        // Convert segment.start back to UTC if it was converted to local
-        const utcStartTime = new Date(segment.start.getTime() + segment.start.getTimezoneOffset() * 60000);
-        await addDoc(collection(db, "taskNotifications"), {
-          userId,
-          taskName: name,
-          startTime: Timestamp.fromDate(utcStartTime),
-          notified: false,
-          fcmToken,
-          createdAt: Timestamp.now(),
-        });
+    const notificationPromises = timeslot.slots.map(async (segment) => {
+      // Convert segment.start back to UTC if it was converted to local
+      const utcStartTime = new Date(segment.start.getTime() + segment.start.getTimezoneOffset() * 60000);
+      await addDoc(collection(db, "taskNotifications"), {
+        userId,
+        taskName: name,
+        startTime: Timestamp.fromDate(utcStartTime),
+        notified: false,
+        createdAt: Timestamp.now(),
       });
-      await Promise.all(notificationPromises);
-    }
+    });
+    await Promise.all(notificationPromises);
+
 
     return NextResponse.json({ message: "Tasks added successfully" });
   } catch (error) {

@@ -1,12 +1,12 @@
-  "use client";
+"use client";
 
-import {createContext, useContext, useEffect, useState, ReactNode} from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-import { onMessage } from "firebase/messaging";
-import { auth, db, messaging } from "@/lib/firebase";
+import { doc, getDoc, onSnapshot } from "firebase/firestore";
+import { auth, db, requestNotificationPermission } from "@/lib/firebase";
 import { UserInfo } from "@/types/user-info";
 import { initForegroundFCMListener } from "./lib/firebase-messaging-foreground";
+import { saveFcmTokenIfNeeded } from "./lib/saveFcmTokensIfNeeded";
 
 type UserContextType = {
   isLoaded: boolean;
@@ -28,7 +28,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [isOnline, setIsOnline] = useState(true);
 
-  // Online / Offline Listener
+  /* -------------------- Online / Offline -------------------- */
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
@@ -43,64 +43,70 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  // Auth State Listener
+  /* -------------------- Auth Listener -------------------- */
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (authUser) => {
-      try {
-        if (!authUser) {
-          setUser(null);
-          setUserInfo(null);
-          return;
-        }
-
-        await authUser.reload();
-        const refreshedUser = auth.currentUser;
-        setUser(refreshedUser);
-        if (!refreshedUser?.emailVerified) {
-          setUserInfo(null);
-          return;
-        }
-
-        const userDocRef = doc(db, "users", refreshedUser.uid);
-        const userDoc = await getDoc(userDocRef);
-        setUserInfo(userDoc.exists() ? (userDoc.data() as UserInfo) : null);
-      } catch (err) {
-        console.error("Auth state error:", err);
-      } finally {
+      if (!authUser) {
+        setUser(null);
+        setUserInfo(null);
         setLoaded(true);
+        return;
       }
+
+      await authUser.reload();
+      setUser(auth.currentUser);
+      setLoaded(true);
     });
+
     return () => unsubscribe();
   }, []);
 
-  // Refresh user when back online
+  /* -------------------- User Doc Listener -------------------- */
   useEffect(() => {
-    if (!user || user.emailVerified || !isOnline) return;
+    if (!user || !user.emailVerified) return;
 
-    const interval = setInterval(async () => {
-      const currentUser = auth.currentUser;
-      if (currentUser && isOnline) {
-        try {
-          await currentUser.reload();
-          // If now verified, trigger a re-fetch
-          if (auth.currentUser?.emailVerified) {
-            const userDocRef = doc(db, "users", currentUser.uid);
-            const userDoc = await getDoc(userDocRef);
-            setUser(auth.currentUser);
-            if (userDoc.exists()) {
-              setUserInfo(userDoc.data() as UserInfo);
-            }
-            clearInterval(interval);
-          }
-        } catch (error) {
-          console.error("Error checking verification status:", error); // Don't update state on error - keep existing state
+    const userRef = doc(db, "users", user.uid);
+    const unsubscribe = onSnapshot(userRef, (snap) => {
+      setUserInfo(snap.exists() ? (snap.data() as UserInfo) : null);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  /* -------------------- FCM Token Registration -------------------- */
+  useEffect(() => {
+    if (!user || !userInfo) return;
+    if (typeof window === "undefined") return;
+
+    let cancelled = false;
+
+    const registerToken = async () => {
+      try {
+        const result = await requestNotificationPermission();
+
+        // ✅ TYPE NARROWING HAPPENS HERE
+        if (result.status !== "granted") {
+          console.log("Notifications not granted:", result.status);
+          return;
         }
-      }
-    }, 3000); // Check every 3 seconds
-    return () => clearInterval(interval);
-  }, [user, isOnline]);
 
-  // Foreground FCM Listener
+        if (cancelled) return;
+
+        // ✅ TS now knows token exists
+        await saveFcmTokenIfNeeded(user.uid, result.token);
+      } catch (err) {
+        console.error("FCM registration failed", err);
+      }
+    };
+
+    registerToken();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, userInfo]);
+
+  /* -------------------- Foreground FCM Listener -------------------- */
   useEffect(() => {
     if (typeof window !== "undefined") {
       initForegroundFCMListener();
@@ -108,9 +114,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   return (
-    <UserContext.Provider
-      value={{ user, userInfo, isLoaded, isOnline }}
-    >
+    <UserContext.Provider value={{ user, userInfo, isLoaded, isOnline }}>
       {children}
     </UserContext.Provider>
   );
