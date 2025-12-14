@@ -16,12 +16,18 @@ export function toLocalDate(date: Date) {
 export function roundToNextHour(date: Date) {
   const d = new Date(date);
 
-  d.setMinutes(0);
+  const minutes = d.getMinutes();
+
+  // Reset smaller units first
   d.setSeconds(0);
   d.setMilliseconds(0);
 
-  // Add 1 hour
-  d.setHours(d.getHours() + 1);
+  if (minutes >= 20) {
+    d.setMinutes(0);
+    d.setHours(d.getHours() + 1);
+  } else {
+    d.setMinutes(0);
+  }
 
   return d;
 }

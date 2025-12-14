@@ -137,7 +137,7 @@ export default function Home() {
   const [showOverdueModal, setShowOverdueModal] = useState(false);
   const overdueTasks = activeTasks.filter(task => {
     const urgentTolerance = 1000 * 60 * 60 * 24; // 24 hours
-    const localDeadline = new Date(task.deadline.getTime() + task.deadline.getTimezoneOffset() * 60000);
+    const localDeadline = new Date();
     return Date.now().valueOf() - localDeadline.valueOf() > urgentTolerance * 7 && !task.isCompleted
   });
 

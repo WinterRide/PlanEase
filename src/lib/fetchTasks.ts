@@ -26,7 +26,6 @@ const fetchTasks = async (userId: string): Promise<Task[]> => {
     isCompleted: task.isCompleted,
     completedAt: new Date(task.completedAt)
   }));
-
   return tasksData; // Return the array of tasks
 };
 

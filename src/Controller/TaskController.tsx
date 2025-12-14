@@ -41,7 +41,6 @@ export function calculateMetrics(tasks: Task[], now: Date): Metrics {
   const totalTasks = tasks.length;
   const completedOnTime = tasks.filter(t => t.isCompleted && t.completedAt <= t.endTask).length;
   const completion =(completedOnTime / totalTasks) * 100;
-  console.log(tasks[0].startTask)
 
   // TIME EFFICIENCY
   const completedTasks = tasks.filter(t => t.isCompleted).length;
@@ -56,10 +55,10 @@ export function calculateMetrics(tasks: Task[], now: Date): Metrics {
 
   let minutesAssignedToday = 0;
   const todayTasks = tasks.filter(t => {
-    const start = new Date(t.startTask);
-    const end = new Date(t.endTask);
-    return start >= startOfDay && end <= endOfDay;
+    const start = t.startTask;
+    return start >= startOfDay;
   });
+  console.log(todayTasks)
 
   todayTasks.forEach(t => {
     const start = new Date(t.startTask);

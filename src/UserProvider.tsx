@@ -1,30 +1,34 @@
-"use client";
+  "use client";
 
+import {createContext, useContext, useEffect, useState, ReactNode} from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { createContext, useContext, useEffect, useState } from "react";
-import { auth, db } from "./lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
-import { UserInfo } from "./types/user-info";
+import { onMessage } from "firebase/messaging";
+import { auth, db, messaging } from "@/lib/firebase";
+import { UserInfo } from "@/types/user-info";
+import { initForegroundFCMListener } from "./lib/firebase-messaging-foreground";
 
-const UserContext = createContext<{
+type UserContextType = {
   isLoaded: boolean;
   user: User | null;
   userInfo: UserInfo | null;
   isOnline: boolean;
-}>({
+};
+
+const UserContext = createContext<UserContextType>({
   isLoaded: false,
   user: null,
   userInfo: null,
   isOnline: true,
 });
 
-export const UserProvider = ({ children }: { children: React.ReactNode }) => {
+export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [isLoaded, setLoaded] = useState(false);
-  const [user, setUser] = useState<null | User>(null);
-  const [userInfo, setUserInfo] = useState<null | UserInfo>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [isOnline, setIsOnline] = useState(true);
 
-  // 🌐 Monitor online/offline status
+  // Online / Offline Listener
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
@@ -39,82 +43,37 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
-  // 🔄 Refresh user data when coming back online
-  useEffect(() => {
-    const handleOnlineRefresh = async () => {
-      if (isOnline && auth.currentUser) {
-        try {
-          await auth.currentUser.reload();
-          const refreshedUser = auth.currentUser;
-          
-          if (refreshedUser) {
-            setUser(refreshedUser);
-            
-            // Re-fetch user info if verified
-            if (refreshedUser.emailVerified) {
-              const userDocRef = doc(db, "users", refreshedUser.uid);
-              const userDoc = await getDoc(userDocRef);
-              
-              if (userDoc.exists()) {
-                setUserInfo(userDoc.data() as UserInfo);
-              }
-            }
-          }
-        } catch (error) {
-          console.error("Failed to refresh user on reconnect:", error);
-        }
-      }
-    };
-
-    if (isOnline) {
-      handleOnlineRefresh();
-    }
-  }, [isOnline]);
-
+  // Auth State Listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (authUser) => {
       try {
-        if (authUser) {
-          // 🔥 Refresh user to get latest emailVerified status
-          await authUser.reload();
-          const refreshedUser = auth.currentUser;
-
-          if (!refreshedUser?.emailVerified) {
-            setUser(refreshedUser);
-            setUserInfo(null);
-            setLoaded(true);
-            return;
-          }
-
-          // User is verified, fetch their info
-          setUser(refreshedUser);
-
-          const userDocRef = doc(db, "users", refreshedUser.uid);
-          const userDoc = await getDoc(userDocRef);
-
-          if (userDoc.exists()) {
-            setUserInfo(userDoc.data() as UserInfo);
-          } else {
-            setUserInfo(null);
-          }
-        } else {
+        if (!authUser) {
           setUser(null);
           setUserInfo(null);
+          return;
         }
-      } catch (error) {
-        console.error("Auth state change error:", error);
-        // On error, still set loaded to prevent infinite loading
-        setUser(authUser);
-        setUserInfo(null);
+
+        await authUser.reload();
+        const refreshedUser = auth.currentUser;
+        setUser(refreshedUser);
+        if (!refreshedUser?.emailVerified) {
+          setUserInfo(null);
+          return;
+        }
+
+        const userDocRef = doc(db, "users", refreshedUser.uid);
+        const userDoc = await getDoc(userDocRef);
+        setUserInfo(userDoc.exists() ? (userDoc.data() as UserInfo) : null);
+      } catch (err) {
+        console.error("Auth state error:", err);
       } finally {
         setLoaded(true);
       }
     });
-
     return () => unsubscribe();
   }, []);
 
-  // 🔥 Periodically check if email is verified (only when unverified and online)
+  // Refresh user when back online
   useEffect(() => {
     if (!user || user.emailVerified || !isOnline) return;
 
@@ -123,31 +82,35 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       if (currentUser && isOnline) {
         try {
           await currentUser.reload();
-          
           // If now verified, trigger a re-fetch
           if (auth.currentUser?.emailVerified) {
             const userDocRef = doc(db, "users", currentUser.uid);
             const userDoc = await getDoc(userDocRef);
-
             setUser(auth.currentUser);
             if (userDoc.exists()) {
               setUserInfo(userDoc.data() as UserInfo);
             }
-            
             clearInterval(interval);
           }
         } catch (error) {
-          console.error("Error checking verification status:", error);
-          // Don't update state on error - keep existing state
+          console.error("Error checking verification status:", error); // Don't update state on error - keep existing state
         }
       }
     }, 3000); // Check every 3 seconds
-
     return () => clearInterval(interval);
   }, [user, isOnline]);
 
+  // Foreground FCM Listener
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      initForegroundFCMListener();
+    }
+  }, []);
+
   return (
-    <UserContext.Provider value={{ user, userInfo, isLoaded, isOnline }}>
+    <UserContext.Provider
+      value={{ user, userInfo, isLoaded, isOnline }}
+    >
       {children}
     </UserContext.Provider>
   );

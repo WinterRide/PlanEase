@@ -90,16 +90,4 @@ export async function requestNotificationPermission(): Promise<string | null> {
   }
 }
 
-// Listen for foreground messages
-export function onMessageListener() {
-  return new Promise((resolve) => {
-    if (messaging) {
-      onMessage(messaging, (payload) => {
-        console.log("Message received in foreground:", payload);
-        resolve(payload);
-      });
-    }
-  });
-}
-
 export { app, auth, db, messaging };

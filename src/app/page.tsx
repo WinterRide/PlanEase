@@ -65,7 +65,7 @@ useEffect(() => {
 
 // Run WHEN tasks are loaded
 useEffect(() => {
-  const today = toLocalDate(new Date());
+  const today = new Date();
   if (tasks.length !== 0) {
     setTasksUpcoming(
       tasks.filter((task) => {
@@ -77,7 +77,6 @@ useEffect(() => {
       })
     );
   }
-
   const metrics = calculateMetrics(tasks, today);
   setStats(metrics);
 

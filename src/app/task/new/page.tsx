@@ -179,12 +179,13 @@ export default function page() {
     // Convert the deadline to local time string
     const taskData = {
       ...values,
-      startTime : showStartTime ? roundToNextHour(toLocalDate(values.startTime)) : roundToNextHour(toLocalDate(new Date())),
-      deadline: toLocalDate(values.deadline),
+      startTime : showStartTime ? roundToNextHour(values.startTime) : roundToNextHour(new Date()),
+      deadline: values.deadline,
       userId,
       time: showExpectedTime == false ? generatedTime : values.time,
       fcmToken: fcmToken || undefined
     };
+
     // Forward the entry into the API
     try {
       // Send response

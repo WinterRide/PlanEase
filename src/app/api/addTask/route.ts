@@ -51,16 +51,6 @@ export async function POST(req: Request) {
       newTaskId = "1";
     }
 
-    // Check if a task with the same name already exists
-    const duplicateTask = existingTasks.find((task: Task) => task.name === name);
-    if (duplicateTask) {
-      console.error("Task name already exists:", name);
-      return NextResponse.json(
-        { message: `A task with the name "${name}" already exists! Please use a different task name.` },
-        { status: 400 }
-      );
-    }
-
     const timeslot: AllocationResult = allocateTimeSlots(
       new Date(deadline),
       parseInt(time) * 60,
@@ -129,7 +119,7 @@ function allocateTimeSlots(deadline: Date, durationMinutes: number, existingTask
   const allocatedSlots: TimeSlot[] = [];
   let remainingDuration = durationMs;
   let currentStart = findNextAvailableStart(now, existingTasks);
-  currentStart.setUTCMinutes(0, 0, 0);
+  currentStart.setMinutes(0, 0, 0);
 
   if (currentStart >= deadline) {
     return {slots: [], totalDuration: 0, error: "Cannot fit task before deadline"};
@@ -183,20 +173,20 @@ function findNextAvailableStart(date: Date, existingTasks: Task[]): Date {
     // RESTRICTION
     for (const restriction of RESTRICTED_TIMES) {
       const restrictionStart = new Date(nextStart);
-      restrictionStart.setUTCHours(restriction.startHour % 24, 0, 0, 0);
+      restrictionStart.setHours(restriction.startHour % 24, 0, 0, 0);
       // ini utk handle yg lebih dr 24, yg 19 - 33
       if (restriction.startHour >= 24) {
-        restrictionStart.setUTCDate(
-          restrictionStart.getUTCDate() + Math.floor(restriction.startHour / 24)
+        restrictionStart.setDate(
+          restrictionStart.getDate() + Math.floor(restriction.startHour / 24)
         );
       }
 
       const restrictionEnd = new Date(restrictionStart);
-      restrictionEnd.setUTCHours(restriction.endHour % 24, 0, 0, 0);
+      restrictionEnd.setHours(restriction.endHour % 24, 0, 0, 0);
       // ini utk handle yg lebih dr 24, yg 19 - 33
       if (restriction.endHour >= 24) {
-        restrictionEnd.setUTCDate(
-          restrictionEnd.getUTCDate() + Math.floor(restriction.endHour / 24)
+        restrictionEnd.setDate(
+          restrictionEnd.getDate() + Math.floor(restriction.endHour / 24)
         );
       }
 
@@ -264,24 +254,24 @@ function getNextRestriction(start: Date): { start: Date; end: Date } | null {
 
   for (const restriction of RESTRICTED_TIMES) {
     let restrictionStart = new Date(start);
-    restrictionStart.setUTCHours(restriction.startHour % 24, 0, 0, 0);
+    restrictionStart.setHours(restriction.startHour % 24, 0, 0, 0);
     if (restriction.startHour >= 24) {
-      restrictionStart.setUTCDate(
-        restrictionStart.getUTCDate() + Math.floor(restriction.startHour / 24)
+      restrictionStart.setDate(
+        restrictionStart.getDate() + Math.floor(restriction.startHour / 24)
       );
     }
 
     let restrictionEnd = new Date(restrictionStart);
-    restrictionEnd.setUTCHours(restriction.endHour % 24, 0, 0, 0);
+    restrictionEnd.setHours(restriction.endHour % 24, 0, 0, 0);
     if (restriction.endHour >= 24) {
-      restrictionEnd.setUTCDate(
-        restrictionEnd.getUTCDate() + Math.floor(restriction.endHour / 24)
+      restrictionEnd.setDate(
+        restrictionEnd.getDate() + Math.floor(restriction.endHour / 24)
       );
     }
 
     if (restrictionStart <= start) {
-      restrictionStart.setUTCDate(restrictionStart.getUTCDate() + 1);
-      restrictionEnd.setUTCDate(restrictionEnd.getUTCDate() + 1);
+      restrictionStart.setDate(restrictionStart.getDate() + 1);
+      restrictionEnd.setDate(restrictionEnd.getDate() + 1);
     }
 
     if (!earliestRestriction || restrictionStart < earliestRestriction.start) {
