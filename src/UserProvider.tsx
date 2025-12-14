@@ -2,11 +2,11 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { doc, getDoc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot } from "firebase/firestore";
 import { auth, db, requestNotificationPermission } from "@/lib/firebase";
 import { UserInfo } from "@/types/user-info";
-import { initForegroundFCMListener } from "./lib/firebase-messaging-foreground";
 import { saveFcmTokenIfNeeded } from "./lib/saveFcmTokensIfNeeded";
+import { initForegroundFCMListener } from "./lib/firebase-messaging-foreground";
 
 type UserContextType = {
   isLoaded: boolean;
@@ -84,7 +84,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       try {
         const result = await requestNotificationPermission();
 
-        // ✅ TYPE NARROWING HAPPENS HERE
         if (result.status !== "granted") {
           console.log("Notifications not granted:", result.status);
           return;
@@ -92,8 +91,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
         if (cancelled) return;
 
-        // ✅ TS now knows token exists
         await saveFcmTokenIfNeeded(user.uid, result.token);
+
+        // ✅ Initialize foreground listener after token is ready
+        initForegroundFCMListener();
       } catch (err) {
         console.error("FCM registration failed", err);
       }
@@ -105,13 +106,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       cancelled = true;
     };
   }, [user, userInfo]);
-
-  /* -------------------- Foreground FCM Listener -------------------- */
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      initForegroundFCMListener();
-    }
-  }, []);
 
   return (
     <UserContext.Provider value={{ user, userInfo, isLoaded, isOnline }}>
