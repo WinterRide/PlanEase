@@ -16,7 +16,7 @@ export function initForegroundFCMListener() {
     if (Notification.permission === "granted") {
       new Notification(title, {
         body: body.replace(/^"|"$/g, ""),
-        icon: "/favicon-32x32.png",
+        icon: '/favicon-32x32.png',
       });
     }
   });
