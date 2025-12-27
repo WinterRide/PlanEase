@@ -171,7 +171,7 @@ export function TaskCard({
 }: {
   tasks: Task[];
   taskGroup?: TaskGroup;
-  minimal: boolean;
+  minimal?: boolean;
 }) {
   const tasksByDay = useMemo(() => {
     const map = new Map<string,{ label: string; tasks: Task[] }>();
