@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     );
 
     if (timeslot.error) {
-      console.log(timeslot.error);
+      console.error(timeslot.error);
       return NextResponse.json({ message: timeslot.error }, { status: 400 });
     }
 

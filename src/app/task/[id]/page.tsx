@@ -91,15 +91,9 @@ export default function page() {
           // Reset the form with the first task's data
           const firstTask = filteredData[0];
 
-          // Convert the UTC deadline to local time correctly
-          const localTime = new Date(firstTask.deadline);
-          const currentDateTime = new Date(
-            localTime.getTime() + localTime.getTimezoneOffset() * 60000
-          ); // Convert to ISO string in local time
-
           form.reset({
             name: firstTask.name,
-            deadline: currentDateTime, // Use the adjusted local deadline
+            deadline: new Date(firstTask.deadline), // Use the adjusted local deadline
             details: firstTask.description,
           });
         }
@@ -122,14 +116,11 @@ export default function page() {
   async function onSubmit() {
     setLoading(true);
     const values = form.getValues();
-    const localDeadline = new Date(
-      values.deadline.getTime() - values.deadline.getTimezoneOffset() * 60000
-    );
     const taskData = {
       ...values,
       userId,
       task,
-      deadline: localDeadline,
+      deadline: values.deadline,
     };
     try {
       const response = await fetch("/api/updateTask", {
@@ -200,7 +191,7 @@ export default function page() {
     const taskData = {
       userId,
       task,
-      timeCompleted: toLocalDate(new Date())
+      timeCompleted: new Date()
     };
 
     try {

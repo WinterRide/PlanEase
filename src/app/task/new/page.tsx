@@ -121,10 +121,10 @@ export default function page() {
       if (!response.ok) {
         throw new Error("Failed to fetch from the server");
       }
-
       // Normalize results
       const result = await response.json();
       const timeContent = result.choices[0].message.content;
+      console.log(timeContent)
       let localGeneratedTime = Number(timeContent);
       if (isNaN(localGeneratedTime) || localGeneratedTime == 0) {
         alert("Task details aren't analyzable. Modify details or input manually.");

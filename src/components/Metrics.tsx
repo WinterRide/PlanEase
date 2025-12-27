@@ -105,31 +105,6 @@ export function CompletionChart({
       <div className="grid grid-cols-3 @md:grid-cols-3 place-items-center w-full gap-2">
         <StatChart
           config={{
-            timely: {
-              label: "Timely",
-              color: getColor(stats.completion),
-            },
-            late: {
-              label: "Late",
-              color: "hsl(var(--chart-4))",
-            },
-          }}
-          data={[
-            {
-              name: "Timely",
-              value: stats.completion,
-              fill: "var(--color-timely)",
-            },
-            {
-              name: "Late",
-              value: 100 - stats.completion,
-              fill: "var(--color-late)",
-            },
-          ]}
-          label={"Completion Accuracy"}
-        />
-        <StatChart
-          config={{
             efficient: {
               label: "Efficient",
               color: getColor(stats.efficiency),
@@ -152,6 +127,31 @@ export function CompletionChart({
             },
           ]}
           label="On-Time Completion Rate"
+        />
+         <StatChart
+          config={{
+            timely: {
+              label: "Timely",
+              color: getColor(stats.completion),
+            },
+            late: {
+              label: "Late",
+              color: "hsl(var(--chart-4))",
+            },
+          }}
+          data={[
+            {
+              name: "Timely",
+              value: stats.completion,
+              fill: "var(--color-timely)",
+            },
+            {
+              name: "Late",
+              value: 100 - stats.completion,
+              fill: "var(--color-late)",
+            },
+          ]}
+          label={"Daily Completion Accuracy Rate"}
         />
         <StatChart
           config={{
@@ -176,7 +176,7 @@ export function CompletionChart({
               fill: "var(--color-unproductive)",
             },
           ]}
-          label="Daily Productivity"
+          label="Daily Productivity Index"
         />
       </div>
     </div>
@@ -193,12 +193,9 @@ function StatChart({
   label: string;
 }) {
   return (
-    <div className="w-full h-full flex flex-col md:justify-end items-center">
+    <div className="w-full h-full flex flex-col justify-between items-center">
       <h2 className="text-center font-medium text-sm sm:text-md md:text-xl">{label}</h2>
-      <ChartContainer
-        config={config}
-        className="mx-auto aspect-square w-full max-h-[200px]"
-      >
+      <ChartContainer config={config} className="mx-auto aspect-square w-full max-h-[200px]">
         <PieChart>
           <Pie
             data={data}
@@ -233,13 +230,13 @@ function StatChart({
           </Pie>
         </PieChart>
       </ChartContainer>
-      {/* <span className="text-center text-sm @sm:text-lg font-medium">
+      <span className="text-center text-sm @sm:text-lg font-medium">
         {data[0].value === 100
           ? "Perfect"
           : data[0].value >= 50
           ? "Good"
           : "Needs Improvement"}
-      </span> */}
+      </span>
     </div>
   );
 }

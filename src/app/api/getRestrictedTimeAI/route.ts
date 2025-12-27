@@ -18,8 +18,11 @@ export async function POST(req: Request) {
     ],
   });
 
+  // OpenAI token usage
+  // const promptCost = response.usage.prompt_tokens / 1_000_000 * 0.15; // example pricing
+  // const completionCost = response.usage.completion_tokens / 1_000_000 * 0.60;
   const responseBody = JSON.stringify(response);
-
+  
   return new Response(responseBody, {
     headers: {
       'Content-Type': 'application/json',

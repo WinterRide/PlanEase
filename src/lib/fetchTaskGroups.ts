@@ -19,7 +19,6 @@ export const fetchTaskGroups = async (userId: string): Promise<TaskGroup[]> => {
     name: task.name,
     description: task.description,
   }));
-
   return taskGroupsData; // Return the array of tasks
 };
 

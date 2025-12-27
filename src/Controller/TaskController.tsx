@@ -1,4 +1,5 @@
 import { Task } from "@/types/task";
+import { finished } from "stream";
 
 
 function getMasterId(taskId: string) {
@@ -37,12 +38,9 @@ export function calculateMetrics(tasks: Task[], now: Date): Metrics {
     return { completion: 0, efficiency: 0, productivity: 0 };
   }
 
-  // COMPLETION ACCURACY
-  const totalTasks = tasks.length;
-  const completedOnTime = tasks.filter(t => t.isCompleted && t.completedAt <= t.endTask).length;
-  const completion =(completedOnTime / totalTasks) * 100;
-
+  
   // TIME EFFICIENCY
+  const completedOnTime = tasks.filter(t => t.isCompleted && t.completedAt <= t.endTask).length;
   const completedTasks = tasks.filter(t => t.isCompleted).length;
   const efficiency = completedTasks === 0 ? 0 : (completedOnTime / completedTasks) * 100;
 
@@ -58,7 +56,6 @@ export function calculateMetrics(tasks: Task[], now: Date): Metrics {
     const start = t.startTask;
     return start >= startOfDay;
   });
-  console.log(todayTasks)
 
   todayTasks.forEach(t => {
     const start = new Date(t.startTask);
@@ -67,6 +64,10 @@ export function calculateMetrics(tasks: Task[], now: Date): Metrics {
   });
 
   const productivity = (minutesAssignedToday / WORK_MINUTES) * 100;
+
+  // DAILY COMPLETION ACCURACY
+  const finishedTasks = todayTasks.filter(t => t.isCompleted).length;
+  const completion = (finishedTasks / todayTasks.length) * 100
 
   return {
     completion: Math.round(completion),

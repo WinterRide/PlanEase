@@ -157,7 +157,7 @@ export default function page() {
                           Add
                         </Button>
                       </DialogTrigger>
-                      <DialogContent className="bg-white">
+                      <DialogContent className="bg-[var(--primary-background)]">
                         <DialogHeader>
                           <DialogTitle>Add Task to Group</DialogTitle>
                         </DialogHeader>
