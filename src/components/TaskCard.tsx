@@ -167,7 +167,7 @@ const getLocalDayKey = (date: Date) =>
 export function TaskCard({
   tasks,
   taskGroup,
-  minimal,
+  minimal = false,
 }: {
   tasks: Task[];
   taskGroup?: TaskGroup;
