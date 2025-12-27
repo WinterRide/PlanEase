@@ -167,9 +167,11 @@ const getLocalDayKey = (date: Date) =>
 export function TaskCard({
   tasks,
   taskGroup,
+  minimal,
 }: {
   tasks: Task[];
   taskGroup?: TaskGroup;
+  minimal: boolean;
 }) {
   const tasksByDay = useMemo(() => {
     const map = new Map<string,{ label: string; tasks: Task[] }>();
@@ -192,7 +194,8 @@ export function TaskCard({
   if (taskGroup) {
     return (
       <div className={cn(containerClass)}>
-        <div className="flex max-sm:flex-col sm:items-center sm:justify-between">
+        {minimal && (
+          <div className="flex max-sm:flex-col sm:items-center sm:justify-between">
           <h2 className="line-clamp-2 text-3xl font-semibold">
             {taskGroup.name}
           </h2>
@@ -202,6 +205,7 @@ export function TaskCard({
             </Button>
           </Link>
         </div>
+        )}
         <div className="flex flex-col gap-4">
           {tasksByDay.map(([key, { label, tasks }]) => (
             <div key={key} className="flex flex-col gap-4">
