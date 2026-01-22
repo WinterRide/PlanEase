@@ -260,7 +260,7 @@ function getTaskItemClass(
   return cn(base, "bg-background border-muted hover:bg-secondary/25");
 }
 
-function TaskItem({ task }: { task: Task }) {
+export function TaskItem({ task }: { task: Task }) {
   const urgentTolerance = 1000 * 60 * 60 * 24; // 24 hours
 
   // 🚨 NO timezone math here

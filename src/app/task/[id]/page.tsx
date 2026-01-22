@@ -34,6 +34,8 @@ import { doc, getDoc } from "firebase/firestore";
 import { useUser } from "@/UserProvider";
 import LoadingScreen from "@/components/LoadingScreen";
 import { toLocalDate } from "@/Controller/DateController";
+import { TaskItem } from "@/components/TaskCard";
+import fetchTasks from "@/lib/fetchTasks";
 
 const formSchema = z
   .object({
@@ -76,32 +78,29 @@ export default function page() {
   }
 
   async function getData() {
+    if (!userId) return;
+
     try {
-      const data = await fetchDocumentById(userId);
-      if (data) {
-        // Assuming the tasks are stored as an array in the fetched document under a "tasks" key
-        const tasksArray: Task[] = data.tasks || []; // Ensure it's an array
-        const formattedId = id + "-";
-        const filteredData = tasksArray.filter((item: Task) =>
-          item.id.startsWith(formattedId)
-        );
-        setTask(filteredData);
+      const allTasks = await fetchTasks(userId);
 
-        if (filteredData.length > 0) {
-          // Reset the form with the first task's data
-          const firstTask = filteredData[0];
+      const formattedId = `${id}-`;
+      const filteredTasks = allTasks.filter(task =>
+        task.id.startsWith(formattedId)
+      );
 
-          form.reset({
-            name: firstTask.name,
-            deadline: new Date(firstTask.deadline), // Use the adjusted local deadline
-            details: firstTask.description,
-          });
-        }
-      } else {
-        setTask([]);
+      setTask(filteredTasks);
+
+      if (filteredTasks.length > 0) {
+        const firstTask = filteredTasks[0];
+
+        form.reset({
+          name: firstTask.name,
+          deadline: firstTask.deadline, // already Date ✅
+          details: firstTask.description,
+        });
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      console.error("Error fetching task:", error);
       setTask([]);
     } finally {
       setLoading(false);
@@ -374,38 +373,6 @@ export default function page() {
         </div>
 
       </div>
-    </div>
-  );
-}
-
-function TaskItem({ task }: { task: Task }) {
-  // Convert startTask and endTask to Date objects if they aren't already
-  const startTaskDate = new Date(task.startTask);
-  const endTaskDate = new Date(task.endTask);
-  const localStartTask = new Date(startTaskDate.getTime() + startTaskDate.getTimezoneOffset() * 60000); // Convert to ISO string in local time
-  return (
-    <div className="flex items-center justify-between text-foreground bg-background border-muted border-2 rounded-lg p-4">
-      <div>
-        <p className="font-semibold">{task.name}</p>
-        <p className="text-sm font-medium">
-          {formatDate(localStartTask, "EEEE, dd MMMM, yyyy")}
-        </p>
-      </div>
-      <p className="text-right text-sm font-medium">
-        {startTaskDate.toLocaleTimeString("en-ID", {
-          hour: "numeric",
-          minute: "numeric",
-          hour12: false,
-          timeZone: "UTC",
-        })}{" "}
-        -{" "}
-        {endTaskDate.toLocaleTimeString("en-ID", {
-          hour: "numeric",
-          minute: "numeric",
-          hour12: false,
-          timeZone: "UTC",
-        })}
-      </p>
     </div>
   );
 }
