@@ -286,7 +286,6 @@ export function TaskItem({ task }: { task: Task }) {
     <Link href={`/task/${numericId}`}>
       <div className={getTaskItemClass(task, isUrgent, isClose)}>
         <p className="text-md font-medium w-full">{task.name}</p>
-
         <p className="text-md text-right font-medium w-full">
           {task.startTask.toLocaleTimeString("id-ID", {
             hour: "2-digit",

@@ -52,7 +52,7 @@ export const checkUpcomingTasks = onSchedule(
 
     const now = admin.firestore.Timestamp.now();
     const fiveMinutesLater = admin.firestore.Timestamp.fromMillis(
-      now.toMillis() + 5 * 60 * 1000
+      now.toMillis() + 120 * 60 * 1000
     );
 
     try {

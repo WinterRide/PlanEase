@@ -258,6 +258,7 @@ export default function Home() {
                     <TaskCard
                       tasks={taskGroup}
                       taskGroup={groupInfo}
+                      minimal={true}
                     />
                   )
                 })

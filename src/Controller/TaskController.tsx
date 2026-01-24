@@ -70,8 +70,8 @@ export function calculateMetrics(tasks: Task[], now: Date): Metrics {
   const completion = (finishedTasks / todayTasks.length) * 100
 
   return {
-    completion: Math.round(completion),
-    efficiency: Math.round(efficiency),
-    productivity: Math.round(productivity),
+    completion: Math.min(100, Math.round(completion)),
+    efficiency: Math.min(100, Math.round(efficiency)),
+    productivity: Math.min(100, Math.round(productivity)),
   };
 }
