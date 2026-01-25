@@ -1,6 +1,7 @@
 "use client";
 
 import BackArrow from "@/components/BackArrow";
+import { DefaultModal } from "@/components/MesasgeModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -89,66 +90,68 @@ export default function page() {
   >("card");
 
   return (
-    <div className="layout">
-      <BackArrow fallback="/settings" />
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="flex flex-col gap-4 w-full">
-          <h2 className="text-xl font-semibold">Payment Summary</h2>
-          <div className="border flex flex-col gap-6 p-4 rounded-lg">
-            <SummaryText title="Name" value={user?.name ?? "-"} />
-            <SummaryText title="Email" value={user?.email ?? "-"} />
-            <hr />
-            <SummaryText title="Chosen plan" value={plan?.name ?? "-"} />
-            <SummaryText
-              title="Subscription type"
-              value={capitalize(plan?.type ?? "")}
-            />
-            <SummaryText
-              title="Monthly price"
-              value={formatPrice(plan?.monthlyPrice ?? 0)}
-            />
-            <hr />
-            <SummaryText
-              title="Total"
-              value={formatPrice(
-                (plan?.monthlyPrice ?? 0) * (plan?.type === "yearly" ? 12 : 1)
-              )}
-            />
+    <div className="outer-layout">
+      <div className="inner-layout">
+        <BackArrow fallback="/settings" />
+        <div className="grid md:grid-cols-2 gap-8">
+          <div className="flex flex-col gap-4 w-full">
+            <h2 className="text-xl font-semibold">Payment Summary</h2>
+            <div className="border flex flex-col gap-6 p-4 rounded-lg">
+              <SummaryText title="Name" value={user?.name ?? "-"} />
+              <SummaryText title="Email" value={user?.email ?? "-"} />
+              <hr />
+              <SummaryText title="Chosen plan" value={plan?.name ?? "-"} />
+              <SummaryText
+                title="Subscription type"
+                value={capitalize(plan?.type ?? "")}
+              />
+              <SummaryText
+                title="Monthly price"
+                value={formatPrice(plan?.monthlyPrice ?? 0)}
+              />
+              <hr />
+              <SummaryText
+                title="Total"
+                value={formatPrice(
+                  (plan?.monthlyPrice ?? 0) * (plan?.type === "yearly" ? 12 : 1)
+                )}
+              />
+            </div>
           </div>
-        </div>
-        <div className="flex flex-col gap-4 w-full">
-          <h2 className="text-xl font-semibold">Payment Method</h2>
-          <div className="border flex flex-col gap-6 p-4 rounded-lg">
-            <RadioGroup
-              defaultValue="card"
-              className="grid grid-cols-3 gap-4"
-              value={paymentMethod}
-              onValueChange={(value) => setPaymentMethod(value as any)}
-            >
-              {methods.map((method) => (
-                <div key={method.value}>
-                  <RadioGroupItem
-                    value={method.value}
-                    id={method.value}
-                    className="peer sr-only"
-                  />
-                  <Label
-                    htmlFor={method.value}
-                    className="flex h-full flex-col text-center items-center justify-start rounded-md border-2 hover:bg-secondary/25 p-4 peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary peer-data-[state=checked]:bg-secondary/25 [&:has([data-state=checked])]:bg-secondary/25"
-                  >
-                    {method.icon}
-                    {method.name}
-                  </Label>
-                </div>
-              ))}
-            </RadioGroup>
-            {user && plan && paymentMethod === "card" ? (
-              <CardMethod user={user} plan={plan} />
-            ) : user && plan && paymentMethod === "wallet" ? (
-              <WalletMethod user={user} plan={plan} />
-            ) : (
-              user && plan && <QRISMethod user={user} plan={plan} />
-            )}
+          <div className="flex flex-col gap-4 w-full">
+            <h2 className="text-xl font-semibold">Payment Method</h2>
+            <div className="border flex flex-col gap-6 p-4 rounded-lg">
+              <RadioGroup
+                defaultValue="card"
+                className="grid grid-cols-3 gap-4"
+                value={paymentMethod}
+                onValueChange={(value) => setPaymentMethod(value as any)}
+              >
+                {methods.map((method) => (
+                  <div key={method.value}>
+                    <RadioGroupItem
+                      value={method.value}
+                      id={method.value}
+                      className="peer sr-only"
+                    />
+                    <Label
+                      htmlFor={method.value}
+                      className="flex h-full flex-col text-center items-center justify-start rounded-md border-2 hover:bg-secondary/25 p-4 peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary peer-data-[state=checked]:bg-secondary/25 [&:has([data-state=checked])]:bg-secondary/25"
+                    >
+                      {method.icon}
+                      {method.name}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+              {user && plan && paymentMethod === "card" ? (
+                <CardMethod user={user} plan={plan} />
+              ) : user && plan && paymentMethod === "wallet" ? (
+                <WalletMethod user={user} plan={plan} />
+              ) : (
+                user && plan && <QRISMethod user={user} plan={plan} />
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -161,6 +164,7 @@ function CardMethod({ user, plan }: { user: User; plan: Plan }) {
   const [expMonth, setExpMonth] = useState<string>("");
   const [expYear, setExpYear] = useState<string>("");
   const [cvv, setCvv] = useState<string>("");
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false)
 
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 10 }, (_, i) => currentYear + i);
@@ -180,6 +184,12 @@ function CardMethod({ user, plan }: { user: User; plan: Plan }) {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+      <DefaultModal isOpen={isSuccessModalOpen} className="max-w-lg bg-[var(--primary-background)]" onClose={()=>{setIsSuccessModalOpen(false)}}>
+        <span className="text-2xl">Payment success</span>
+        <Button onClick={()=>{setIsSuccessModalOpen(false)}} className="mt-5">
+          Close
+        </Button>
+      </DefaultModal>
       <div className="flex flex-col gap-2">
         <Label htmlFor="cardNumber">Card Number</Label>
         <Input
@@ -244,7 +254,7 @@ function CardMethod({ user, plan }: { user: User; plan: Plan }) {
           />
         </div>
       </div>
-      <Button className="w-full text-base" type="submit">
+      <Button className="w-full text-base" type="submit" onClick={()=>{setIsSuccessModalOpen(true)}}>
         Pay
       </Button>
     </form>
